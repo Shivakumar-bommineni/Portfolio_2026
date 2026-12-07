@@ -23,8 +23,8 @@ const REFRESH_EXPIRY_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 const MAX_ACTIVE_SESSIONS = 3;
 
 function resolveClientLocationAndIp(req, clientProvidedLocation) {
-  const rawIp = req.headers['x-forwarded-for'] || req.socket?.remoteAddress || req.ip || '127.0.0.1';
-  const ipAddress = typeof rawIp === 'string' ? rawIp.split(',')[0].trim() : '127.0.0.1';
+  // req.ip honours 'trust proxy' (1 hop) and cannot be spoofed via a client-supplied X-Forwarded-For
+  const ipAddress = req.ip || req.socket?.remoteAddress || '127.0.0.1';
 
   const vercelCity = req.headers['x-vercel-ip-city'];
   const vercelRegion = req.headers['x-vercel-ip-country-region'];
@@ -40,7 +40,7 @@ function resolveClientLocationAndIp(req, clientProvidedLocation) {
     } else if (ipAddress === '127.0.0.1' || ipAddress === '::1') {
       location = 'Localhost (Development)';
     } else {
-      location = 'Hyderabad, Telangana, India';
+      location = 'Unknown Location';
     }
   }
 
@@ -85,7 +85,11 @@ const issueTokens = async (res, user, session) => {
   };
 };
 
+const registrationOpen = () => process.env.ALLOW_REGISTRATION === 'true';
+const REG_CLOSED = { success: false, message: 'Public registration is disabled.' };
+
 const sendRegistrationOTP = async (req, res) => {
+  if (!registrationOpen()) return res.status(403).json(REG_CLOSED);
   try {
     const { phone } = req.body;
     const existing = await query('SELECT id FROM users WHERE phone = $1', [phone]);
@@ -113,6 +117,7 @@ const sendRegistrationOTP = async (req, res) => {
 };
 
 const register = async (req, res) => {
+  if (!registrationOpen()) return res.status(403).json(REG_CLOSED);
   try {
     const { phone, password, fullName, email, otp } = req.body;
 
@@ -171,9 +176,14 @@ const register = async (req, res) => {
 
 const login = async (req, res) => {
   try {
-    const { phone, password, deviceId, deviceInfo, location } = req.body;
+    const { password, deviceId, deviceInfo, location } = req.body;
+    // Owner signs in with email (phone is still accepted)
+    const identifier = String(req.body.identifier || req.body.phone || '').trim();
 
-    const result = await query('SELECT * FROM users WHERE phone=$1 AND is_active=TRUE', [phone]);
+    const result = await query(
+      'SELECT * FROM users WHERE (LOWER(email)=LOWER($1) OR phone=$1) AND is_active=TRUE',
+      [identifier]
+    );
     if (!result.rows.length) {
       return res.status(401).json({ success: false, message: 'Invalid phone or password' });
     }

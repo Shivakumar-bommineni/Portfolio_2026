@@ -98,7 +98,7 @@ function InvoiceModal({ project, onClose }) {
     const content = printRef.current.innerHTML;
     const win = window.open('', '_blank');
     win.document.write(`
-      <html><head><title>Invoice - ${project.name}</title>
+      <html><head><title>Invoice - ${String(project.name || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))}</title>
       <style>
         body{font-family:'Segoe UI',sans-serif;margin:0;padding:0;background:#fff;color:#1e293b;}
         .invoice{max-width:700px;margin:40px auto;padding:0 20px;}

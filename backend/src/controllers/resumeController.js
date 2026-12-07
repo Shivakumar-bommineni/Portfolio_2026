@@ -25,4 +25,4 @@ const save = async (req, res) => {
   res.json({ success: true, updatedAt: rows[0].updated_at });
 };
 
-module.exports = { get, save };
+module.exports = require('../utils/asyncHandler').wrapAll({ get, save });

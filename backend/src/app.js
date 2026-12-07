@@ -86,6 +86,9 @@ app.use(rateLimit({
   message: { success: false, message: 'Too many requests. Please try again later.' },
 }));
 
+// Larger JSON bodies only for the routes that store documents (portfolio / resume) and chat
+app.use(['/api/portfolio', '/api/resume'], express.json({ limit: '300kb' }));
+app.use('/api/chat', express.json({ limit: '50kb' }));
 app.use(express.json({ limit: '10kb' }));
 app.use(express.urlencoded({ extended: false, limit: '10kb' }));
 app.use(cookieParser(process.env.COOKIE_SECRET));

@@ -6,41 +6,52 @@ require('dotenv').config();
 const bcrypt = require('bcryptjs');
 const { pool, query } = require('./database');
 
+/**
+ * Owner account seed. This app has a single owner (super_admin); credentials come
+ * from environment variables only — never hardcode them in source.
+ *   SUPER_ADMIN_EMAIL, SUPER_ADMIN_PASSWORD (required in production)
+ *   SUPER_ADMIN_PHONE, SUPER_ADMIN_NAME     (optional)
+ * Running it again re-syncs the owner's email/password from env (use this to rotate).
+ */
 const seed = async (closePool = false) => {
+  const email = (process.env.SUPER_ADMIN_EMAIL || '').trim().toLowerCase();
+  const password = process.env.SUPER_ADMIN_PASSWORD;
   const phone = process.env.SUPER_ADMIN_PHONE || '+917991234567';
-  const password = process.env.SUPER_ADMIN_PASSWORD || 'SuperAdmin@123';
   const name = process.env.SUPER_ADMIN_NAME || 'Shivakumar Admin';
 
   try {
-    const existing = await query('SELECT id, role FROM users WHERE phone = $1', [phone]);
-    if (existing.rows.length > 0) {
-      if (existing.rows[0].role === 'super_admin') {
-        console.log('ℹ️  Super admin user verified in database.');
-      } else {
-        await query("UPDATE users SET role = 'super_admin', updated_at = NOW() WHERE phone = $1", [phone]);
-        console.log('✅ Existing user promoted to super_admin.');
-      }
-      if (closePool) await pool.end();
+    if (!email || !password) {
+      console.warn('⚠️ SUPER_ADMIN_EMAIL / SUPER_ADMIN_PASSWORD not set — owner seed skipped.');
       return;
     }
 
-    const hash = await bcrypt.hash(password, 12);
-    await query(
-      `INSERT INTO users (phone, password_hash, full_name, role, is_phone_verified)
-       VALUES ($1, $2, $3, 'super_admin', TRUE)`,
-      [phone, hash, name]
+    const existing = await query(
+      'SELECT id, password_hash FROM users WHERE LOWER(email) = $1 OR phone = $2 ORDER BY (LOWER(email) = $1) DESC LIMIT 1',
+      [email, phone]
     );
 
-    console.log('✅ Super admin created successfully:');
-    console.log(`   Phone   : ${phone}`);
-    console.log(`   Name    : ${name}`);
-    console.log(`   Password: ${password}`);
+    if (existing.rows.length > 0) {
+      const same = await bcrypt.compare(password, existing.rows[0].password_hash);
+      const hash = same ? existing.rows[0].password_hash : await bcrypt.hash(password, 12);
+      await query(
+        `UPDATE users SET role = 'super_admin', email = $1, password_hash = $2, is_active = TRUE,
+           failed_login_attempts = 0, locked_until = NULL, updated_at = NOW() WHERE id = $3`,
+        [email, hash, existing.rows[0].id]
+      );
+      console.log('ℹ️  Owner account verified / synced from environment.');
+      return;
+    }
+
+    await query(
+      `INSERT INTO users (phone, password_hash, full_name, email, role, is_phone_verified)
+       VALUES ($1, $2, $3, $4, 'super_admin', TRUE)`,
+      [phone, await bcrypt.hash(password, 12), name, email]
+    );
+    console.log(`✅ Owner account created for ${email}`);
   } catch (err) {
     console.error('❌ Super admin seeding error:', err.message);
   } finally {
-    if (closePool) {
-      await pool.end();
-    }
+    if (closePool) await pool.end();
   }
 };
 

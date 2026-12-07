@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { NotificationProvider } from './context/NotificationContext';
@@ -8,21 +9,21 @@ import ProtectedRoute from './components/ProtectedRoute';
 import RoleRoute from './components/RoleRoute';
 import GuestRoute from './components/GuestRoute';
 import Portfolio from './pages/portfolio_view';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import ForgotPassword from './pages/ForgotPassword';
-import Dashboard from './pages/Dashboard';
-import Notes from './pages/Notes';
-import InterviewPrep from './pages/InterviewPrep';
-import ResumeBuilder from './pages/resume_builder';
-import PortfolioEditor from './pages/portfolio_editor';
-import AdminDashboard from './pages/AdminDashboard';
-import SuperAdminDashboard from './pages/SuperAdminDashboard';
-import LearningTracker from './pages/LearningTracker';
-import TodoBoard from './pages/TodoBoard';
-import BookmarkManager from './pages/BookmarkManager';
-import ProjectTracker from './pages/ProjectTracker';
-import NotificationsPage from './pages/NotificationsPage';
+const Login = lazy(() => import('./pages/Login'));
+const Register = lazy(() => import('./pages/Register'));
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Notes = lazy(() => import('./pages/Notes'));
+const InterviewPrep = lazy(() => import('./pages/InterviewPrep'));
+const ResumeBuilder = lazy(() => import('./pages/resume_builder'));
+const PortfolioEditor = lazy(() => import('./pages/portfolio_editor'));
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
+const SuperAdminDashboard = lazy(() => import('./pages/SuperAdminDashboard'));
+const LearningTracker = lazy(() => import('./pages/LearningTracker'));
+const TodoBoard = lazy(() => import('./pages/TodoBoard'));
+const BookmarkManager = lazy(() => import('./pages/BookmarkManager'));
+const ProjectTracker = lazy(() => import('./pages/ProjectTracker'));
+const NotificationsPage = lazy(() => import('./pages/NotificationsPage'));
 import PwaInstallPrompt from './components/PwaInstallPrompt';
 
 export default function App() {
@@ -34,6 +35,7 @@ export default function App() {
             <ForceLogoutListener />
             <NotificationToast />
             <PwaInstallPrompt />
+            <Suspense fallback={<div className="full-loader"><div className="spinner" /></div>}>
             <Routes>
               {/* Public portfolio */}
               <Route path="/"               element={<Portfolio />} />
@@ -84,6 +86,7 @@ export default function App() {
 
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
+            </Suspense>
           </BrowserRouter>
         </SocketProvider>
       </NotificationProvider>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, lazy, Suspense } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTheme } from "../../context/ThemeContext";
@@ -23,7 +23,14 @@ import ContactSection from "./sections/ContactSection";
 import Footer from "./sections/Footer";
 
 // Advanced Spotlight / Cyber Mode
-import AdvancedPortfolioView from "./advanced";
+const AdvancedPortfolioView = lazy(() => import("./advanced"));
+
+// Visual enhancement layer (classic mode)
+import EnhanceStyles from "./enhance/EnhanceStyles";
+import useEnhance from "./enhance/useEnhance";
+import TechMarquee from "./enhance/TechMarquee";
+import RecruiterSnapshot from "./enhance/RecruiterSnapshot";
+import StackArchitecture from "./enhance/StackArchitecture";
 
 export { DEFAULT_CONFIG };
 
@@ -82,7 +89,7 @@ export default function PortfolioView() {
       setNavScrolled(window.scrollY > 20);
       setShowScrollTop(window.scrollY > 420);
     };
-    window.addEventListener("scroll", onScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
@@ -100,10 +107,13 @@ export default function PortfolioView() {
 
   const { hero, about, skills, experience, projects, contact } = cfg;
 
+  useEnhance(mode === "normal");
+
   // ── ADVANCED SPOTLIGHT / CYBER MODE ──
   if (mode === "advanced") {
     return (
       <ErrorBoundary>
+        <Suspense fallback={<div className="full-loader"><div className="spinner" /></div>}>
         <AdvancedPortfolioView
           cfg={cfg}
           onSwitchToNormal={() => handleSetMode("normal")}
@@ -112,6 +122,7 @@ export default function PortfolioView() {
           theme={theme}
           toggle={toggle}
         />
+        </Suspense>
       </ErrorBoundary>
     );
   }
@@ -120,6 +131,8 @@ export default function PortfolioView() {
   return (
     <div>
       <PortfolioStyles />
+      <EnhanceStyles />
+      <div id="pf-progress" aria-hidden="true" />
 
       <Navbar
         hero={hero}
@@ -141,9 +154,15 @@ export default function PortfolioView() {
         scrollTo={scrollTo}
       />
 
+      <TechMarquee skills={skills} />
+
+      <RecruiterSnapshot hero={hero} skills={skills} experience={experience} projects={projects} contact={contact} />
+
       <AboutSection about={about} />
 
       <SkillsSection skills={skills} />
+
+      <StackArchitecture skills={skills} />
 
       <ExperienceSection experience={experience} />
 
@@ -154,6 +173,7 @@ export default function PortfolioView() {
       <Footer hero={hero} contact={contact} scrollTo={scrollTo} />
 
       <PortfolioChat />
+
 
       {/* Floating Scroll to Top button for Normal Mode */}
       <AnimatePresence>

@@ -5,8 +5,10 @@ const { createAndSendNotification } = require('../services/notificationService')
 async function getNotifications(req, res) {
   try {
     const userId = req.user.id || req.user.userId;
-    const { page = 1, pageSize = 20, isRead, forRole, performedBy, type } = req.query;
-    const offset = (Number(page) - 1) * Number(pageSize);
+    const { isRead, forRole, performedBy, type } = req.query;
+    const page = Math.max(parseInt(req.query.page) || 1, 1);
+    const pageSize = Math.min(Math.max(parseInt(req.query.pageSize) || 20, 1), 100);
+    const offset = (page - 1) * pageSize;
 
     let conditions = ['user_id = $1'];
     let values = [userId];

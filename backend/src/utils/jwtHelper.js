@@ -75,7 +75,7 @@ const setCookies = (res, accessToken, refreshToken) => {
   res.cookie('cp_refresh_token', refreshToken, {
     ...cookieOpts,
     maxAge: 7 * 24 * 60 * 60 * 1000,
-    path: '/',
+    path: '/api/auth/refresh',
   });
 };
 

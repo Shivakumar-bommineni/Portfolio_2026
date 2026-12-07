@@ -50,4 +50,4 @@ const remove = async (req, res) => {
   res.json({ success: true });
 };
 
-module.exports = { getAll, create, update, remove };
+module.exports = require('../utils/asyncHandler').wrapAll({ getAll, create, update, remove });

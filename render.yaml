@@ -24,10 +24,14 @@ services:
         generateValue: true
       - key: COOKIE_SECRET
         generateValue: true
+      - key: SUPER_ADMIN_EMAIL
+        sync: false
       - key: SUPER_ADMIN_PHONE
-        value: "+917991234567"
+        sync: false
       - key: SUPER_ADMIN_PASSWORD
-        value: "SuperAdmin@123"
+        sync: false
+      - key: ALLOW_REGISTRATION
+        value: "false"
 
 databases:
   # Managed PostgreSQL Database

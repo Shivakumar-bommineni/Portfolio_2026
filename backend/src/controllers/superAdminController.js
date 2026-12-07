@@ -111,7 +111,7 @@ const deleteAdmin = async (req, res) => {
 const getAllUsers = async (req, res) => {
   try {
     const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 20;
+    const limit = Math.min(Math.max(parseInt(req.query.limit) || 20, 1), 100);
     const search = req.query.search || '';
     const offset = (page - 1) * limit;
 
@@ -168,7 +168,7 @@ const toggleUser = async (req, res) => {
 
 const getAuditLogs = async (req, res) => {
   try {
-    const limit = parseInt(req.query.limit) || 50;
+    const limit = Math.min(Math.max(parseInt(req.query.limit) || 50, 1), 200);
     const result = await query(
       `SELECT al.*, u.full_name as actor_name, u.phone as actor_phone
        FROM audit_logs al

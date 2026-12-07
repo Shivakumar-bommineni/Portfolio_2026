@@ -24,7 +24,7 @@ const getDashboardStats = async (req, res) => {
 const getUsers = async (req, res) => {
   try {
     const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 20;
+    const limit = Math.min(Math.max(parseInt(req.query.limit) || 20, 1), 100);
     const search = req.query.search || '';
     const offset = (page - 1) * limit;
 

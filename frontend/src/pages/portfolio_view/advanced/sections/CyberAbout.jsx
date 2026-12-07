@@ -337,7 +337,7 @@ export default function CyberAbout({ about }) {
               }}
             >
               <img
-                src="/shivakumar_profile.png"
+                src="/shivakumar_profile.webp"
                 alt="Shivakumar B"
                 style={{
                   width: "100%",

@@ -30,6 +30,13 @@ async function pruneStaleDatabaseRecords() {
   }
 }
 
+process.on('unhandledRejection', (reason) => {
+  console.error('⚠️ Unhandled promise rejection:', reason);
+});
+process.on('uncaughtException', (err) => {
+  console.error('💥 Uncaught exception:', err);
+});
+
 async function bootstrap() {
   console.log('───────────────────────────────────────────────────');
   console.log(`🚀 Starting ShivaKumar_B Workspace Backend in [${NODE_ENV}] mode`);

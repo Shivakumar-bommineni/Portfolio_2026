@@ -5,14 +5,15 @@ const makeMsg = (msg) => ({ success: false, message: msg });
 const otpLimiter = rateLimit({
   windowMs: 10 * 60 * 1000,
   max: 3,
-  keyGenerator: (req) => req.body?.phone || req.ip,
+  keyGenerator: (req) => `${req.ip}|${req.body?.phone || ''}`,
   message: makeMsg('Too many OTP requests. Please wait 10 minutes.'),
 });
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 5,
-  keyGenerator: (req) => req.body?.phone || req.ip,
+  max: 10,
+  // IP + identifier: an attacker elsewhere cannot lock a victim out
+  keyGenerator: (req) => `${req.ip}|${req.body?.identifier || req.body?.phone || ''}`,
   message: makeMsg('Too many login attempts. Please try again in 15 minutes.'),
 });
 

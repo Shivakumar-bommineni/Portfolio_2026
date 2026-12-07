@@ -214,9 +214,13 @@ async function streamDocumentResponse(text, res) {
 }
 
 exports.chat = async (req, res) => {
-  const { messages = [] } = req.body;
+  const rawMessages = Array.isArray(req.body?.messages) ? req.body.messages : [];
+  // Only allow user/assistant roles (no client-injected system prompts) and cap content size
+  const messages = rawMessages
+    .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
+    .map((m) => ({ role: m.role, content: m.content.slice(0, 2000) }));
 
-  if (!Array.isArray(messages) || messages.length === 0) {
+  if (messages.length === 0) {
     return res.status(400).json({ error: 'messages array is required' });
   }
 

@@ -345,7 +345,7 @@ export default function CyberHero({ hero, contact, scrollTo }) {
               }}
             >
               <img
-                src="/shivakumar_profile.png"
+                src="/shivakumar_profile.webp"
                 alt="Shivakumar Bommineni"
                 style={{
                   width: "100%",

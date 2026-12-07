@@ -109,6 +109,12 @@ export default function Navbar({
               <span>3D Spotlight</span>
             </button>
           )}
+          <button
+            className="pf-nav-hire p-desktop-only"
+            onClick={() => scrollTo("contact")}
+          >
+            Hire me
+          </button>
           <button className="theme-btn" onClick={toggle} title="Toggle theme">
             {theme === "dark" ? <SunIcon /> : <MoonIcon />}
           </button>

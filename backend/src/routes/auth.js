@@ -36,7 +36,14 @@ router.post('/register',
 
 router.post('/login',
   loginLimiter,
-  [phoneRule, body('password').notEmpty().withMessage('Password is required')],
+  [
+    body().custom((_, { req }) => {
+      const id = String(req.body.identifier || req.body.phone || '').trim();
+      if (!id || id.length > 255) throw new Error('Email is required');
+      return true;
+    }),
+    body('password').notEmpty().withMessage('Password is required'),
+  ],
   validate,
   ctrl.login
 );

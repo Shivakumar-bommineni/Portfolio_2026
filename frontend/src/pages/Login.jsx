@@ -50,7 +50,7 @@ export default function Login() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!phone || !password) { setError('Please fill in all fields'); return; }
-    if (phone.replace(/\D/g, '').length !== 10) { setError('Enter a valid 10-digit phone number'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(phone.trim())) { setError('Enter a valid email address'); return; }
 
     setLoading(true);
     setError('');
@@ -62,7 +62,7 @@ export default function Login() {
       const location = await getUserPinpointLocation();
 
       const res = await authAPI.login({
-        phone: `+91${phone.replace(/\D/g, '')}`,
+        identifier: phone.trim().toLowerCase(),
         password,
         deviceId,
         deviceInfo,
@@ -194,20 +194,18 @@ export default function Login() {
             {/* Phone */}
             <div>
               <label style={{ display: 'block', fontSize: '.78rem', fontWeight: 700, color: 'var(--text-sec)', marginBottom: '.4rem' }}>
-                Phone Number
+                Email
               </label>
               <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-                <span style={{
-                  position: 'absolute', left: '12px', fontSize: '.88rem',
-                  fontWeight: 700, color: 'var(--text-muted)'
-                }}>+91</span>
                 <input
                   className="modern-login-input"
-                  type="tel"
-                  placeholder="7991234567"
-                  maxLength={10}
+                  type="email"
+                  autoComplete="username"
+                  placeholder="you@example.com"
+                  maxLength={255}
+                  style={{ paddingLeft: '1rem' }}
                   value={phone}
-                  onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
+                  onChange={(e) => setPhone(e.target.value)}
                   disabled={loading}
                 />
               </div>

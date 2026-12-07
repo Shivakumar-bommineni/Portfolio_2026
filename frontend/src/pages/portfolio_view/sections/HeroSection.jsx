@@ -1,5 +1,6 @@
 import React from "react";
 import { ArrowRight, GithubIcon, LinkedInIcon, MailIcon } from "../components/Icons";
+import RotatingRoles from "../enhance/RotatingRoles";
 
 export default function HeroSection({ hero, skills, contact, scrollTo }) {
   return (
@@ -157,6 +158,8 @@ export default function HeroSection({ hero, skills, contact, scrollTo }) {
             >
               {hero.title}
             </div>
+
+            <RotatingRoles />
 
             {/* Authentic Developer Terminal Prompt */}
             <div

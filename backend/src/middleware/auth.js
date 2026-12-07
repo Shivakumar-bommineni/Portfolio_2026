@@ -18,6 +18,11 @@ const authenticate = async (req, res, next) => {
 
     const decoded = verifyAccessToken(token);
 
+    // Session-selection (and any other purpose-bound) tokens must never act as access tokens
+    if (decoded.purpose) {
+      return res.status(401).json({ success: false, message: 'Invalid token' });
+    }
+
     // If session ID is present in token, check MDM session status in database
     if (decoded.sessionId) {
       const { rows } = await query(
