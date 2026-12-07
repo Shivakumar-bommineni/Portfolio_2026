@@ -121,10 +121,12 @@ export default function EnhanceStyles() {
       .pf-proof div { padding:.9rem 1rem; border-radius:14px; background: var(--surface); border:1px dashed var(--border); font-size:.83rem; color: var(--text-sec); line-height:1.55; }
       .pf-proof div strong { display:block; color: var(--text); font-size:.86rem; margin-bottom:.15rem; }
 
-      /* ── nav hire button ── */
-      .pf-nav-hire { padding: .42rem 1rem; border-radius: 999px; border: none; cursor: pointer; font: inherit; font-size: .8rem; font-weight: 800; color: #fff;
-        background: var(--grad); box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--primary) 70%, transparent); transition: transform .2s; }
-      .pf-nav-hire:hover { transform: translateY(-2px) scale(1.03); }
+      /* ── navbar action alignment ── */
+      .p-nav-actions { gap: .75rem; align-items: center; flex-shrink: 0; }
+      .p-nav-actions .login-btn, .p-nav-actions .theme-btn { height: 40px; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; line-height: 1; }
+      .p-nav-actions .login-btn { padding: 0 1.25rem; }
+      .p-nav-actions .theme-btn { width: 40px; }
+      .p-nav-links { gap: clamp(1rem, 2vw, 1.75rem); }
 
       /* ── responsive ── */
       @media (max-width: 1000px) { .pf-arch-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } .pf-flow, .pf-flow-labels { display:none; } }

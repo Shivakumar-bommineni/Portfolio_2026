@@ -85,36 +85,6 @@ export default function Navbar({
           ))}
         </div>
         <div className="p-nav-actions">
-          {onSwitchToAdvanced && (
-            <button
-              onClick={onSwitchToAdvanced}
-              style={{
-                background: "linear-gradient(135deg, #ff2e5b, #b51239)",
-                border: "none",
-                color: "#ffffff",
-                padding: "6px 14px",
-                borderRadius: "999px",
-                fontSize: ".75rem",
-                fontWeight: 700,
-                cursor: "pointer",
-                boxShadow: "0 0 12px rgba(255, 46, 91, 0.4)",
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "5px",
-                fontFamily: "inherit",
-              }}
-              title="Switch to 3D Spotlight Mode"
-            >
-              <span>⚡</span>
-              <span>3D Spotlight</span>
-            </button>
-          )}
-          <button
-            className="pf-nav-hire p-desktop-only"
-            onClick={() => scrollTo("contact")}
-          >
-            Hire me
-          </button>
           <button className="theme-btn" onClick={toggle} title="Toggle theme">
             {theme === "dark" ? <SunIcon /> : <MoonIcon />}
           </button>
