@@ -313,31 +313,95 @@ function ActionCard({ icon, gradient, title, desc, to, onClick }) {
 /* ── Stat Card ── */
 function StatCard({ num, label, sub, color, icon, onClick }) {
   return (
-    <div className="stat-card-v2" onClick={onClick} style={{ cursor: onClick ? 'pointer' : 'default', padding: '1.5rem', background: '#fff', borderRadius: '16px', border: '1px solid var(--border)', position: 'relative', overflow: 'hidden', boxShadow: '0 4px 12px rgba(0,0,0,0.02)' }}>
-      {/* Background Blob */}
-      <div style={{ position: 'absolute', right: '-15%', top: 0, bottom: 0, width: '60%', background: `radial-gradient(ellipse at right center, ${color}30 0%, transparent 70%)` }} />
-      
-      {/* Icon */}
-      <div style={{ position: 'absolute', right: '1.25rem', top: '1.5rem', width: 42, height: 42, borderRadius: '50%', border: `1.5px solid ${color}40`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: color }}>
-        {icon}
-      </div>
+    <div
+      className="stat-card-v2"
+      onClick={onClick}
+      style={{
+        cursor: onClick ? 'pointer' : 'default',
+        padding: '1rem 1.125rem',
+        background: 'var(--surface)',
+        borderRadius: '14px',
+        border: '1px solid var(--border)',
+        position: 'relative',
+        overflow: 'hidden',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        gap: '.55rem',
+      }}
+    >
+      {/* Subtle Ambient Glow */}
+      <div
+        style={{
+          position: 'absolute',
+          right: '-18%',
+          top: '-15%',
+          width: '65%',
+          height: '130%',
+          background: `radial-gradient(ellipse at right center, ${color}24 0%, transparent 72%)`,
+          pointerEvents: 'none',
+        }}
+      />
 
-      {/* Content */}
-      <div style={{ position: 'relative', zIndex: 1, paddingBottom: '1.25rem' }}>
-        <div style={{ fontSize: '2.5rem', fontWeight: 800, lineHeight: 1, color: 'var(--text)', marginBottom: '1rem' }}>{num}</div>
-        <div style={{ fontSize: '.9rem', fontWeight: 800, color: 'var(--text-sec)' }}>{label}</div>
-        <div style={{ fontSize: '.75rem', color: 'var(--text-muted)', fontWeight: 500, marginTop: '.25rem' }}>{sub}</div>
-      </div>
-
-      {/* Accent Line */}
-      <div style={{ position: 'absolute', left: '1.5rem', bottom: '1.25rem', height: 3, width: 36, background: color, borderRadius: 2 }} />
-
-      {/* Arrow Bottom Right */}
-      {onClick && (
-        <div style={{ position: 'absolute', right: '1.25rem', bottom: '1.25rem', width: 28, height: 28, borderRadius: '50%', background: `${color}15`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: color, transition: 'transform .2s' }} className="stat-arrow">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="5" y1="19" x2="19" y2="5"/><polyline points="9 5 19 5 19 15"/></svg>
+      {/* Top Row: Number + Icon */}
+      <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '.5rem' }}>
+        <div>
+          <div style={{ fontSize: '1.65rem', fontWeight: 800, lineHeight: 1.05, letterSpacing: '-0.5px', color: 'var(--text)' }}>
+            {num}
+          </div>
+          <div style={{ fontSize: '.84rem', fontWeight: 700, color: 'var(--text-sec)', marginTop: '.3rem' }}>
+            {label}
+          </div>
         </div>
-      )}
+        <div
+          style={{
+            width: 34,
+            height: 34,
+            borderRadius: '10px',
+            background: `${color}18`,
+            border: `1px solid ${color}38`,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: color,
+            flexShrink: 0,
+          }}
+        >
+          {icon}
+        </div>
+      </div>
+
+      {/* Bottom Row: Subtitle + Accent & Arrow */}
+      <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '.5rem', marginTop: '.15rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '.5rem', minWidth: 0 }}>
+          <span style={{ height: 3, width: 22, background: color, borderRadius: 2, flexShrink: 0 }} />
+          <span style={{ fontSize: '.72rem', color: 'var(--text-muted)', fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            {sub}
+          </span>
+        </div>
+        {onClick && (
+          <div
+            style={{
+              width: 24,
+              height: 24,
+              borderRadius: '50%',
+              background: `${color}1a`,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: color,
+              flexShrink: 0,
+              transition: 'transform .2s',
+            }}
+            className="stat-arrow"
+          >
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+              <line x1="5" y1="19" x2="19" y2="5" />
+              <polyline points="9 5 19 5 19 15" />
+            </svg>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -812,13 +876,13 @@ export default function Dashboard() {
           </div>
 
           {/* Stats */}
-          <div className="stats-row-v2" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1.25rem', marginBottom: '2rem' }}>
+          <div className="stats-row-v2" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
             <StatCard
               num={stats.projects || 0}
               label="Total Projects"
               sub="Live in your portfolio"
               color="#10b981"
-              icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>}
+              icon={<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>}
               onClick={() => navigate('/portfolio-editor')}
             />
             <StatCard
@@ -826,7 +890,7 @@ export default function Dashboard() {
               label="Saved Notes"
               sub="Personal snippets & ideas"
               color="#3b82f6"
-              icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>}
+              icon={<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>}
               onClick={() => navigate('/notes')}
             />
             <StatCard
@@ -834,7 +898,7 @@ export default function Dashboard() {
               label="Interview Q&A"
               sub="Questions in your bank"
               color="#f59e0b"
-              icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>}
+              icon={<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>}
               onClick={() => navigate('/interview')}
             />
             <StatCard
@@ -842,7 +906,7 @@ export default function Dashboard() {
               label="Mastered Modules"
               sub={`${masteredPct}% completion rate`}
               color="#8b5cf6"
-              icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>}
+              icon={<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>}
               onClick={() => navigate('/interview')}
             />
           </div>
