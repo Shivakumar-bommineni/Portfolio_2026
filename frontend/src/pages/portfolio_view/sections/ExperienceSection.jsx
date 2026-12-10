@@ -1,4 +1,6 @@
 import React from "react";
+import { SectionHeader } from "../../../components/ui";
+import { TimelineFlowRail, EdgeBeam } from "../../../components/animations";
 
 export default function ExperienceSection({ experience }) {
   if (!experience || experience.length === 0) return null;
@@ -10,25 +12,15 @@ export default function ExperienceSection({ experience }) {
       style={{ background: "var(--bg-alt)" }}
     >
       <div className="container">
-        <div className="sec-head">
-          <div className="sec-tag">Experience</div>
-          <h2 className="sec-title">Work History</h2>
-          <p className="sec-sub">My professional journey as a developer.</p>
-        </div>
+        <SectionHeader
+          tag="Experience"
+          title="Work History"
+          subtitle="My professional journey as a developer."
+        />
         <div
           style={{ maxWidth: 800, margin: "0 auto", position: "relative" }}
         >
-          {/* timeline line */}
-          <div
-            style={{
-              position: "absolute",
-              left: 20,
-              top: 20,
-              bottom: 20,
-              width: 2,
-              background: "var(--border)",
-            }}
-          />
+          <TimelineFlowRail />
           <div
             style={{
               display: "flex",
@@ -39,6 +31,7 @@ export default function ExperienceSection({ experience }) {
             {experience.map((exp, i) => (
               <div
                 key={i}
+                className="timeline-item"
                 style={{
                   display: "flex",
                   gap: "1.75rem",
@@ -47,6 +40,7 @@ export default function ExperienceSection({ experience }) {
               >
                 {/* dot */}
                 <div
+                  className="timeline-node"
                   style={{
                     width: 42,
                     height: 42,
@@ -57,10 +51,16 @@ export default function ExperienceSection({ experience }) {
                     alignItems: "center",
                     justifyContent: "center",
                     zIndex: 1,
+                    position: "relative",
                     boxShadow:
                       "0 0 0 4px var(--bg-alt), 0 0 0 6px var(--primary)",
                   }}
                 >
+                  <span
+                    className="timeline-node-ring"
+                    style={{ animationDelay: `${i * 0.55}s` }}
+                    aria-hidden="true"
+                  />
                   <svg
                     width="16"
                     height="16"
@@ -87,7 +87,7 @@ export default function ExperienceSection({ experience }) {
                     "--beam-color": "var(--primary)",
                   }}
                 >
-                  <div className="card-border-beam" aria-hidden="true" />
+                  <EdgeBeam />
                   <div
                     style={{
                       display: "flex",
@@ -100,9 +100,10 @@ export default function ExperienceSection({ experience }) {
                     <div>
                       <div
                         style={{
-                          fontWeight: 900,
+                          fontFamily: "var(--font-display)",
+                          fontWeight: 800,
                           fontSize: "1.1rem",
-                          letterSpacing: "-.3px",
+                          letterSpacing: "-0.02em",
                         }}
                       >
                         {exp.role}

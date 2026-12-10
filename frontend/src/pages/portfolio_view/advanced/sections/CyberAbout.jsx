@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
-export default function CyberAbout({ about }) {
+export default function CyberAbout({ about, leftMotion = {}, rightMotion = {} }) {
   const [activeTab, setActiveTab] = useState("Technologies");
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
 
@@ -85,13 +85,14 @@ export default function CyberAbout({ about }) {
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
+          style={leftMotion}
         >
           <div
             style={{
               fontFamily: "'JetBrains Mono', monospace",
               fontSize: "clamp(0.72rem, 1.8vw, 0.82rem)",
               letterSpacing: "3px",
-              color: "#ff2e5b",
+              color: "#3b82f6",
               marginBottom: "8px",
               fontWeight: 700,
             }}
@@ -108,7 +109,7 @@ export default function CyberAbout({ about }) {
               textTransform: "uppercase",
             }}
           >
-            ABOUT ME<span style={{ color: "#ff2e5b" }}>.</span>
+            ABOUT ME<span style={{ color: "#3b82f6" }}>.</span>
           </h2>
 
           <p
@@ -157,13 +158,13 @@ export default function CyberAbout({ about }) {
                 style={{
                   background:
                     activeTab === tab
-                      ? "rgba(255, 46, 91, 0.18)"
+                      ? "rgba(59, 130, 246, 0.18)"
                       : "transparent",
                   border:
                     activeTab === tab
-                      ? "1px solid rgba(255, 46, 91, 0.6)"
+                      ? "1px solid rgba(59, 130, 246, 0.6)"
                       : "1px solid transparent",
-                  color: activeTab === tab ? "#ff4d76" : "#94a3b8",
+                  color: activeTab === tab ? "#60a5fa" : "#94a3b8",
                   padding: "6px 14px",
                   borderRadius: "6px",
                   fontSize: "clamp(0.72rem, 1.8vw, 0.78rem)",
@@ -173,7 +174,7 @@ export default function CyberAbout({ about }) {
                   whiteSpace: "nowrap",
                   transition: "all 0.25s ease",
                   boxShadow:
-                    activeTab === tab ? "0 0 12px rgba(255, 46, 91, 0.3)" : "none",
+                    activeTab === tab ? "0 0 12px rgba(59, 130, 246, 0.3)" : "none",
                 }}
               >
                 {tab}
@@ -194,7 +195,7 @@ export default function CyberAbout({ about }) {
                 padding: "clamp(16px, 3.5vw, 20px)",
                 borderRadius: "10px",
                 marginBottom: "28px",
-                border: "1px solid rgba(255, 46, 91, 0.25)",
+                border: "1px solid rgba(59, 130, 246, 0.25)",
               }}
             >
               <div
@@ -225,10 +226,10 @@ export default function CyberAbout({ about }) {
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ delay: i * 0.04 }}
-                    whileHover={{ scale: 1.05, borderColor: "#ff2e5b" }}
+                    whileHover={{ scale: 1.05, borderColor: "#3b82f6" }}
                     style={{
-                      background: "rgba(255, 46, 91, 0.12)",
-                      border: "1px solid rgba(255, 46, 91, 0.3)",
+                      background: "rgba(59, 130, 246, 0.12)",
+                      border: "1px solid rgba(59, 130, 246, 0.3)",
                       color: "#fca5a5",
                       padding: "4px 10px",
                       borderRadius: "4px",
@@ -265,7 +266,7 @@ export default function CyberAbout({ about }) {
             ].map((f, i) => (
               <motion.span
                 key={f}
-                whileHover={{ y: -2, borderColor: "#ff2e5b", color: "#ffffff" }}
+                whileHover={{ y: -2, borderColor: "#3b82f6", color: "#ffffff" }}
                 style={{
                   background: "rgba(18, 18, 28, 0.8)",
                   border: "1px solid rgba(255, 255, 255, 0.1)",
@@ -295,6 +296,7 @@ export default function CyberAbout({ about }) {
             justifyContent: "center",
             width: "100%",
             position: "relative",
+            ...rightMotion,
           }}
         >
           {/* Ambient red aura */}
@@ -303,7 +305,7 @@ export default function CyberAbout({ about }) {
               position: "absolute",
               inset: "-14px",
               background:
-                "radial-gradient(circle, rgba(255, 46, 91, 0.5) 0%, rgba(255, 46, 91, 0.12) 50%, transparent 75%)",
+                "radial-gradient(circle, rgba(59, 130, 246, 0.5) 0%, rgba(59, 130, 246, 0.12) 50%, transparent 75%)",
               filter: "blur(28px)",
               borderRadius: "26px",
               zIndex: 0,
@@ -321,7 +323,7 @@ export default function CyberAbout({ about }) {
               width: "100%",
               borderRadius: "16px",
               padding: "clamp(12px, 3vw, 16px)",
-              boxShadow: "0 20px 45px rgba(0, 0, 0, 0.8), 0 0 30px rgba(255, 46, 91, 0.25)",
+              boxShadow: "0 20px 45px rgba(0, 0, 0, 0.8), 0 0 30px rgba(59, 130, 246, 0.25)",
               transform: `perspective(1000px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
               transition: "transform 0.15s ease-out, box-shadow 0.3s ease",
             }}
@@ -365,8 +367,8 @@ export default function CyberAbout({ about }) {
                   right: 0,
                   height: "2px",
                   background:
-                    "linear-gradient(90deg, transparent, #ff2e5b, #ffffff, #ff2e5b, transparent)",
-                  boxShadow: "0 0 15px #ff2e5b, 0 0 25px #ff2e5b",
+                    "linear-gradient(90deg, transparent, #3b82f6, #ffffff, #3b82f6, transparent)",
+                  boxShadow: "0 0 15px #3b82f6, 0 0 25px #3b82f6",
                   pointerEvents: "none",
                   zIndex: 3,
                 }}
@@ -407,7 +409,7 @@ export default function CyberAbout({ about }) {
                 <div
                   style={{
                     fontSize: "0.72rem",
-                    color: "#ff2e5b",
+                    color: "#3b82f6",
                     fontFamily: "'JetBrains Mono', monospace",
                     letterSpacing: "1px",
                     marginTop: "2px",

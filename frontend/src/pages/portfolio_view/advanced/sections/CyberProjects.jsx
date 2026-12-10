@@ -64,12 +64,12 @@ export default function CyberProjects({ projects }) {
             fontFamily: "'JetBrains Mono', monospace",
             fontSize: "clamp(0.72rem, 1.8vw, 0.82rem)",
             letterSpacing: "3px",
-            color: "#ff2e5b",
+            color: "#3b82f6",
             marginBottom: "8px",
             fontWeight: 700,
           }}
         >
-          // FEATURED WORK
+          PORTFOLIO
         </motion.div>
         <motion.h2
           initial={{ opacity: 0, y: 20 }}
@@ -84,7 +84,7 @@ export default function CyberProjects({ projects }) {
             textTransform: "uppercase",
           }}
         >
-          PROJECTS<span style={{ color: "#ff2e5b" }}>.</span>
+          PROJECTS<span style={{ color: "#3b82f6" }}>.</span>
         </motion.h2>
         <motion.p
           initial={{ opacity: 0, y: 20 }}
@@ -123,9 +123,9 @@ export default function CyberProjects({ projects }) {
             style={{
               borderRadius: "18px",
               padding: "clamp(20px, 4.5vw, 36px)",
-              border: "1px solid rgba(255, 46, 91, 0.45)",
-              boxShadow: "0 25px 60px rgba(0, 0, 0, 0.9), 0 0 35px rgba(255, 46, 91, 0.3)",
-              background: "rgba(16, 12, 22, 0.92)",
+              border: "1px solid rgba(59, 130, 246, 0.45)",
+              boxShadow: "0 25px 60px rgba(0, 0, 0, 0.9), 0 0 35px rgba(59, 130, 246, 0.3)",
+              background: "rgba(15, 23, 42, 0.92)",
               backdropFilter: "blur(24px)",
             }}
           >
@@ -144,7 +144,7 @@ export default function CyberProjects({ projects }) {
                     fontFamily: "'JetBrains Mono', monospace",
                     fontSize: "clamp(1.8rem, 4vw, 2.5rem)",
                     fontWeight: 900,
-                    color: "#ff2e5b",
+                    color: "#3b82f6",
                     lineHeight: 1,
                   }}
                 >
@@ -168,7 +168,7 @@ export default function CyberProjects({ projects }) {
                   title="Previous Project"
                   style={{
                     background: "rgba(255, 255, 255, 0.06)",
-                    border: "1px solid rgba(255, 46, 91, 0.3)",
+                    border: "1px solid rgba(59, 130, 246, 0.3)",
                     color: "#ffffff",
                     width: "36px",
                     height: "36px",
@@ -187,7 +187,7 @@ export default function CyberProjects({ projects }) {
                   title="Next Project"
                   style={{
                     background: "rgba(255, 255, 255, 0.06)",
-                    border: "1px solid rgba(255, 46, 91, 0.3)",
+                    border: "1px solid rgba(59, 130, 246, 0.3)",
                     color: "#ffffff",
                     width: "36px",
                     height: "36px",
@@ -236,7 +236,7 @@ export default function CyberProjects({ projects }) {
                 minHeight: "50px",
                 background: "rgba(10, 8, 16, 0.8)",
                 borderRadius: "10px",
-                border: "1px solid rgba(255, 46, 91, 0.25)",
+                border: "1px solid rgba(59, 130, 246, 0.25)",
                 padding: "8px 14px",
                 display: "flex",
                 alignItems: "center",
@@ -252,15 +252,15 @@ export default function CyberProjects({ projects }) {
                     width: "7px",
                     height: "7px",
                     borderRadius: "50%",
-                    background: "#ff2e5b",
-                    boxShadow: "0 0 8px #ff2e5b",
+                    background: "#3b82f6",
+                    boxShadow: "0 0 8px #3b82f6",
                   }}
                 />
                 <span
                   style={{
                     fontFamily: "'JetBrains Mono', monospace",
                     fontSize: "0.72rem",
-                    color: "#ff4d76",
+                    color: "#60a5fa",
                     fontWeight: 700,
                   }}
                 >
@@ -273,7 +273,7 @@ export default function CyberProjects({ projects }) {
                 <svg width="100%" height="100%" viewBox="0 0 200 32" preserveAspectRatio="none">
                   <path
                     d="M0 16 H40 L50 4 L60 28 L70 8 L80 24 L90 16 H200"
-                    stroke="#ff2e5b"
+                    stroke="#3b82f6"
                     strokeWidth="2.5"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -295,8 +295,8 @@ export default function CyberProjects({ projects }) {
                 <span
                   key={t}
                   style={{
-                    background: "rgba(255, 46, 91, 0.12)",
-                    border: "1px solid rgba(255, 46, 91, 0.3)",
+                    background: "rgba(59, 130, 246, 0.12)",
+                    border: "1px solid rgba(59, 130, 246, 0.3)",
                     color: "#fca5a5",
                     padding: "3px 10px",
                     borderRadius: "6px",
@@ -393,13 +393,13 @@ export default function CyberProjects({ projects }) {
               style={{
                 background:
                   activeFilter === cat
-                    ? "rgba(255, 46, 91, 0.2)"
+                    ? "rgba(59, 130, 246, 0.2)"
                     : "rgba(255, 255, 255, 0.04)",
                 border:
                   activeFilter === cat
-                    ? "1px solid #ff2e5b"
+                    ? "1px solid #3b82f6"
                     : "1px solid rgba(255, 255, 255, 0.1)",
-                color: activeFilter === cat ? "#ff4d76" : "#94a3b8",
+                color: activeFilter === cat ? "#60a5fa" : "#94a3b8",
                 padding: "5px 12px",
                 borderRadius: "999px",
                 fontSize: "0.7rem",
@@ -457,7 +457,7 @@ export default function CyberProjects({ projects }) {
                     fontFamily: "'JetBrains Mono', monospace",
                     fontSize: "1.4rem",
                     fontWeight: 900,
-                    color: "rgba(255, 46, 91, 0.8)",
+                    color: "rgba(59, 130, 246, 0.8)",
                   }}
                 >
                   {p.num || `0${idx + 1}`}
@@ -509,7 +509,7 @@ export default function CyberProjects({ projects }) {
                   <span
                     key={t}
                     style={{
-                      background: "rgba(255, 46, 91, 0.08)",
+                      background: "rgba(59, 130, 246, 0.08)",
                       color: "#fca5a5",
                       padding: "2px 6px",
                       borderRadius: "4px",
@@ -525,7 +525,7 @@ export default function CyberProjects({ projects }) {
               <div
                 style={{
                   fontSize: "0.72rem",
-                  color: "#ff2e5b",
+                  color: "#3b82f6",
                   fontFamily: "'JetBrains Mono', monospace",
                   fontWeight: 700,
                 }}

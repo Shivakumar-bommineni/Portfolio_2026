@@ -73,7 +73,7 @@ export default function CyberHero({ hero, contact, scrollTo }) {
           marginLeft: "clamp(-130px, -25vw, -210px)",
           marginTop: "clamp(-130px, -25vw, -210px)",
           background:
-            "radial-gradient(circle, rgba(255, 46, 91, 0.7) 0%, rgba(255, 46, 91, 0.2) 45%, transparent 70%)",
+            "radial-gradient(circle, rgba(59, 130, 246, 0.7) 0%, rgba(59, 130, 246, 0.2) 45%, transparent 70%)",
           filter: "blur(50px)",
           borderRadius: "50%",
           pointerEvents: "none",
@@ -113,12 +113,12 @@ export default function CyberHero({ hero, contact, scrollTo }) {
               gap: "8px",
               padding: "5px 12px",
               borderRadius: "4px",
-              background: "rgba(255, 46, 91, 0.12)",
-              border: "1px solid rgba(255, 46, 91, 0.4)",
+              background: "rgba(59, 130, 246, 0.12)",
+              border: "1px solid rgba(59, 130, 246, 0.4)",
               fontFamily: "'JetBrains Mono', monospace",
               fontSize: "clamp(0.68rem, 1.8vw, 0.75rem)",
               fontWeight: 700,
-              color: "#ff4d76",
+              color: "#60a5fa",
               letterSpacing: "1.5px",
               marginBottom: "16px",
             }}
@@ -128,8 +128,8 @@ export default function CyberHero({ hero, contact, scrollTo }) {
                 width: "7px",
                 height: "7px",
                 borderRadius: "50%",
-                background: "#ff2e5b",
-                boxShadow: "0 0 8px #ff2e5b",
+                background: "#3b82f6",
+                boxShadow: "0 0 8px #3b82f6",
               }}
             />
             SOFTWARE ENGINEER · FULL-STACK DEVELOPER
@@ -151,8 +151,8 @@ export default function CyberHero({ hero, contact, scrollTo }) {
           >
             SHIVAKUMAR<span
               style={{
-                color: "#ff2e5b",
-                textShadow: "0 0 25px rgba(255, 46, 91, 0.8), 0 0 50px rgba(255, 46, 91, 0.4)",
+                color: "#3b82f6",
+                textShadow: "0 0 25px rgba(59, 130, 246, 0.8), 0 0 50px rgba(59, 130, 246, 0.4)",
               }}
             >_B</span>
           </h1>
@@ -169,7 +169,7 @@ export default function CyberHero({ hero, contact, scrollTo }) {
             }}
           >
             FULL-STACK DEVELOPER //{" "}
-            <span style={{ color: "#ff2e5b" }}>AI & REALTIME BUILDER</span>
+            <span style={{ color: "#3b82f6" }}>AI & REALTIME BUILDER</span>
           </div>
 
           {/* Bio statement */}
@@ -243,7 +243,7 @@ export default function CyberHero({ hero, contact, scrollTo }) {
                   key={tech}
                   style={{
                     background: "rgba(18, 16, 26, 0.75)",
-                    border: "1px solid rgba(255, 46, 91, 0.2)",
+                    border: "1px solid rgba(59, 130, 246, 0.2)",
                     color: "#cbd5e1",
                     padding: "3px 8px",
                     borderRadius: "4px",
@@ -278,7 +278,7 @@ export default function CyberHero({ hero, contact, scrollTo }) {
               position: "absolute",
               inset: "-14px",
               background:
-                "radial-gradient(circle, rgba(255, 46, 91, 0.6) 0%, rgba(255, 46, 91, 0.15) 50%, transparent 80%)",
+                "radial-gradient(circle, rgba(59, 130, 246, 0.6) 0%, rgba(59, 130, 246, 0.15) 50%, transparent 80%)",
               filter: "blur(28px)",
               borderRadius: "26px",
               zIndex: 0,
@@ -299,8 +299,8 @@ export default function CyberHero({ hero, contact, scrollTo }) {
               padding: "clamp(10px, 2.5vw, 14px)",
               background: "rgba(14, 12, 20, 0.88)",
               backdropFilter: "blur(24px)",
-              border: "1px solid rgba(255, 46, 91, 0.4)",
-              boxShadow: "0 20px 50px rgba(0, 0, 0, 0.85), 0 0 35px rgba(255, 46, 91, 0.28)",
+              border: "1px solid rgba(59, 130, 246, 0.4)",
+              boxShadow: "0 20px 50px rgba(0, 0, 0, 0.85), 0 0 35px rgba(59, 130, 246, 0.28)",
               transform: isMobile
                 ? "none"
                 : `perspective(1000px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
@@ -323,9 +323,9 @@ export default function CyberHero({ hero, contact, scrollTo }) {
               <span>// FULL-STACK DEV · 2026</span>
               <span
                 style={{
-                  color: "#ff2e5b",
+                  color: "#3b82f6",
                   fontWeight: 800,
-                  textShadow: "0 0 10px rgba(255,46,91,0.6)",
+                  textShadow: "0 0 10px rgba(59, 130, 246,0.6)",
                 }}
               >
                 VERIFIED ✓
@@ -362,7 +362,7 @@ export default function CyberHero({ hero, contact, scrollTo }) {
                   position: "absolute",
                   inset: 0,
                   background:
-                    "linear-gradient(to top, rgba(7, 7, 11, 0.95) 0%, rgba(255, 46, 91, 0.15) 50%, transparent 100%)",
+                    "linear-gradient(to top, rgba(7, 7, 11, 0.95) 0%, rgba(59, 130, 246, 0.15) 50%, transparent 100%)",
                   pointerEvents: "none",
                 }}
               />
@@ -418,7 +418,7 @@ export default function CyberHero({ hero, contact, scrollTo }) {
                     style={{
                       background: "rgba(0, 0, 0, 0.8)",
                       backdropFilter: "blur(12px)",
-                      border: "1px solid rgba(255, 46, 91, 0.5)",
+                      border: "1px solid rgba(59, 130, 246, 0.5)",
                       color: "#ffffff",
                       padding: "4px 10px",
                       borderRadius: "999px",
@@ -433,7 +433,7 @@ export default function CyberHero({ hero, contact, scrollTo }) {
 
                 <div
                   style={{
-                    background: "rgba(12, 10, 18, 0.9)",
+                    background: "rgba(10, 15, 30, 0.9)",
                     backdropFilter: "blur(14px)",
                     border: "1px solid rgba(255, 255, 255, 0.12)",
                     borderRadius: "10px",
@@ -450,7 +450,7 @@ export default function CyberHero({ hero, contact, scrollTo }) {
                     <div
                       style={{
                         fontSize: "0.68rem",
-                        color: "#ff2e5b",
+                        color: "#3b82f6",
                         fontFamily: "'JetBrains Mono', monospace",
                         fontWeight: 600,
                       }}

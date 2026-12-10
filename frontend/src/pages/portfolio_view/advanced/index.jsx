@@ -4,6 +4,7 @@ import CyberStyles from "./CyberStyles";
 import CyberCanvas from "./components/CyberCanvas";
 import CyberPreloader from "./components/CyberPreloader";
 import CyberNavbar from "./components/CyberNavbar";
+import ScrollSplitSection from "./components/ScrollSplitSection";
 import CyberHero from "./sections/CyberHero";
 import CyberStats from "./sections/CyberStats";
 import CyberProjects from "./sections/CyberProjects";
@@ -20,8 +21,8 @@ export default function AdvancedPortfolioView({ cfg, onSwitchToNormal, user, nav
   useEffect(() => {
     const prevBodyBg = document.body.style.backgroundColor;
     const prevHtmlBg = document.documentElement.style.backgroundColor;
-    document.body.style.backgroundColor = "#06060a";
-    document.documentElement.style.backgroundColor = "#06060a";
+    document.body.style.backgroundColor = "#070b14";
+    document.documentElement.style.backgroundColor = "#070b14";
     return () => {
       document.body.style.backgroundColor = prevBodyBg;
       document.documentElement.style.backgroundColor = prevHtmlBg;
@@ -77,26 +78,53 @@ export default function AdvancedPortfolioView({ cfg, onSwitchToNormal, user, nav
       {/* Hero Section with 3D Tilt Card & Scroll-Splitting Animation (Video 00:02 - 00:11) */}
       <CyberHero hero={hero} contact={contact} scrollTo={scrollTo} />
 
-      {/* Stats Counter Strip (Revealed through the hero split) */}
-      <CyberStats />
+      {/* Stats Counter Strip (Scroll-driven converge & divide) */}
+      <ScrollSplitSection>
+        <CyberStats />
+      </ScrollSplitSection>
 
-      {/* 3D Perspective Card Showcase & Projects Grid (Video 00:12 - 00:18) */}
-      <CyberProjects projects={projects} />
+      {/* 3D Perspective Card Showcase & Projects Grid */}
+      <ScrollSplitSection>
+        <CyberProjects projects={projects} />
+      </ScrollSplitSection>
 
       {/* About Me Section with Interactive Tabs */}
-      <CyberAbout about={about} />
+      <ScrollSplitSection>
+        {({ leftX, rightX, rotateLeft, rotateRight }) => (
+          <CyberAbout
+            about={about}
+            leftMotion={{ x: leftX, rotate: rotateLeft }}
+            rightMotion={{ x: rightX, rotate: rotateRight }}
+          />
+        )}
+      </ScrollSplitSection>
 
-      {/* Services & Pricing Section (Video 00:25 - 00:28) */}
-      <CyberServices scrollTo={scrollTo} />
+      {/* Capabilities & Engagements Section */}
+      <ScrollSplitSection>
+        <CyberServices scrollTo={scrollTo} />
+      </ScrollSplitSection>
 
-      {/* Technical Skills & 3D Glass Tech Stack Cards (Video 00:29 - 00:32) */}
-      <CyberSkills skills={skills} />
+      {/* Technical Skills & 3D Glass Tech Stack Cards */}
+      <ScrollSplitSection>
+        <CyberSkills skills={skills} />
+      </ScrollSplitSection>
 
       {/* Experience Timeline */}
-      <CyberExperience experience={experience} />
+      <ScrollSplitSection>
+        <CyberExperience experience={experience} />
+      </ScrollSplitSection>
 
-      {/* Cyber Contact Section (Video 00:33 - 00:38) */}
-      <CyberContact contact={contact} hero={hero} />
+      {/* Contact Section */}
+      <ScrollSplitSection>
+        {({ leftX, rightX, rotateLeft, rotateRight }) => (
+          <CyberContact
+            contact={contact}
+            hero={hero}
+            leftMotion={{ x: leftX, rotate: rotateLeft }}
+            rightMotion={{ x: rightX, rotate: rotateRight }}
+          />
+        )}
+      </ScrollSplitSection>
 
       {/* Cyber Footer */}
       <CyberFooter onSwitchToNormal={onSwitchToNormal} />
@@ -111,7 +139,7 @@ export default function AdvancedPortfolioView({ cfg, onSwitchToNormal, user, nav
             initial={{ opacity: 0, scale: 0.6, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.6, y: 20 }}
-            whileHover={{ scale: 1.08, boxShadow: "0 0 25px rgba(255, 46, 91, 0.85)" }}
+            whileHover={{ scale: 1.06, boxShadow: "0 10px 28px rgba(59, 130, 246, 0.45)" }}
             whileTap={{ scale: 0.94 }}
             transition={{ type: "spring", stiffness: 420, damping: 25 }}
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
@@ -122,27 +150,27 @@ export default function AdvancedPortfolioView({ cfg, onSwitchToNormal, user, nav
               bottom: "calc(clamp(1.5rem, 3vw, 2rem) + 54px)",
               right: "clamp(1rem, 3vw, 2rem)",
               zIndex: 299,
-              background: "rgba(18, 10, 20, 0.92)",
+              background: "rgba(15, 23, 42, 0.9)",
               backdropFilter: "blur(14px)",
               WebkitBackdropFilter: "blur(14px)",
-              border: "1px solid rgba(255, 46, 91, 0.6)",
-              borderRadius: "8px",
+              border: "1px solid rgba(59, 130, 246, 0.45)",
+              borderRadius: "10px",
               padding: "7px 14px",
-              color: "#ff2e5b",
-              fontFamily: "'JetBrains Mono', monospace",
+              color: "#60a5fa",
+              fontFamily: "'Plus Jakarta Sans', sans-serif",
               fontSize: "0.78rem",
-              fontWeight: 800,
-              letterSpacing: "1px",
+              fontWeight: 700,
+              letterSpacing: "0.4px",
               display: "flex",
               alignItems: "center",
               gap: "6px",
               cursor: "pointer",
-              boxShadow: "0 8px 24px rgba(0, 0, 0, 0.7), 0 0 16px rgba(255, 46, 91, 0.35)",
+              boxShadow: "0 8px 24px rgba(2, 6, 23, 0.65), 0 0 16px rgba(59, 130, 246, 0.2)",
               outline: "none",
             }}
           >
-            <span style={{ fontSize: "0.7rem", color: "#ff2e5b" }}>▲</span>
-            <span>TOP</span>
+            <span style={{ fontSize: "0.7rem", color: "#60a5fa" }}>▲</span>
+            <span>Top</span>
           </motion.button>
         )}
       </AnimatePresence>
@@ -157,28 +185,28 @@ export default function AdvancedPortfolioView({ cfg, onSwitchToNormal, user, nav
           zIndex: 99,
           display: "flex",
           alignItems: "center",
-          gap: "6px",
-          background: "rgba(10, 8, 16, 0.92)",
+          gap: "8px",
+          background: "rgba(15, 23, 42, 0.88)",
           backdropFilter: "blur(16px)",
-          border: "1px solid rgba(255, 46, 91, 0.45)",
+          border: "1px solid rgba(99, 102, 241, 0.35)",
           borderRadius: "999px",
           padding: "5px 12px",
-          boxShadow: "0 8px 24px rgba(0, 0, 0, 0.8), 0 0 20px rgba(255, 46, 91, 0.3)",
-          fontFamily: "'JetBrains Mono', monospace",
+          boxShadow: "0 10px 28px rgba(2, 6, 23, 0.7), 0 0 20px rgba(59, 130, 246, 0.18)",
+          fontFamily: "'Plus Jakarta Sans', sans-serif",
           flexWrap: "wrap",
         }}
       >
         <span
           style={{
-            width: "8px",
-            height: "8px",
+            width: "7px",
+            height: "7px",
             borderRadius: "50%",
-            background: "#ff2e5b",
-            boxShadow: "0 0 10px #ff2e5b",
+            background: "#3b82f6",
+            boxShadow: "0 0 8px #3b82f6",
           }}
         />
-        <span style={{ fontSize: "0.72rem", color: "#f8fafc", fontWeight: 800 }}>
-          ⚡ 3D SPOTLIGHT
+        <span style={{ fontSize: "0.72rem", color: "#e2e8f0", fontWeight: 700, letterSpacing: "0.3px" }}>
+          3D Showcase
         </span>
 
         {/* Quick HUD TOP shortcut when scrolled */}
@@ -192,13 +220,13 @@ export default function AdvancedPortfolioView({ cfg, onSwitchToNormal, user, nav
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
               title="Scroll to Top"
               style={{
-                background: "rgba(255, 46, 91, 0.2)",
-                border: "1px solid rgba(255, 46, 91, 0.6)",
-                color: "#ff2e5b",
+                background: "rgba(59, 130, 246, 0.16)",
+                border: "1px solid rgba(59, 130, 246, 0.45)",
+                color: "#60a5fa",
                 borderRadius: "999px",
                 padding: "3px 10px",
                 fontSize: "0.68rem",
-                fontWeight: 800,
+                fontWeight: 700,
                 cursor: "pointer",
                 display: "flex",
                 alignItems: "center",
@@ -216,9 +244,9 @@ export default function AdvancedPortfolioView({ cfg, onSwitchToNormal, user, nav
           onClick={() => setShowPreloader(true)}
           title="Replay 0-100 cinematic intro"
           style={{
-            background: "rgba(255, 46, 91, 0.15)",
-            border: "1px solid rgba(255, 46, 91, 0.4)",
-            color: "#ff4d76",
+            background: "rgba(59, 130, 246, 0.15)",
+            border: "1px solid rgba(59, 130, 246, 0.4)",
+            color: "#60a5fa",
             borderRadius: "999px",
             padding: "3px 8px",
             fontSize: "0.68rem",

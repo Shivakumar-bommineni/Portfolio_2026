@@ -46,9 +46,9 @@ export default function CyberPreloader({ onFinish }) {
           left: 0,
           right: 0,
           height: "50%",
-          backgroundColor: "#060609",
-          borderBottom: "2px solid #ff2e5b",
-          boxShadow: isDone ? "none" : "0 4px 30px rgba(255, 46, 91, 0.7)",
+          backgroundColor: "#070b14",
+          borderBottom: "1.5px solid #3b82f6",
+          boxShadow: isDone ? "none" : "0 4px 28px rgba(59, 130, 246, 0.45)",
           zIndex: 2,
           display: "flex",
           flexDirection: "column",
@@ -75,7 +75,7 @@ export default function CyberPreloader({ onFinish }) {
               lineHeight: 1,
               letterSpacing: "-2px",
               color: "#ffffff",
-              textShadow: "0 0 25px rgba(255, 46, 91, 0.5)",
+              textShadow: "0 0 28px rgba(59, 130, 246, 0.45)",
             }}
           >
             {count}
@@ -83,7 +83,7 @@ export default function CyberPreloader({ onFinish }) {
           <span
             style={{
               fontSize: "clamp(1rem, 2.5vw, 1.5rem)",
-              color: "#ff2e5b",
+              color: "#60a5fa",
               fontWeight: 800,
             }}
           >
@@ -129,7 +129,7 @@ export default function CyberPreloader({ onFinish }) {
             style={{
               fontSize: "clamp(0.68rem, 1.8vw, 0.82rem)",
               letterSpacing: "clamp(2px, 0.8vw, 4px)",
-              color: "#ff2e5b",
+              color: "#3b82f6",
               marginBottom: "8px",
               fontWeight: 700,
             }}
@@ -163,9 +163,9 @@ export default function CyberPreloader({ onFinish }) {
           left: 0,
           right: 0,
           height: "50%",
-          backgroundColor: "#060609",
-          borderTop: "2px solid #ff2e5b",
-          boxShadow: isDone ? "none" : "0 -4px 30px rgba(255, 46, 91, 0.7)",
+          backgroundColor: "#070b14",
+          borderTop: "1.5px solid #6366f1",
+          boxShadow: isDone ? "none" : "0 -4px 28px rgba(99, 102, 241, 0.45)",
           zIndex: 2,
           display: "flex",
           flexDirection: "column",
@@ -174,7 +174,7 @@ export default function CyberPreloader({ onFinish }) {
           paddingTop: "8px",
         }}
       >
-        {/* Bottom half center text with glowing red box around SOFTWARE */}
+        {/* Bottom half center text with cobalt-indigo badge around SOFTWARE */}
         <div
           style={{
             textAlign: "center",
@@ -198,12 +198,12 @@ export default function CyberPreloader({ onFinish }) {
             <span
               style={{
                 color: "#ffffff",
-                background: "linear-gradient(135deg, #ff2e5b, #b51239)",
+                background: "linear-gradient(135deg, #2563eb, #6366f1)",
                 padding: "2px 14px",
-                borderRadius: "6px",
-                boxShadow: "0 0 30px rgba(255, 46, 91, 0.8), inset 0 0 10px rgba(255,255,255,0.3)",
+                borderRadius: "8px",
+                boxShadow: "0 0 28px rgba(59, 130, 246, 0.55), inset 0 1px 0 rgba(255,255,255,0.3)",
                 display: "inline-block",
-                border: "1px solid rgba(255, 255, 255, 0.3)",
+                border: "1px solid rgba(255, 255, 255, 0.25)",
               }}
             >
               SOFTWARE
@@ -218,9 +218,9 @@ export default function CyberPreloader({ onFinish }) {
               letterSpacing: "1px",
             }}
           >
-            SYSTEM STATUS:{" "}
-            <span style={{ color: count === 100 ? "#10b981" : "#ff2e5b" }}>
-              {count === 100 ? "READY" : "LOADING PORTFOLIO..."}
+            PORTFOLIO STATUS:{" "}
+            <span style={{ color: count === 100 ? "#10b981" : "#60a5fa" }}>
+              {count === 100 ? "READY" : "LOADING EXPERIENCE..."}
             </span>
           </div>
         </div>
@@ -243,8 +243,8 @@ export default function CyberPreloader({ onFinish }) {
             style={{
               height: "100%",
               width: `${count}%`,
-              background: "linear-gradient(90deg, #ff2e5b, #ff7192)",
-              boxShadow: "0 0 15px #ff2e5b",
+              background: "linear-gradient(90deg, #3b82f6, #6366f1, #a855f7)",
+              boxShadow: "0 0 14px rgba(59, 130, 246, 0.75)",
               transition: "width 0.1s linear",
             }}
           />

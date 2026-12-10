@@ -22,8 +22,8 @@ export default function RecruiterSnapshot({ hero, skills = [], experience = [], 
             <div className="pf-facts">
               <div className="pf-fact"><small>Currently</small><strong>{current ? `${current.role} · ${current.company}` : hero.title}</strong></div>
               <div className="pf-fact"><small>Location</small><strong>{location} · Remote / Hybrid</strong></div>
-              <div className="pf-fact"><small>Open to</small><strong>Full-time · Contract · Freelance</strong></div>
-              <div className="pf-fact"><small>Status</small><strong>{hero.eyebrow || "Available to work"}</strong></div>
+              <div className="pf-fact"><small>Open to</small><strong>Full-time · Engineering Roles</strong></div>
+              <div className="pf-fact"><small>Status</small><strong>{hero.eyebrow || "Available to Work"}</strong></div>
             </div>
             <div className="pf-snap-ctas">
               {mailto && (
@@ -41,11 +41,21 @@ export default function RecruiterSnapshot({ hero, skills = [], experience = [], 
             </div>
           </div>
 
-          <div className="pf-metrics">
-            <div className="pf-metric"><b data-count="3" data-suffix="+">0</b><span>Years building web apps</span></div>
-            <div className="pf-metric"><b data-count={experience.length || 4} data-suffix="">0</b><span>Teams &amp; companies</span></div>
-            <div className="pf-metric"><b data-count={projects.length || 3} data-suffix="+">0</b><span>Production projects</span></div>
-            <div className="pf-metric"><b data-count={skills.length || 15} data-suffix="+">0</b><span>Technologies used</span></div>
+          <div className="pf-snap-right">
+            <div className="pf-metrics">
+              <div className="pf-metric"><b data-count="3" data-suffix="+">0</b><span>Years building web apps</span></div>
+              <div className="pf-metric"><b data-count={experience.length || 4} data-suffix="">0</b><span>Teams &amp; companies</span></div>
+              <div className="pf-metric"><b data-count={projects.length || 3} data-suffix="+">0</b><span>Production projects</span></div>
+              <div className="pf-metric"><b data-count={skills.length || 15} data-suffix="+">0</b><span>Technologies used</span></div>
+            </div>
+            <div className="pf-focus-box">
+              <small>Engineering Focus</small>
+              <div className="pf-focus-items">
+                <span>Enterprise LMS · HRIS · ATS</span>
+                <span>RBAC &amp; JWT Security</span>
+                <span>REST APIs &amp; Real-time UIs</span>
+              </div>
+            </div>
           </div>
 
           <div className="pf-stack-row">

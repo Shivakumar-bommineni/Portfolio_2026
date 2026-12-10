@@ -4,7 +4,7 @@ export default function ChatInput({ input, setInput, onSend, onKeyDown, inputRef
   return (
     <div style={{
       padding: '.875rem 1rem',
-      borderTop: isCyber ? '1px solid rgba(255, 46, 91, 0.25)' : '1px solid var(--border)',
+      borderTop: isCyber ? '1px solid rgba(59, 130, 246, 0.25)' : '1px solid var(--border)',
       background: isCyber ? 'rgba(10, 8, 16, 0.95)' : 'var(--surface)',
       fontFamily: isCyber ? "'JetBrains Mono', monospace" : 'inherit',
     }}>
@@ -20,9 +20,9 @@ export default function ChatInput({ input, setInput, onSend, onKeyDown, inputRef
           disabled={busy || online === false}
           style={{
             flex: 1, resize: 'none', padding: '.65rem .875rem',
-            border: isCyber ? '1.5px solid rgba(255, 46, 91, 0.35)' : '1.5px solid var(--border)',
+            border: isCyber ? '1.5px solid rgba(59, 130, 246, 0.35)' : '1.5px solid var(--border)',
             borderRadius: 12,
-            background: isCyber ? 'rgba(18, 14, 24, 0.85)' : 'var(--bg-alt)',
+            background: isCyber ? 'rgba(15, 23, 42, 0.85)' : 'var(--bg-alt)',
             color: isCyber ? '#ffffff' : 'var(--text)',
             fontSize: '.855rem',
             fontFamily: 'inherit', lineHeight: 1.5,
@@ -34,13 +34,13 @@ export default function ChatInput({ input, setInput, onSend, onKeyDown, inputRef
           }}
           onFocus={(e) => {
             if (isCyber) {
-              e.currentTarget.style.borderColor = '#ff2e5b';
-              e.currentTarget.style.boxShadow = '0 0 12px rgba(255, 46, 91, 0.4)';
+              e.currentTarget.style.borderColor = '#3b82f6';
+              e.currentTarget.style.boxShadow = '0 0 12px rgba(59, 130, 246, 0.4)';
             }
           }}
           onBlur={(e) => {
             if (isCyber) {
-              e.currentTarget.style.borderColor = 'rgba(255, 46, 91, 0.35)';
+              e.currentTarget.style.borderColor = 'rgba(59, 130, 246, 0.35)';
               e.currentTarget.style.boxShadow = 'none';
             }
           }}
@@ -57,13 +57,13 @@ export default function ChatInput({ input, setInput, onSend, onKeyDown, inputRef
             width: 40, height: 40, borderRadius: 12, border: 'none',
             background: !input.trim() || busy || online === false
               ? (isCyber ? 'rgba(255,255,255,0.06)' : 'var(--surface-alt)')
-              : (isCyber ? 'linear-gradient(135deg, #ff2e5b, #b51239)' : 'linear-gradient(135deg,#3b82f6,#2563eb)'),
+              : (isCyber ? 'linear-gradient(135deg, #3b82f6, #4f46e5)' : 'linear-gradient(135deg,#3b82f6,#2563eb)'),
             color: !input.trim() || busy || online === false ? 'var(--text-muted)' : '#fff',
             cursor: !input.trim() || busy ? 'not-allowed' : 'pointer',
             display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
             transition: 'all .15s',
             boxShadow: input.trim() && !busy
-              ? (isCyber ? '0 0 15px rgba(255,46,91,0.55)' : '0 4px 12px rgba(37,99,235,.3)')
+              ? (isCyber ? '0 0 15px rgba(59, 130, 246,0.55)' : '0 4px 12px rgba(37,99,235,.3)')
               : 'none',
           }}
         >

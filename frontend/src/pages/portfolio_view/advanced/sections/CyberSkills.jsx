@@ -65,7 +65,7 @@ export default function CyberSkills({ skills }) {
             fontFamily: "'JetBrains Mono', monospace",
             fontSize: "clamp(0.72rem, 1.8vw, 0.82rem)",
             letterSpacing: "3px",
-            color: "#ff2e5b",
+            color: "#3b82f6",
             marginBottom: "8px",
             fontWeight: 700,
           }}
@@ -85,7 +85,7 @@ export default function CyberSkills({ skills }) {
             textTransform: "uppercase",
           }}
         >
-          TECHNICAL SKILLS<span style={{ color: "#ff2e5b" }}>.</span>
+          TECHNICAL SKILLS<span style={{ color: "#3b82f6" }}>.</span>
         </motion.h2>
       </div>
 
@@ -105,7 +105,7 @@ export default function CyberSkills({ skills }) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.45, delay: i * 0.08 }}
-            whileHover={{ y: -4, borderColor: "rgba(255, 46, 91, 0.6)" }}
+            whileHover={{ y: -4, borderColor: "rgba(59, 130, 246, 0.6)" }}
             className="cyber-glass cyber-corner-box"
             style={{
               padding: "clamp(18px, 3.5vw, 24px)",
@@ -136,8 +136,8 @@ export default function CyberSkills({ skills }) {
                   fontFamily: "'JetBrains Mono', monospace",
                   fontSize: "0.78rem",
                   fontWeight: 700,
-                  color: "#ff2e5b",
-                  textShadow: "0 0 10px rgba(255,46,91,0.5)",
+                  color: "#3b82f6",
+                  textShadow: "0 0 10px rgba(59, 130, 246,0.5)",
                 }}
               >
                 {d.level}
@@ -172,8 +172,8 @@ export default function CyberSkills({ skills }) {
                 transition={{ duration: 1.2, delay: 0.2 + i * 0.1, ease: [0.16, 1, 0.3, 1] }}
                 style={{
                   height: "100%",
-                  background: "linear-gradient(90deg, #ff2e5b, #ff7192)",
-                  boxShadow: "0 0 12px #ff2e5b",
+                  background: "linear-gradient(90deg, #3b82f6, #818cf8)",
+                  boxShadow: "0 0 12px #3b82f6",
                 }}
               />
             </div>
@@ -191,7 +191,7 @@ export default function CyberSkills({ skills }) {
             fontFamily: "'JetBrains Mono', monospace",
             fontSize: "clamp(0.72rem, 1.8vw, 0.82rem)",
             letterSpacing: "3px",
-            color: "#ff2e5b",
+            color: "#3b82f6",
             marginBottom: "8px",
             fontWeight: 700,
           }}
@@ -211,7 +211,7 @@ export default function CyberSkills({ skills }) {
             letterSpacing: "1px",
           }}
         >
-          MY TECH STACK<span style={{ color: "#ff2e5b" }}>.</span>
+          MY TECH STACK<span style={{ color: "#3b82f6" }}>.</span>
         </motion.h3>
       </div>
 
@@ -236,8 +236,8 @@ export default function CyberSkills({ skills }) {
             whileHover={{
               y: -12,
               scale: 1.05,
-              borderColor: "#ff2e5b",
-              boxShadow: "0 15px 35px rgba(255, 46, 91, 0.4), inset 0 0 15px rgba(255, 46, 91, 0.2)",
+              borderColor: "#3b82f6",
+              boxShadow: "0 15px 35px rgba(59, 130, 246, 0.4), inset 0 0 15px rgba(59, 130, 246, 0.2)",
             }}
             className="cyber-glass cyber-corner-box"
             style={{
@@ -248,7 +248,7 @@ export default function CyberSkills({ skills }) {
               flexDirection: "column",
               alignItems: "center",
               justifyContent: "center",
-              border: "1px solid rgba(255, 46, 91, 0.22)",
+              border: "1px solid rgba(59, 130, 246, 0.22)",
               cursor: "pointer",
               transition: "border-color 0.25s, box-shadow 0.25s",
               position: "relative",
@@ -261,7 +261,7 @@ export default function CyberSkills({ skills }) {
               style={{
                 fontSize: "clamp(1.8rem, 4vw, 2.5rem)",
                 marginBottom: "10px",
-                filter: "drop-shadow(0 0 10px rgba(255, 46, 91, 0.4))",
+                filter: "drop-shadow(0 0 10px rgba(59, 130, 246, 0.4))",
                 transition: "transform 0.2s ease",
               }}
             >
@@ -286,9 +286,9 @@ export default function CyberSkills({ skills }) {
               style={{
                 fontSize: "clamp(0.6rem, 1.5vw, 0.68rem)",
                 fontFamily: "'JetBrains Mono', monospace",
-                color: "#ff4d76",
-                background: "rgba(255, 46, 91, 0.12)",
-                border: "1px solid rgba(255, 46, 91, 0.25)",
+                color: "#60a5fa",
+                background: "rgba(59, 130, 246, 0.12)",
+                border: "1px solid rgba(59, 130, 246, 0.25)",
                 padding: "2px 6px",
                 borderRadius: "4px",
                 fontWeight: 600,

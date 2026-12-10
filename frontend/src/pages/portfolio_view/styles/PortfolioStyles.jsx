@@ -24,10 +24,31 @@ export default function PortfolioStyles() {
       .pf-stat       { animation: countUp .5s ease both; }
       .pf-stat:nth-child(2){ animation-delay:.1s }
       .pf-stat:nth-child(3){ animation-delay:.2s }
-      .skill-card-v2:hover { transform:translateY(-5px)!important; box-shadow: 0 12px 28px -6px rgba(0,0,0,0.12)!important; }
-      .proj-card-v2:hover  { transform:translateY(-6px)!important; box-shadow:var(--shadow-lg)!important; }
-      .proj-card-v2:hover .proj-top-bar { opacity:1!important; }
-      .contact-link-item:hover { transform:translateX(6px)!important; border-color:var(--primary)!important; }
+      .skill-card-v2, .proj-card-v2, .highlight-card-v2 {
+        transition: transform 220ms var(--ease-out), border-color 220ms ease, box-shadow 220ms var(--ease-out);
+      }
+      .skill-card-v2:hover {
+        transform: translateY(-3px);
+        border-color: color-mix(in srgb, var(--primary) 40%, var(--border)) !important;
+        box-shadow: var(--shadow) !important;
+      }
+      .proj-card-v2:hover {
+        transform: translateY(-4px);
+        border-color: color-mix(in srgb, var(--primary) 45%, var(--border)) !important;
+        box-shadow: var(--shadow-lg) !important;
+      }
+      .proj-card-v2:hover .proj-top-bar { opacity: 1 !important; }
+      .contact-link-item {
+        transition: transform 200ms var(--ease-out), border-color 200ms ease, box-shadow 200ms ease;
+      }
+      .contact-link-item:hover {
+        transform: translateX(4px) !important;
+        border-color: color-mix(in srgb, var(--primary) 50%, var(--border)) !important;
+        box-shadow: var(--shadow-sm);
+      }
+      .btn:active, .btn-hero-outline:active, .pf-btn:active, .login-btn:active, .theme-btn:active {
+        transform: scale(0.97) !important;
+      }
       
       .nav-link-underline { position: relative; display: inline-block; }
       .nav-link-underline::after {
@@ -77,9 +98,13 @@ export default function PortfolioStyles() {
         margin-top: 1.5rem;
       }
       .pf-skills-subgrid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+        display: flex;
+        flex-wrap: wrap;
         gap: 1rem;
+      }
+      .pf-skills-subgrid > .skill-card-v2 {
+        flex: 1 1 225px;
+        min-width: 195px;
       }
       .pf-projects-grid {
         display: grid;
@@ -133,46 +158,7 @@ export default function PortfolioStyles() {
       }
 
       .card-border-beam {
-        position: absolute;
-        inset: 0;
-        border-radius: inherit;
-        padding: 1.5px;
-        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-        -webkit-mask-composite: xor;
-        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-        mask-composite: exclude;
-        pointer-events: none;
-        z-index: 3;
-        overflow: hidden;
-        opacity: 0.85;
-        transition: opacity 0.3s ease;
-      }
-
-      .card-border-beam::before {
-        content: '';
-        position: absolute;
-        top: -150%;
-        left: -150%;
-        width: 400%;
-        height: 400%;
-        background: conic-gradient(
-          from 0deg,
-          transparent 0deg,
-          transparent 270deg,
-          var(--beam-color, var(--primary)) 330deg,
-          #ffffff 355deg,
-          var(--beam-color, var(--primary)) 360deg
-        );
-        animation: edgeBeamSpin 4.5s linear infinite;
-        pointer-events: none;
-      }
-
-      .edge-beam-card:hover .card-border-beam {
-        opacity: 1;
-      }
-
-      .edge-beam-card:hover .card-border-beam::before {
-        animation-duration: 2.2s;
+        display: none;
       }
 
       .progress-shimmer-highlight {
@@ -191,6 +177,78 @@ export default function PortfolioStyles() {
 
       .skill-card-v2:hover .skill-icon-badge {
         transform: scale(1.1) rotate(4deg);
+      }
+
+      /* ── Experience Timeline Downward Flow ── */
+      @keyframes timelineFlowDown {
+        0% {
+          transform: translateY(-100%);
+          opacity: 0;
+        }
+        12% {
+          opacity: 1;
+        }
+        88% {
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(420%);
+          opacity: 0;
+        }
+      }
+
+      @keyframes timelineNodePulse {
+        0% {
+          transform: scale(1);
+          opacity: 0.55;
+        }
+        70% {
+          transform: scale(1.45);
+          opacity: 0;
+        }
+        100% {
+          transform: scale(1.45);
+          opacity: 0;
+        }
+      }
+
+      .timeline-flow-beam {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 24%;
+        border-radius: 99px;
+        background: linear-gradient(
+          180deg,
+          transparent 0%,
+          var(--primary) 40%,
+          var(--accent) 80%,
+          #ffffff 100%
+        );
+        box-shadow: 0 0 12px var(--primary);
+        animation: timelineFlowDown 3.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
+        will-change: transform, opacity;
+        pointer-events: none;
+      }
+
+      .timeline-node {
+        transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+      }
+
+      .timeline-node-ring {
+        position: absolute;
+        inset: -3px;
+        border-radius: 50%;
+        border: 2px solid var(--primary);
+        animation: timelineNodePulse 2.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+        pointer-events: none;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .timeline-item:hover .timeline-node {
+          transform: scale(1.08);
+        }
       }
 
       /* ── Hero Centerpiece Animations ── */
@@ -249,22 +307,22 @@ export default function PortfolioStyles() {
       .hero-grid-pattern {
         position: absolute;
         inset: 0;
-        background-image: radial-gradient(var(--border) 1.2px, transparent 1.2px);
+        background-image: radial-gradient(color-mix(in srgb, var(--text) 14%, transparent) 1.2px, transparent 1.2px);
         background-size: 32px 32px;
         mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, black 40%, transparent 85%);
         -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, black 40%, transparent 85%);
         pointer-events: none;
-        opacity: 0.65;
+        opacity: 0.7;
       }
 
       .hero-tech-pill {
-        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        transition: transform 200ms var(--ease-out), border-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
       }
       .hero-tech-pill:hover {
-        transform: translateY(-3px) scale(1.05);
-        border-color: var(--primary) !important;
+        transform: translateY(-2px);
+        border-color: color-mix(in srgb, var(--primary) 50%, var(--border)) !important;
         color: var(--primary) !important;
-        box-shadow: 0 8px 18px -4px rgba(37,99,235,0.22);
+        box-shadow: var(--shadow-sm);
       }
 
       .hero-stats-wrap {
@@ -278,12 +336,13 @@ export default function PortfolioStyles() {
         flex: 0 0 auto !important;
         min-width: 125px !important;
         width: auto !important;
-        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        font-variant-numeric: tabular-nums;
+        transition: transform 200ms var(--ease-out), border-color 200ms ease, box-shadow 200ms ease;
       }
       .hero-stat-card:hover {
-        transform: translateY(-4px);
-        border-color: var(--primary) !important;
-        box-shadow: 0 10px 24px -6px rgba(37,99,235,0.25);
+        transform: translateY(-2px);
+        border-color: color-mix(in srgb, var(--primary) 45%, var(--border)) !important;
+        box-shadow: var(--shadow);
       }
 
       /* ── Footer ── */
@@ -412,6 +471,8 @@ export default function PortfolioStyles() {
       @media (prefers-reduced-motion: reduce) {
         .card-border-beam::before,
         .progress-shimmer-highlight,
+        .timeline-flow-beam,
+        .timeline-node-ring,
         .pf-hero-right > div {
           animation: none !important;
         }

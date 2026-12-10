@@ -24,56 +24,27 @@ export default function HeroSection({ hero, skills, contact, scrollTo }) {
         style={{
           position: "absolute",
           width: "100%",
-          height: 400,
+          height: 420,
           top: 0,
           left: 0,
           background:
-            "radial-gradient(ellipse 70% 60% at 50% -10%, rgba(37,99,235,0.18), transparent 70%)",
+            "radial-gradient(ellipse 65% 55% at 50% -10%, rgba(37,99,235,0.12), transparent 70%)",
           pointerEvents: "none",
         }}
       />
 
-      {/* Animated dynamic atmospheric blobs */}
+      {/* Subtle ambient accent */}
       <div
         style={{
           position: "absolute",
-          width: 700,
-          height: 700,
+          width: 600,
+          height: 600,
           borderRadius: "50%",
           background:
-            "radial-gradient(circle, rgba(37,99,235,.15), transparent 70%)",
-          top: -200,
-          right: -150,
+            "radial-gradient(circle, rgba(37,99,235,.08), transparent 70%)",
+          top: -180,
+          right: -120,
           pointerEvents: "none",
-          animation: "blobFloat 9s ease-in-out infinite",
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          width: 550,
-          height: 550,
-          borderRadius: "50%",
-          background:
-            "radial-gradient(circle, rgba(124,58,237,.14), transparent 70%)",
-          bottom: -100,
-          left: -100,
-          pointerEvents: "none",
-          animation: "blobFloat 12s ease-in-out infinite reverse",
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          width: 350,
-          height: 350,
-          borderRadius: "50%",
-          background:
-            "radial-gradient(circle, rgba(16,185,129,.10), transparent 70%)",
-          top: "40%",
-          left: "35%",
-          pointerEvents: "none",
-          animation: "blobFloat 15s ease-in-out infinite",
         }}
       />
 
@@ -116,9 +87,9 @@ export default function HeroSection({ hero, skills, contact, scrollTo }) {
             {/* Name */}
             <h1
               style={{
-                fontSize: "clamp(2.5rem,5.5vw,4.25rem)",
-                fontWeight: 950,
-                letterSpacing: "-2px",
+                fontSize: "clamp(2.5rem,5.2vw,4rem)",
+                fontWeight: 800,
+                letterSpacing: "-0.035em",
                 lineHeight: 1.06,
                 marginBottom: ".75rem",
               }}
@@ -131,8 +102,7 @@ export default function HeroSection({ hero, skills, contact, scrollTo }) {
                   <br />
                   <span
                     style={{
-                      background:
-                        "linear-gradient(135deg, var(--primary) 0%, var(--accent) 60%, #ec4899 100%)",
+                      background: "var(--grad)",
                       WebkitBackgroundClip: "text",
                       WebkitTextFillColor: "transparent",
                       backgroundClip: "text",
@@ -159,23 +129,25 @@ export default function HeroSection({ hero, skills, contact, scrollTo }) {
               {hero.title}
             </div>
 
-            <RotatingRoles />
+            <div style={{ marginBottom: ".75rem" }}>
+              <RotatingRoles />
+            </div>
 
             {/* Authentic Developer Terminal Prompt */}
+            <div style={{ marginBottom: "1.5rem" }}>
             <div
               style={{
                 fontFamily:
-                  "'SF Mono','Fira Code','Cascadia Code',ui-monospace,monospace",
-                fontSize: ".875rem",
+                  "var(--font-mono)",
+                fontSize: ".85rem",
                 color: "var(--text-muted)",
-                marginBottom: "1.75rem",
                 display: "inline-flex",
                 alignItems: "center",
                 gap: ".75rem",
                 background: "var(--surface)",
                 border: "1px solid var(--border)",
                 borderRadius: 12,
-                padding: ".55rem 1rem",
+                padding: ".5rem .95rem",
                 boxShadow: "var(--shadow-sm)",
               }}
             >
@@ -234,6 +206,7 @@ export default function HeroSection({ hero, skills, contact, scrollTo }) {
                 />
               </div>
             </div>
+            </div>
 
             <p
               style={{
@@ -253,9 +226,10 @@ export default function HeroSection({ hero, skills, contact, scrollTo }) {
                 className="btn btn-primary"
                 onClick={() => scrollTo("projects")}
                 style={{
-                  padding: ".85rem 2.25rem",
-                  fontSize: ".95rem",
-                  boxShadow: "0 8px 24px -4px rgba(37,99,235,0.45)",
+                  padding: ".8rem 1.75rem",
+                  fontSize: ".925rem",
+                  borderRadius: "10px",
+                  boxShadow: "0 4px 16px -4px rgba(37,99,235,0.4)",
                 }}
               >
                 View My Work <ArrowRight />
@@ -264,15 +238,15 @@ export default function HeroSection({ hero, skills, contact, scrollTo }) {
                 className="btn-hero-outline"
                 onClick={() => scrollTo("contact")}
                 style={{
-                  padding: ".85rem 2.25rem",
-                  fontSize: ".95rem",
-                  fontWeight: 700,
-                  border: "2px solid var(--border)",
-                  borderRadius: "var(--radius)",
+                  padding: ".8rem 1.75rem",
+                  fontSize: ".925rem",
+                  fontWeight: 600,
+                  border: "1px solid var(--border)",
+                  borderRadius: "10px",
                   background: "var(--surface)",
                   color: "var(--text)",
                   cursor: "pointer",
-                  transition: "all .2s cubic-bezier(0.16, 1, 0.3, 1)",
+                  transition: "transform 180ms var(--ease-out), border-color 180ms ease, background-color 180ms ease, color 180ms ease",
                   fontFamily: "inherit",
                   boxShadow: "var(--shadow-sm)",
                 }}

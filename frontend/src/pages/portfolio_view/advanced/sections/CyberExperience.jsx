@@ -22,7 +22,7 @@ export default function CyberExperience({ experience }) {
             fontFamily: "'JetBrains Mono', monospace",
             fontSize: "clamp(0.72rem, 1.8vw, 0.82rem)",
             letterSpacing: "3px",
-            color: "#ff2e5b",
+            color: "#3b82f6",
             marginBottom: "8px",
             fontWeight: 700,
           }}
@@ -42,7 +42,7 @@ export default function CyberExperience({ experience }) {
             textTransform: "uppercase",
           }}
         >
-          EXPERIENCE<span style={{ color: "#ff2e5b" }}>.</span>
+          EXPERIENCE<span style={{ color: "#3b82f6" }}>.</span>
         </motion.h2>
       </div>
 
@@ -62,12 +62,12 @@ export default function CyberExperience({ experience }) {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: idx * 0.1 }}
-            whileHover={{ y: -4, borderColor: "rgba(255, 46, 91, 0.65)" }}
+            whileHover={{ y: -4, borderColor: "rgba(59, 130, 246, 0.65)" }}
             className="cyber-glass cyber-corner-box"
             style={{
               borderRadius: "14px",
               padding: "clamp(20px, 4vw, 28px)",
-              border: "1px solid rgba(255, 46, 91, 0.25)",
+              border: "1px solid rgba(59, 130, 246, 0.25)",
               position: "relative",
               transition: "box-shadow 0.25s",
             }}
@@ -92,8 +92,8 @@ export default function CyberExperience({ experience }) {
                       width: "8px",
                       height: "8px",
                       borderRadius: "50%",
-                      background: "#ff2e5b",
-                      boxShadow: "0 0 10px #ff2e5b",
+                      background: "#3b82f6",
+                      boxShadow: "0 0 10px #3b82f6",
                       display: "inline-block",
                       flexShrink: 0,
                     }}
@@ -106,7 +106,7 @@ export default function CyberExperience({ experience }) {
                     }}
                   >
                     {exp.role}{" "}
-                    <span style={{ color: "#ff2e5b" }}>@ {exp.company}</span>
+                    <span style={{ color: "#3b82f6" }}>@ {exp.company}</span>
                   </h3>
                 </div>
                 <div
@@ -125,9 +125,9 @@ export default function CyberExperience({ experience }) {
               {/* Date Badge */}
               <div
                 style={{
-                  background: "rgba(255, 46, 91, 0.12)",
-                  border: "1px solid rgba(255, 46, 91, 0.4)",
-                  color: "#ff4d76",
+                  background: "rgba(59, 130, 246, 0.12)",
+                  border: "1px solid rgba(59, 130, 246, 0.4)",
+                  color: "#60a5fa",
                   padding: "4px 12px",
                   borderRadius: "999px",
                   fontSize: "0.75rem",

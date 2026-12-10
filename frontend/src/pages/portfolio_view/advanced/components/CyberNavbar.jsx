@@ -50,11 +50,11 @@ export default function CyberNavbar({
         position: "sticky",
         top: 0,
         zIndex: 50,
-        backgroundColor: "rgba(7, 7, 11, 0.8)",
+        backgroundColor: "rgba(7, 11, 20, 0.82)",
         backdropFilter: "blur(18px)",
         WebkitBackdropFilter: "blur(18px)",
-        borderBottom: "1px solid rgba(255, 46, 91, 0.15)",
-        fontFamily: "'JetBrains Mono', monospace",
+        borderBottom: "1px solid rgba(148, 163, 184, 0.14)",
+        fontFamily: "'Plus Jakarta Sans', sans-serif",
       }}
     >
       <div
@@ -82,15 +82,16 @@ export default function CyberNavbar({
             style={{
               width: "36px",
               height: "36px",
-              borderRadius: "8px",
-              background: "linear-gradient(135deg, #ff2e5b, #960f2d)",
+              borderRadius: "10px",
+              background: "linear-gradient(135deg, #2563eb 0%, #4f46e5 55%, #7c3aed 100%)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontWeight: 800,
-              fontSize: "0.95rem",
+              fontWeight: 900,
+              fontSize: "0.9rem",
               color: "#ffffff",
-              boxShadow: "0 0 15px rgba(255, 46, 91, 0.4)",
+              border: "1px solid rgba(255, 255, 255, 0.25)",
+              boxShadow: "0 4px 14px rgba(59, 130, 246, 0.4)",
             }}
           >
             SB
@@ -99,13 +100,13 @@ export default function CyberNavbar({
             <span
               style={{
                 fontSize: "1rem",
-                fontWeight: 700,
-                letterSpacing: "1px",
+                fontWeight: 800,
+                letterSpacing: "-0.3px",
                 color: "#ffffff",
                 whiteSpace: "nowrap",
               }}
             >
-              <span style={{ color: "#ff2e5b" }}>//</span> SHIVAKUMAR_B
+              ShivaKumar<span style={{ color: "#60a5fa" }}>_B</span>
             </span>
             <span
               style={{
@@ -157,8 +158,8 @@ export default function CyberNavbar({
                 transition: "all 0.2s ease",
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.color = "#ff2e5b";
-                e.currentTarget.style.textShadow = "0 0 10px rgba(255,46,91,0.5)";
+                e.currentTarget.style.color = "#3b82f6";
+                e.currentTarget.style.textShadow = "0 0 10px rgba(59, 130, 246,0.5)";
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.color = "#cbd5e1";
@@ -184,9 +185,9 @@ export default function CyberNavbar({
                 title="Scroll to Top"
                 style={{
                   background: "rgba(20, 10, 18, 0.9)",
-                  border: "1px solid rgba(255, 46, 91, 0.6)",
-                  boxShadow: "0 0 16px rgba(255, 46, 91, 0.35)",
-                  color: "#ff2e5b",
+                  border: "1px solid rgba(59, 130, 246, 0.6)",
+                  boxShadow: "0 0 16px rgba(59, 130, 246, 0.35)",
+                  color: "#3b82f6",
                   fontSize: "0.75rem",
                   fontWeight: 800,
                   padding: "8px 14px",
@@ -201,14 +202,14 @@ export default function CyberNavbar({
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.transform = "scale(1.05)";
-                  e.currentTarget.style.boxShadow = "0 0 24px rgba(255, 46, 91, 0.7)";
+                  e.currentTarget.style.boxShadow = "0 0 24px rgba(59, 130, 246, 0.7)";
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.transform = "scale(1)";
-                  e.currentTarget.style.boxShadow = "0 0 16px rgba(255, 46, 91, 0.35)";
+                  e.currentTarget.style.boxShadow = "0 0 16px rgba(59, 130, 246, 0.35)";
                 }}
               >
-                <span style={{ fontSize: "0.7rem", color: "#ff2e5b" }}>▲</span>
+                <span style={{ fontSize: "0.7rem", color: "#3b82f6" }}>▲</span>
                 <span>TOP</span>
               </motion.button>
             )}
@@ -238,8 +239,8 @@ export default function CyberNavbar({
                 padding: 0,
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.borderColor = "#ff2e5b";
-                e.currentTarget.style.boxShadow = "0 0 14px rgba(255, 46, 91, 0.4)";
+                e.currentTarget.style.borderColor = "#3b82f6";
+                e.currentTarget.style.boxShadow = "0 0 14px rgba(59, 130, 246, 0.4)";
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.18)";
@@ -265,8 +266,8 @@ export default function CyberNavbar({
             className="hidden-mobile"
             title={user ? "Open Dashboard" : "Owner Login"}
             style={{
-              background: user ? "rgba(16, 185, 129, 0.12)" : "rgba(255, 46, 91, 0.12)",
-              border: user ? "1px solid #10b981" : "1px solid rgba(255, 46, 91, 0.45)",
+              background: user ? "rgba(16, 185, 129, 0.12)" : "rgba(59, 130, 246, 0.12)",
+              border: user ? "1px solid #10b981" : "1px solid rgba(59, 130, 246, 0.45)",
               color: user ? "#34d399" : "#ffffff",
               fontSize: "0.78rem",
               fontWeight: 700,
@@ -281,20 +282,20 @@ export default function CyberNavbar({
               whiteSpace: "nowrap",
               boxShadow: user
                 ? "0 0 10px rgba(16, 185, 129, 0.3)"
-                : "0 0 10px rgba(255, 46, 91, 0.25)",
+                : "0 0 10px rgba(59, 130, 246, 0.25)",
               transition: "all 0.25s ease",
             }}
             onMouseEnter={(e) => {
               e.currentTarget.style.transform = "translateY(-1px)";
               e.currentTarget.style.boxShadow = user
                 ? "0 0 18px rgba(16, 185, 129, 0.6)"
-                : "0 0 18px rgba(255, 46, 91, 0.55)";
+                : "0 0 18px rgba(59, 130, 246, 0.55)";
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.transform = "none";
               e.currentTarget.style.boxShadow = user
                 ? "0 0 10px rgba(16, 185, 129, 0.3)"
-                : "0 0 10px rgba(255, 46, 91, 0.25)";
+                : "0 0 10px rgba(59, 130, 246, 0.25)";
             }}
           >
             <span>{user ? "⚡" : "🔐"}</span>
@@ -307,8 +308,8 @@ export default function CyberNavbar({
             className="mobile-toggle"
             style={{
               background: "transparent",
-              border: "1px solid rgba(255, 46, 91, 0.3)",
-              color: "#ff2e5b",
+              border: "1px solid rgba(59, 130, 246, 0.3)",
+              color: "#3b82f6",
               borderRadius: "6px",
               padding: "6px 10px",
               cursor: "pointer",
@@ -325,7 +326,7 @@ export default function CyberNavbar({
         <div
           style={{
             backgroundColor: "#08080d",
-            borderBottom: "1px solid rgba(255, 46, 91, 0.25)",
+            borderBottom: "1px solid rgba(59, 130, 246, 0.25)",
             padding: "16px 24px",
             display: "flex",
             flexDirection: "column",
@@ -357,8 +358,8 @@ export default function CyberNavbar({
               navigate && navigate(user ? "/dashboard" : "/login");
             }}
             style={{
-              background: user ? "rgba(16, 185, 129, 0.15)" : "rgba(255, 46, 91, 0.15)",
-              border: user ? "1px solid #10b981" : "1px solid #ff2e5b",
+              background: user ? "rgba(16, 185, 129, 0.15)" : "rgba(59, 130, 246, 0.15)",
+              border: user ? "1px solid #10b981" : "1px solid #3b82f6",
               color: "#ffffff",
               padding: "10px",
               borderRadius: "6px",

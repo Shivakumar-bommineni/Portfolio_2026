@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 
-export default function CyberContact({ contact, hero }) {
+export default function CyberContact({ contact, hero, leftMotion = {}, rightMotion = {} }) {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -40,12 +40,12 @@ export default function CyberContact({ contact, hero }) {
             fontFamily: "'JetBrains Mono', monospace",
             fontSize: "clamp(0.72rem, 1.8vw, 0.82rem)",
             letterSpacing: "3px",
-            color: "#ff2e5b",
+            color: "#3b82f6",
             marginBottom: "8px",
             fontWeight: 700,
           }}
         >
-          // GET IN TOUCH
+          CONTACT
         </motion.div>
         <motion.h2
           initial={{ opacity: 0, y: 20 }}
@@ -60,7 +60,7 @@ export default function CyberContact({ contact, hero }) {
             textTransform: "uppercase",
           }}
         >
-          CONTACT<span style={{ color: "#ff2e5b" }}>.</span>
+          CONTACT<span style={{ color: "#3b82f6" }}>.</span>
         </motion.h2>
         <motion.p
           initial={{ opacity: 0, y: 20 }}
@@ -93,7 +93,7 @@ export default function CyberContact({ contact, hero }) {
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
-          style={{ display: "flex", flexDirection: "column", gap: "16px" }}
+          style={{ display: "flex", flexDirection: "column", gap: "16px", ...leftMotion }}
         >
           {/* Signal Status Box with Active Radar Ping */}
           <div
@@ -158,7 +158,7 @@ export default function CyberContact({ contact, hero }) {
 
           {/* Direct Email Card */}
           <motion.div
-            whileHover={{ scale: 1.02, borderColor: "#ff2e5b" }}
+            whileHover={{ scale: 1.02, borderColor: "#3b82f6" }}
             className="cyber-glass cyber-corner-box"
             style={{
               padding: "clamp(14px, 3vw, 20px) clamp(16px, 3.5vw, 24px)",
@@ -177,7 +177,7 @@ export default function CyberContact({ contact, hero }) {
                 style={{
                   fontSize: "0.7rem",
                   fontFamily: "'JetBrains Mono', monospace",
-                  color: "#ff2e5b",
+                  color: "#3b82f6",
                   marginBottom: "4px",
                 }}
               >
@@ -211,7 +211,7 @@ export default function CyberContact({ contact, hero }) {
               href={contact?.github || "https://github.com/shivakumar-bommineni"}
               target="_blank"
               rel="noreferrer"
-              whileHover={{ y: -3, scale: 1.02, borderColor: "#ff2e5b" }}
+              whileHover={{ y: -3, scale: 1.02, borderColor: "#3b82f6" }}
               className="cyber-glass"
               style={{
                 padding: "14px",
@@ -240,7 +240,7 @@ export default function CyberContact({ contact, hero }) {
               href={contact?.linkedin || "https://www.linkedin.com/in/shivakumar-bommineni-331406292/"}
               target="_blank"
               rel="noreferrer"
-              whileHover={{ y: -3, scale: 1.02, borderColor: "#ff2e5b" }}
+              whileHover={{ y: -3, scale: 1.02, borderColor: "#3b82f6" }}
               className="cyber-glass"
               style={{
                 padding: "14px",
@@ -277,8 +277,9 @@ export default function CyberContact({ contact, hero }) {
           style={{
             borderRadius: "16px",
             padding: "clamp(20px, 4vw, 36px)",
-            border: "1px solid rgba(255, 46, 91, 0.3)",
+            border: "1px solid rgba(59, 130, 246, 0.3)",
             boxShadow: "0 10px 40px rgba(0, 0, 0, 0.6)",
+            ...rightMotion,
           }}
         >
           {submitted ? (
@@ -291,7 +292,7 @@ export default function CyberContact({ contact, hero }) {
                 style={{
                   fontSize: "2.5rem",
                   marginBottom: "12px",
-                  filter: "drop-shadow(0 0 15px #ff2e5b)",
+                  filter: "drop-shadow(0 0 15px #3b82f6)",
                 }}
               >
                 📡

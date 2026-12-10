@@ -24,14 +24,15 @@ export default function Navbar({
         height: "var(--nav-h)",
         background: navScrolled
           ? theme === "dark"
-            ? "rgba(10,15,30,.92)"
-            : "rgba(255,255,255,.92)"
+            ? "rgba(9, 13, 22, 0.85)"
+            : "rgba(255, 255, 255, 0.85)"
           : "transparent",
-        backdropFilter: navScrolled ? "blur(14px)" : "none",
+        backdropFilter: navScrolled ? "blur(16px)" : "none",
+        WebkitBackdropFilter: navScrolled ? "blur(16px)" : "none",
         borderBottom: navScrolled
           ? "1px solid var(--border)"
           : "1px solid transparent",
-        transition: "all .3s ease",
+        transition: "background-color 220ms ease, border-color 220ms ease",
       }}
     >
       <div className="p-nav-inner">

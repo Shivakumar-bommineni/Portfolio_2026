@@ -149,7 +149,7 @@ export default function PortfolioChat({ isCyber = false }) {
             gap: '.625rem',
             padding: isCyber ? '.75rem 1.4rem' : '.75rem 1.375rem',
             background: isCyber
-              ? 'linear-gradient(135deg, #ff2e5b, #b51239)'
+              ? 'linear-gradient(135deg, #3b82f6, #4f46e5)'
               : 'linear-gradient(135deg,#3b82f6,#2563eb)',
             color: '#fff',
             border: isCyber ? '1px solid rgba(255, 255, 255, 0.3)' : 'none',
@@ -158,7 +158,7 @@ export default function PortfolioChat({ isCyber = false }) {
             fontSize: isCyber ? '.82rem' : '.875rem',
             cursor: 'pointer',
             boxShadow: isCyber
-              ? '0 0 25px rgba(255, 46, 91, 0.6), inset 0 0 10px rgba(255, 46, 91, 0.2)'
+              ? '0 0 25px rgba(59, 130, 246, 0.6), inset 0 0 10px rgba(59, 130, 246, 0.2)'
               : '0 8px 32px rgba(37,99,235,.45)',
             fontFamily: isCyber ? "'JetBrains Mono', monospace" : 'inherit',
             letterSpacing: isCyber ? '1px' : 'normal',
@@ -176,7 +176,7 @@ export default function PortfolioChat({ isCyber = false }) {
             </svg>
           )}
 
-          {isCyber ? '// AI ASSISTANT' : 'Ask AI'}
+          {isCyber ? 'Ask AI' : 'Ask AI'}
 
           {online !== null && (
             <span style={{
@@ -204,12 +204,12 @@ export default function PortfolioChat({ isCyber = false }) {
               zIndex: 300,
               width: 'min(380px, calc(100vw - 1rem))',
               maxHeight: 'min(580px, 85vh)',
-              background: isCyber ? 'rgba(12, 10, 18, 0.95)' : 'var(--surface)',
+              background: isCyber ? 'rgba(10, 15, 30, 0.95)' : 'var(--surface)',
               backdropFilter: isCyber ? 'blur(24px)' : 'none',
-              border: isCyber ? '1px solid rgba(255, 46, 91, 0.45)' : '1px solid var(--border)',
+              border: isCyber ? '1px solid rgba(59, 130, 246, 0.45)' : '1px solid var(--border)',
               borderRadius: 20,
               boxShadow: isCyber
-                ? '0 25px 65px rgba(0,0,0,0.9), 0 0 35px rgba(255, 46, 91, 0.3)'
+                ? '0 25px 65px rgba(0,0,0,0.9), 0 0 35px rgba(59, 130, 246, 0.3)'
                 : '0 24px 64px rgba(0,0,0,.22)',
               display: 'flex', flexDirection: 'column', overflow: 'hidden',
             }}
@@ -225,7 +225,7 @@ export default function PortfolioChat({ isCyber = false }) {
             {/* Messages Container */}
             <div style={{
               flex: 1, overflowY: 'auto', padding: '1rem',
-              scrollbarWidth: 'thin', scrollbarColor: isCyber ? 'rgba(255,46,91,0.3) transparent' : 'var(--border) transparent',
+              scrollbarWidth: 'thin', scrollbarColor: isCyber ? 'rgba(59, 130, 246,0.3) transparent' : 'var(--border) transparent',
               minHeight: 0,
             }}>
               {/* Welcome */}
@@ -234,9 +234,9 @@ export default function PortfolioChat({ isCyber = false }) {
                   <div style={{
                     width: 52, height: 52, borderRadius: 14, margin: '0 auto .875rem',
                     background: isCyber
-                      ? 'linear-gradient(135deg, #ff2e5b, #960f2d)'
+                      ? 'linear-gradient(135deg, #3b82f6, #4338ca)'
                       : 'linear-gradient(135deg,#3b82f6,#8b5cf6)',
-                    boxShadow: isCyber ? '0 0 20px rgba(255, 46, 91, 0.5)' : 'none',
+                    boxShadow: isCyber ? '0 0 20px rgba(59, 130, 246, 0.5)' : 'none',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     fontSize: '1.1rem', fontWeight: 900, color: '#fff',
                   }}>SB</div>
@@ -262,7 +262,7 @@ export default function PortfolioChat({ isCyber = false }) {
                 <div style={{ marginTop: '.875rem' }}>
                   <div style={{
                     fontSize: '.7rem', fontWeight: 700,
-                    color: isCyber ? '#ff4d76' : 'var(--text-muted)',
+                    color: isCyber ? '#60a5fa' : 'var(--text-muted)',
                     marginBottom: '.5rem', textTransform: 'uppercase', letterSpacing: '.06em',
                     fontFamily: isCyber ? "'JetBrains Mono', monospace" : 'inherit',
                   }}>
@@ -277,7 +277,7 @@ export default function PortfolioChat({ isCyber = false }) {
                         style={{
                           textAlign: 'left', padding: '.5rem .75rem',
                           background: isCyber ? 'rgba(255, 255, 255, 0.04)' : 'var(--surface-alt)',
-                          border: isCyber ? '1px solid rgba(255, 46, 91, 0.25)' : '1px solid var(--border)',
+                          border: isCyber ? '1px solid rgba(59, 130, 246, 0.25)' : '1px solid var(--border)',
                           borderRadius: 10, fontSize: '.8rem', fontWeight: 600,
                           color: isCyber ? '#cbd5e1' : 'var(--text-sec)',
                           cursor: 'pointer',
@@ -303,10 +303,10 @@ export default function PortfolioChat({ isCyber = false }) {
                 <div style={{ display: 'flex', gap: '.625rem', alignItems: 'flex-start', marginBottom: '.875rem' }}>
                   {BOT_AVATAR}
                   <div style={{
-                    background: isCyber ? 'rgba(22, 18, 30, 0.85)' : 'var(--surface-alt)',
+                    background: isCyber ? 'rgba(15, 23, 42, 0.85)' : 'var(--surface-alt)',
                     borderRadius: '4px 14px 14px 14px',
                     padding: '.625rem .875rem',
-                    border: isCyber ? '1px solid rgba(255, 46, 91, 0.2)' : 'none',
+                    border: isCyber ? '1px solid rgba(59, 130, 246, 0.2)' : 'none',
                   }}>
                     <TypingDots />
                   </div>

@@ -218,7 +218,7 @@ export default function PortfolioView() {
         )}
       </AnimatePresence>
 
-      {/* Floating pill to switch to Advanced Cyber Mode */}
+      {/* Floating pill to switch to Advanced 3D Mode */}
       <div
         style={{
           position: "fixed",
@@ -226,44 +226,54 @@ export default function PortfolioView() {
           left: "clamp(12px, 3vw, 24px)",
           maxWidth: "calc(100vw - 24px)",
           zIndex: 99,
-          display: "flex",
+          display: "inline-flex",
           alignItems: "center",
-          gap: "8px",
-          background: "rgba(15, 23, 42, 0.92)",
-          backdropFilter: "blur(12px)",
-          border: "1px solid rgba(99, 102, 241, 0.3)",
+          gap: "4px",
+          background: theme === "dark" ? "rgba(17, 24, 39, 0.88)" : "rgba(255, 255, 255, 0.9)",
+          backdropFilter: "blur(14px)",
+          WebkitBackdropFilter: "blur(14px)",
+          border: "1px solid var(--border)",
           borderRadius: "999px",
-          padding: "5px 12px",
-          boxShadow: "0 8px 24px rgba(0, 0, 0, 0.3)",
-          fontFamily: "'JetBrains Mono', monospace",
-          flexWrap: "wrap",
+          padding: "4px",
+          boxShadow: "var(--shadow)",
+          fontFamily: "var(--font-mono)",
         }}
       >
-        <span style={{ fontSize: "0.75rem", color: "#94a3b8" }}>
-          Classic Mode
+        <span
+          style={{
+            fontSize: "0.72rem",
+            fontWeight: 600,
+            color: "var(--text)",
+            background: "var(--surface-alt)",
+            borderRadius: "999px",
+            padding: "4px 10px",
+          }}
+        >
+          Classic
         </span>
         <button
           onClick={() => handleSetMode("advanced")}
           style={{
-            background: "linear-gradient(135deg, #ff2e5b, #b51239)",
+            background: "transparent",
             border: "none",
-            color: "#ffffff",
+            color: "var(--text-sec)",
             borderRadius: "999px",
-            padding: "4px 12px",
-            fontSize: "0.7rem",
-            fontWeight: 700,
+            padding: "4px 10px",
+            fontSize: "0.72rem",
+            fontWeight: 600,
             cursor: "pointer",
-            boxShadow: "0 0 10px rgba(255, 46, 91, 0.4)",
-            transition: "all 0.2s",
+            transition: "color 150ms ease, background-color 150ms ease",
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.transform = "scale(1.04)";
+            e.currentTarget.style.color = "var(--primary)";
+            e.currentTarget.style.background = "var(--primary-lt)";
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.transform = "scale(1)";
+            e.currentTarget.style.color = "var(--text-sec)";
+            e.currentTarget.style.background = "transparent";
           }}
         >
-          ⚡ SWITCH TO 3D SPOTLIGHT MODE
+          3D Spotlight →
         </button>
       </div>
     </div>

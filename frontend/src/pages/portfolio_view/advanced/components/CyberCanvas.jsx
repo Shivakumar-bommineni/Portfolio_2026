@@ -59,11 +59,11 @@ export default function CyberCanvas() {
     const stars = [];
 
     const colors = [
-      "#ff2e5b", // Neon Crimson
-      "#ff4d76", // Bright Scarlet
-      "#ff7597", // Soft Ember Pink
-      "#ffffff", // Core Star White
-      "#e11d48", // Deep Wine Red
+      "#3b82f6", // Cobalt Blue
+      "#6366f1", // Indigo
+      "#38bdf8", // Sky Cyan
+      "#ffffff", // Crisp White
+      "#a78bfa", // Soft Violet
     ];
 
     for (let i = 0; i < STAR_COUNT; i++) {
@@ -71,35 +71,35 @@ export default function CyberCanvas() {
         x: (Math.random() - 0.5) * width * 2.2,
         y: (Math.random() - 0.5) * height * 2.2,
         z: Math.random() * MAX_DEPTH + 1,
-        baseRadius: Math.random() * 1.8 + 0.8,
+        baseRadius: Math.random() * 1.6 + 0.7,
         color: colors[Math.floor(Math.random() * colors.length)],
         twinkle: Math.random() * Math.PI * 2,
         twinkleSpeed: Math.random() * 0.03 + 0.01,
       });
     }
 
-    // Ambient floating cosmic dust motes
-    const MOTE_COUNT = 35;
+    // Ambient floating dust motes
+    const MOTE_COUNT = 32;
     const motes = [];
     for (let i = 0; i < MOTE_COUNT; i++) {
       motes.push({
         x: Math.random() * width,
         y: Math.random() * height,
-        radius: Math.random() * 2.2 + 0.6,
-        vx: (Math.random() - 0.5) * 0.4,
-        vy: -(Math.random() * 0.6 + 0.2),
-        alpha: Math.random() * 0.6 + 0.2,
-        color: Math.random() > 0.4 ? "#ff2e5b" : "#ff7597",
+        radius: Math.random() * 2.0 + 0.5,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: -(Math.random() * 0.5 + 0.15),
+        alpha: Math.random() * 0.5 + 0.15,
+        color: Math.random() > 0.45 ? "#60a5fa" : "#818cf8",
       });
     }
 
-    // Deep cosmic nebulae clouds
+    // Subtle deep ambient nebulae clouds
     const nebulae = [
       { x: width * 0.25, y: height * 0.35, r: width * 0.4, angle: 0, speed: 0.001 },
       { x: width * 0.75, y: height * 0.65, r: width * 0.45, angle: Math.PI, speed: 0.0008 },
     ];
 
-    const BASE_SPEED = 2.4;
+    const BASE_SPEED = 2.0;
     let currentSpeed = BASE_SPEED;
 
     const render = () => {
@@ -114,7 +114,7 @@ export default function CyberCanvas() {
         scrollVelocity *= 0.91;
         currentSpeed = BASE_SPEED + scrollVelocity;
 
-        // ── 1. Deep Cosmic Nebula Glow ──
+        // ── 1. Subtle Ambient Nebula Glow ──
         for (let i = 0; i < nebulae.length; i++) {
           const neb = nebulae[i];
           if (!neb || neb.r <= 0) continue;
@@ -123,8 +123,8 @@ export default function CyberCanvas() {
           const ny = neb.y + Math.sin(neb.angle) * 40;
           const safeR = Math.max(10, neb.r);
           const grad = ctx.createRadialGradient(nx, ny, 0, nx, ny, safeR);
-          grad.addColorStop(0, "rgba(255, 46, 91, 0.04)");
-          grad.addColorStop(0.5, "rgba(180, 20, 60, 0.015)");
+          grad.addColorStop(0, "rgba(59, 130, 246, 0.045)");
+          grad.addColorStop(0.5, "rgba(99, 102, 241, 0.018)");
           grad.addColorStop(1, "transparent");
           ctx.fillStyle = grad;
           ctx.beginPath();
@@ -150,7 +150,7 @@ export default function CyberCanvas() {
           ctx.fillStyle = m.color;
           ctx.globalAlpha = Math.max(0.05, Math.min(1, m.alpha));
           ctx.shadowBlur = safeMoteR * 6;
-          ctx.shadowColor = "#ff2e5b";
+          ctx.shadowColor = "#3b82f6";
           ctx.fill();
           ctx.restore();
         }
@@ -208,7 +208,7 @@ export default function CyberCanvas() {
             ctx.lineWidth = Math.min(safeRadius * 1.5, 3.5);
             ctx.globalAlpha = Math.min(1, alpha * 1.3);
             ctx.shadowBlur = 12;
-            ctx.shadowColor = "#ff2e5b";
+            ctx.shadowColor = "#3b82f6";
             ctx.stroke();
           } else {
             // Cruising star
@@ -217,7 +217,7 @@ export default function CyberCanvas() {
             ctx.fillStyle = s.color;
             ctx.globalAlpha = alpha;
             ctx.shadowBlur = safeRadius * 7;
-            ctx.shadowColor = s.color === "#ffffff" ? "rgba(255, 255, 255, 0.8)" : "#ff2e5b";
+            ctx.shadowColor = s.color === "#ffffff" ? "rgba(255, 255, 255, 0.8)" : "#3b82f6";
             ctx.fill();
 
             if (depthRatio > 0.65) {

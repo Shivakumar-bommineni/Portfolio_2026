@@ -78,8 +78,8 @@ export default function CyberStats() {
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(clamp(135px, 22vw, 260px), 1fr))",
-          gap: "clamp(12px, 2.5vw, 20px)",
+          gridTemplateColumns: "repeat(auto-fit, minmax(clamp(150px, 20vw, 215px), 1fr))",
+          gap: "clamp(12px, 2vw, 18px)",
         }}
       >
         {stats.map((s, idx) => (
@@ -95,14 +95,14 @@ export default function CyberStats() {
             }}
             whileHover={{
               y: -6,
-              boxShadow: "0 12px 30px rgba(255, 46, 91, 0.35)",
-              borderColor: "rgba(255, 46, 91, 0.8)",
+              boxShadow: "0 12px 30px rgba(59, 130, 246, 0.35)",
+              borderColor: "rgba(59, 130, 246, 0.8)",
             }}
             className="cyber-glass cyber-corner-box"
             style={{
               padding: "clamp(16px, 3vw, 24px) clamp(14px, 2.5vw, 20px)",
               borderRadius: "12px",
-              borderTop: "2px solid #ff2e5b",
+              borderTop: "2px solid #3b82f6",
               position: "relative",
               overflow: "hidden",
               cursor: "default",
@@ -116,8 +116,8 @@ export default function CyberStats() {
                 left: 0,
                 right: 0,
                 height: "2px",
-                background: "linear-gradient(90deg, transparent, #ff2e5b, transparent)",
-                boxShadow: "0 0 10px #ff2e5b",
+                background: "linear-gradient(90deg, transparent, #3b82f6, transparent)",
+                boxShadow: "0 0 10px #3b82f6",
               }}
             />
 
@@ -135,7 +135,7 @@ export default function CyberStats() {
               }}
             >
               <AnimatedCounter value={s.num} suffix={s.suffix} />
-              <span style={{ fontSize: "1rem", color: "#ff2e5b" }}>•</span>
+              <span style={{ fontSize: "1rem", color: "#3b82f6" }}>•</span>
             </div>
 
             <div

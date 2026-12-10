@@ -91,12 +91,12 @@ export default function CyberServices({ scrollTo }) {
             fontFamily: "'JetBrains Mono', monospace",
             fontSize: "clamp(0.72rem, 1.8vw, 0.82rem)",
             letterSpacing: "3px",
-            color: "#ff2e5b",
+            color: "#3b82f6",
             marginBottom: "8px",
             fontWeight: 700,
           }}
         >
-          // WHAT I DELIVER
+          CAPABILITIES
         </motion.div>
         <motion.h2
           initial={{ opacity: 0, y: 20 }}
@@ -111,7 +111,7 @@ export default function CyberServices({ scrollTo }) {
             textTransform: "uppercase",
           }}
         >
-          SERVICES & PRICING<span style={{ color: "#ff2e5b" }}>.</span>
+          CAPABILITIES & ENGAGEMENTS<span style={{ color: "#3b82f6" }}>.</span>
         </motion.h2>
         <motion.p
           initial={{ opacity: 0, y: 20 }}
@@ -149,10 +149,10 @@ export default function CyberServices({ scrollTo }) {
                 borderRadius: "14px",
                 padding: "clamp(16px, 3.5vw, 24px) clamp(16px, 4vw, 28px)",
                 border: isExpanded
-                  ? "1px solid rgba(255, 46, 91, 0.7)"
+                  ? "1px solid rgba(59, 130, 246, 0.7)"
                   : "1px solid rgba(255, 255, 255, 0.08)",
                 boxShadow: isExpanded
-                  ? "0 12px 35px rgba(255, 46, 91, 0.25)"
+                  ? "0 12px 35px rgba(59, 130, 246, 0.25)"
                   : "none",
                 cursor: "pointer",
                 transition: "all 0.3s ease",
@@ -172,8 +172,8 @@ export default function CyberServices({ scrollTo }) {
                     left: 0,
                     width: "50%",
                     height: "2px",
-                    background: "linear-gradient(90deg, transparent, #ff2e5b, transparent)",
-                    boxShadow: "0 0 10px #ff2e5b",
+                    background: "linear-gradient(90deg, transparent, #3b82f6, transparent)",
+                    boxShadow: "0 0 10px #3b82f6",
                   }}
                 />
               )}
@@ -194,9 +194,9 @@ export default function CyberServices({ scrollTo }) {
                       fontFamily: "'JetBrains Mono', monospace",
                       fontSize: "clamp(1.2rem, 2.5vw, 1.4rem)",
                       fontWeight: 800,
-                      color: isExpanded ? "#ff2e5b" : "#94a3b8",
+                      color: isExpanded ? "#3b82f6" : "#94a3b8",
                       minWidth: "30px",
-                      textShadow: isExpanded ? "0 0 15px rgba(255,46,91,0.6)" : "none",
+                      textShadow: isExpanded ? "0 0 15px rgba(59, 130, 246,0.6)" : "none",
                     }}
                   >
                     {s.num}
@@ -232,15 +232,15 @@ export default function CyberServices({ scrollTo }) {
 
                   <span
                     style={{
-                      background: isExpanded ? "rgba(255, 46, 91, 0.25)" : "rgba(255, 46, 91, 0.12)",
-                      border: "1px solid rgba(255, 46, 91, 0.45)",
-                      color: "#ff4d76",
+                      background: isExpanded ? "rgba(59, 130, 246, 0.25)" : "rgba(59, 130, 246, 0.12)",
+                      border: "1px solid rgba(59, 130, 246, 0.45)",
+                      color: "#60a5fa",
                       padding: "4px 12px",
                       borderRadius: "6px",
                       fontSize: "0.8rem",
                       fontFamily: "'JetBrains Mono', monospace",
                       fontWeight: 700,
-                      boxShadow: isExpanded ? "0 0 12px rgba(255, 46, 91, 0.3)" : "none",
+                      boxShadow: isExpanded ? "0 0 12px rgba(59, 130, 246, 0.3)" : "none",
                     }}
                   >
                     {s.price}
@@ -250,7 +250,7 @@ export default function CyberServices({ scrollTo }) {
                     animate={{ rotate: isExpanded ? 180 : 0 }}
                     transition={{ duration: 0.25 }}
                     style={{
-                      color: "#ff2e5b",
+                      color: "#3b82f6",
                       fontSize: "0.95rem",
                       marginLeft: "4px",
                       display: "inline-block",
@@ -312,7 +312,7 @@ export default function CyberServices({ scrollTo }) {
                               fontFamily: "'JetBrains Mono', monospace",
                             }}
                           >
-                            <span style={{ color: "#ff2e5b" }}>✓</span>
+                            <span style={{ color: "#3b82f6" }}>✓</span>
                             {f}
                           </motion.div>
                         ))}

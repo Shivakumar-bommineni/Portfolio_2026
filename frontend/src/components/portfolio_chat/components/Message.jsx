@@ -14,16 +14,16 @@ export default function Message({ msg, isCyber = false }) {
       <div style={{
         maxWidth: '82%',
         background: isBot
-          ? (isCyber ? 'rgba(22, 18, 30, 0.9)' : 'var(--surface-alt)')
-          : (isCyber ? 'linear-gradient(135deg, #ff2e5b, #b51239)' : 'linear-gradient(135deg,#3b82f6,#2563eb)'),
+          ? (isCyber ? 'rgba(15, 23, 42, 0.9)' : 'var(--surface-alt)')
+          : (isCyber ? 'linear-gradient(135deg, #3b82f6, #4f46e5)' : 'linear-gradient(135deg,#3b82f6,#2563eb)'),
         color: isBot ? (isCyber ? '#e2e8f0' : 'var(--text)') : '#fff',
-        border: isBot && isCyber ? '1px solid rgba(255, 46, 91, 0.2)' : 'none',
+        border: isBot && isCyber ? '1px solid rgba(59, 130, 246, 0.2)' : 'none',
         borderRadius: isBot ? '4px 14px 14px 14px' : '14px 4px 14px 14px',
         padding: '.625rem .875rem',
         fontSize: '.84rem', lineHeight: 1.65,
         boxShadow: isBot
           ? 'none'
-          : (isCyber ? '0 4px 16px rgba(255,46,91,.4)' : '0 4px 14px rgba(37,99,235,.3)'),
+          : (isCyber ? '0 4px 16px rgba(59, 130, 246,.4)' : '0 4px 14px rgba(37,99,235,.3)'),
         whiteSpace: 'pre-wrap', wordBreak: 'break-word',
       }}>
         {msg.content}

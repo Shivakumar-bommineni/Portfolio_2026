@@ -26,9 +26,7 @@ export default function ProjectsSection({ projects }) {
                 overflow: "hidden",
                 display: "flex",
                 flexDirection: "column",
-                transition: "all .25s",
                 position: "relative",
-                "--beam-color": "var(--primary)",
               }}
             >
               <div className="card-border-beam" aria-hidden="true" />
@@ -50,9 +48,10 @@ export default function ProjectsSection({ projects }) {
                     background: "var(--primary-lt)",
                     color: "var(--primary)",
                     borderRadius: 8,
-                    padding: ".2rem .625rem",
+                    padding: ".22rem .65rem",
+                    fontFamily: "var(--font-mono)",
                     fontSize: ".7rem",
-                    fontWeight: 800,
+                    fontWeight: 700,
                     letterSpacing: ".06em",
                     marginBottom: ".875rem",
                   }}
@@ -62,9 +61,9 @@ export default function ProjectsSection({ projects }) {
                 <h3
                   style={{
                     fontSize: "1.15rem",
-                    fontWeight: 900,
-                    letterSpacing: "-.3px",
-                    marginBottom: ".75rem",
+                    fontWeight: 800,
+                    letterSpacing: "-0.02em",
+                    marginBottom: ".65rem",
                   }}
                 >
                   {p.title}
