@@ -158,7 +158,7 @@ export default function Login() {
           sessions: err.response.data.activeSessions || [],
         });
       } else {
-        fail(err.response?.data?.message || 'Login failed. Please try again.');
+        fail((err.response?.data?.message || 'Login failed. Please try again.').replace(/phone( number)?/gi, 'email'));
       }
     } finally {
       setLoading(false);
@@ -275,7 +275,7 @@ export default function Login() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
+          <form noValidate onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
             {/* Phone */}
             <div>
               <label style={{ display: 'block', fontSize: '.78rem', fontWeight: 700, color: 'var(--text-sec)', marginBottom: '.4rem' }}>

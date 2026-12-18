@@ -16,6 +16,7 @@ export default function EnhanceStyles() {
       @media (max-width: 959px) { .pf-about-badge { order: 0; } .pf-about-grid-3 { grid-template-columns: 1fr !important; } }
 
       /* ── floating capsule header + sliding pill ── */
+      .p-nav-inner { transition: padding .35s ease, gap .35s ease; }
       .pf-capsule .p-nav-inner { padding: 0 1.1rem !important; max-width: none !important; gap: 1.25rem; }
       .p-nav-links { position: relative; display: flex; align-items: center; gap: .15rem !important; }
       .pf-nav-pill { position: absolute; left: 0; top: 50%; height: 36px; margin-top: -18px; border-radius: 99px; opacity: 0; pointer-events: none;

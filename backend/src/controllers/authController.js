@@ -185,7 +185,7 @@ const login = async (req, res) => {
       [identifier]
     );
     if (!result.rows.length) {
-      return res.status(401).json({ success: false, message: 'Invalid phone or password' });
+      return res.status(401).json({ success: false, message: 'Invalid email or password' });
     }
 
     const user = result.rows[0];
@@ -204,7 +204,7 @@ const login = async (req, res) => {
       );
       const msg = isLocked
         ? 'Account locked for 30 minutes due to repeated failed attempts.'
-        : `Invalid phone or password. ${MAX_LOGIN_ATTEMPTS - attempts} attempt(s) remaining.`;
+        : `Invalid email or password. ${MAX_LOGIN_ATTEMPTS - attempts} attempt(s) remaining.`;
       return res.status(isLocked ? 423 : 401).json({ success: false, message: msg });
     }
 

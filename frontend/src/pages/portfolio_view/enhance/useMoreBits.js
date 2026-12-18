@@ -62,10 +62,6 @@ export default function useMoreBits(enabled = true) {
     const seen = new WeakSet();
     const scan = () => {
       document.querySelectorAll(".sec-tag").forEach((el) => { if (!seen.has(el)) { seen.add(el); io.observe(el); } });
-      document.querySelectorAll(".timeline-item").forEach((el, i) => {
-        if (seen.has(el)) return; seen.add(el);
-        el.classList.add("rb-slide", i % 2 ? "rb-from-r" : "rb-from-l"); io.observe(el);
-      });
     };
     scan();
     const mo = new MutationObserver(scan); mo.observe(document.body, { childList: true, subtree: true });

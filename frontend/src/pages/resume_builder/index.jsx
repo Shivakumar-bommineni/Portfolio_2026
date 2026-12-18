@@ -18,7 +18,7 @@ html, body { margin: 0; padding: 0; background: #fff; -webkit-print-color-adjust
 .rs-sheet { width: auto !important; min-height: 0 !important; padding: 0 !important; box-shadow: none !important; }
 `;
 
-function useIsNarrow(px = 1000) {
+function useIsNarrow(px = 1180) {
   const [narrow, setNarrow] = useState(() => typeof window !== 'undefined' && window.innerWidth <= px);
   useEffect(() => {
     const mq = window.matchMedia(`(max-width: ${px}px)`);
@@ -270,11 +270,11 @@ export default function ResumeBuilder() {
           </div>
         )}
 
-        <div style={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: narrow ? '1fr' : 'minmax(360px, 440px) 1fr' }}>
+        <div style={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: narrow ? 'minmax(0, 1fr)' : 'minmax(340px, 420px) minmax(0, 1fr)' }}>
           {(!narrow || tab === 'edit') && (
-            <div style={{ borderRight: narrow ? 'none' : '1px solid var(--border)', minHeight: 0 }}>{editor}</div>
+            <div style={{ borderRight: narrow ? 'none' : '1px solid var(--border)', minHeight: 0, minWidth: 0 }}>{editor}</div>
           )}
-          {(!narrow || tab === 'preview') && <div style={{ minHeight: 0 }}>{preview}</div>}
+          {(!narrow || tab === 'preview') && <div style={{ minHeight: 0, minWidth: 0, overflow: 'hidden' }}>{preview}</div>}
         </div>
       </div>
     </div>

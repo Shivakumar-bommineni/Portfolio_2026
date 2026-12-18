@@ -48,32 +48,43 @@ export default function Navbar({
     return () => { wrap.removeEventListener("pointerover", onOver); wrap.removeEventListener("pointerleave", onOut); mo.disconnect(); ro.disconnect(); window.removeEventListener("resize", sync); };
   }, []);
 
+  // scroll-driven morph (full-width bar -> floating capsule): continuous, so there is no abrupt jump
+  const navRef = useRef(null);
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return undefined;
+    const dark = theme === "dark";
+    const baseH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 68;
+    let raf = 0;
+    const apply = () => {
+      raf = 0;
+      const p = Math.min(1, Math.max(0, (window.scrollY - 8) / 110));
+      const e = p * p * (3 - 2 * p);
+      const vw = document.documentElement.clientWidth;
+      const target = Math.min(1140, vw - 24);
+      const st = nav.style;
+      st.top = `${(10 * e).toFixed(2)}px`;
+      st.width = `${(vw + (target - vw) * e).toFixed(2)}px`;
+      st.height = `${(baseH + (62 - baseH) * e).toFixed(2)}px`;
+      st.borderRadius = `${(999 * e).toFixed(1)}px`;
+      st.background = dark ? `rgba(9,13,22,${(0.85 * e).toFixed(3)})` : `rgba(255,255,255,${(0.85 * e).toFixed(3)})`;
+      const blur = `blur(${(16 * e).toFixed(1)}px)`;
+      st.backdropFilter = blur; st.webkitBackdropFilter = blur;
+      st.border = `1px solid color-mix(in srgb, color-mix(in srgb, var(--primary) 22%, var(--border)) ${(e * 100).toFixed(0)}%, transparent)`;
+      st.boxShadow = `0 10px 30px -12px rgba(0,0,0,${(0.45 * e).toFixed(3)})`;
+    };
+    const req = () => { if (!raf) raf = requestAnimationFrame(apply); };
+    window.addEventListener("scroll", req, { passive: true });
+    window.addEventListener("resize", req);
+    apply();
+    return () => { window.removeEventListener("scroll", req); window.removeEventListener("resize", req); cancelAnimationFrame(raf); };
+  }, [theme]);
+
   return (
     <nav
       className={navScrolled ? "pf-capsule" : ""}
-      style={{
-        position: "fixed",
-        top: navScrolled ? 10 : 0,
-        left: 0,
-        right: 0,
-        margin: "0 auto",
-        width: navScrolled ? "min(1140px, calc(100% - 24px))" : "100%",
-        borderRadius: navScrolled ? 999 : 0,
-        zIndex: 100,
-        height: navScrolled ? 62 : "var(--nav-h)",
-        background: navScrolled
-          ? theme === "dark"
-            ? "rgba(9, 13, 22, 0.85)"
-            : "rgba(255, 255, 255, 0.85)"
-          : "transparent",
-        backdropFilter: navScrolled ? "blur(16px)" : "none",
-        WebkitBackdropFilter: navScrolled ? "blur(16px)" : "none",
-        border: navScrolled
-          ? "1px solid color-mix(in srgb, var(--primary) 22%, var(--border))"
-          : "1px solid transparent",
-        boxShadow: navScrolled ? "0 10px 30px -12px rgba(0,0,0,.45)" : "none",
-        transition: "top .4s cubic-bezier(.2,.8,.2,1), width .45s cubic-bezier(.2,.8,.2,1), height .35s ease, border-radius .45s ease, background-color 220ms ease, border-color 220ms ease, box-shadow .3s ease",
-      }}
+      ref={navRef}
+      style={{ position: "fixed", top: 0, left: 0, right: 0, margin: "0 auto", zIndex: 100, willChange: "width, top, height" }}
     >
       <div className="p-nav-inner">
         <a className="p-nav-brand" href="#hero">
