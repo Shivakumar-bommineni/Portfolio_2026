@@ -1,13 +1,13 @@
 import axios from 'axios';
 
 // In production, we route through Vercel's reverse proxy (/api) on the same origin.
-// In development, Vite server proxy proxies /api to http://localhost:5000.
+// In development, the Vite proxy forwards /api to the live backend (see vite.config.js).
 // This guarantees same-origin 1st-party cookies without 3rd-party blocking or tokens in localStorage.
 const apiBaseUrl = '/api';
 
 export const BACKEND_URL = import.meta.env.PROD
   ? ''
-  : (import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/+$/, '');
+  : (import.meta.env.VITE_API_URL || 'https://portfolio-2026-arz2.onrender.com').replace(/\/+$/, '');
 
 const api = axios.create({
   baseURL: apiBaseUrl,

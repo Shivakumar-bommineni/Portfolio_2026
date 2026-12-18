@@ -70,6 +70,7 @@ export default function CyberNavbar({
       >
         {/* Brand Logo */}
         <div
+          data-secret-logo
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           style={{
             display: "flex",
@@ -261,6 +262,7 @@ export default function CyberNavbar({
           )}
 
           {/* Owner Login / Dashboard Button */}
+          {user && (
           <button
             onClick={() => navigate && navigate(user ? "/dashboard" : "/login")}
             className="hidden-mobile"
@@ -301,6 +303,7 @@ export default function CyberNavbar({
             <span>{user ? "⚡" : "🔐"}</span>
             <span>{user ? "DASHBOARD" : "OWNER LOGIN"}</span>
           </button>
+          )}
 
           {/* Mobile hamburger button */}
           <button
@@ -352,6 +355,7 @@ export default function CyberNavbar({
               // {link.label}
             </button>
           ))}
+          {user && (
           <button
             onClick={() => {
               setMobileMenuOpen(false);
@@ -378,6 +382,7 @@ export default function CyberNavbar({
             <span>{user ? "⚡" : "🔐"}</span>
             <span>{user ? "GO TO DASHBOARD" : "OWNER LOGIN"}</span>
           </button>
+          )}
           {toggle && (
             <button
               onClick={() => {

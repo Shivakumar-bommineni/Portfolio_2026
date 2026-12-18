@@ -31,6 +31,7 @@ import useEnhance from "./enhance/useEnhance";
 import TechMarquee from "./enhance/TechMarquee";
 import RecruiterSnapshot from "./enhance/RecruiterSnapshot";
 import StackArchitecture from "./enhance/StackArchitecture";
+import useSecretLogin from "./enhance/useSecretLogin";
 
 export { DEFAULT_CONFIG };
 
@@ -108,6 +109,7 @@ export default function PortfolioView() {
   const { hero, about, skills, experience, projects, contact } = cfg;
 
   useEnhance(mode === "normal");
+  useSecretLogin(navigate, user);
 
   // ── ADVANCED SPOTLIGHT / CYBER MODE ──
   if (mode === "advanced") {

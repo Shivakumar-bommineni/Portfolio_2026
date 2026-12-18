@@ -18,9 +18,7 @@ export function SocketProvider({ children }) {
     }
 
     // Connect to backend via proxy or VITE_API_URL or production default
-    const defaultSocketUrl = import.meta.env.PROD
-      ? 'https://portfolio-2026-arz2.onrender.com'
-      : 'http://localhost:5000';
+    const defaultSocketUrl = 'https://portfolio-2026-arz2.onrender.com';
     const socketUrl = import.meta.env.VITE_API_URL || defaultSocketUrl;
     const token = user?.accessToken || user?.token;
     const socket = io(socketUrl, {

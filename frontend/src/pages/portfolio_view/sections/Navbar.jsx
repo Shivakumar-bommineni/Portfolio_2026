@@ -37,7 +37,7 @@ export default function Navbar({
     >
       <div className="p-nav-inner">
         <a className="p-nav-brand" href="#hero">
-          <div className="sb-mark">
+          <div className="sb-mark" data-secret-logo>
             <span className="sb-mark-text">{hero.avatarText || "SB"}</span>
           </div>
           <div className="p-brand-text">
@@ -89,9 +89,11 @@ export default function Navbar({
           <button className="theme-btn" onClick={toggle} title="Toggle theme">
             {theme === "dark" ? <SunIcon /> : <MoonIcon />}
           </button>
-          <button className="login-btn p-desktop-only" onClick={() => navigate(user ? "/dashboard" : "/login")}>
-            {user ? "Dashboard" : "Owner Login"}
-          </button>
+          {user && (
+            <button className="login-btn p-desktop-only" onClick={() => navigate("/dashboard")}>
+              Dashboard
+            </button>
+          )}
           <button
             className="p-mobile-menu-btn"
             onClick={() => setMobileNavOpen(!mobileNavOpen)}
@@ -177,16 +179,18 @@ export default function Navbar({
               ⚡ Switch to 3D Spotlight Mode
             </button>
           )}
-          <button
-            className="btn btn-primary"
-            style={{ width: "100%", marginTop: ".5rem", padding: ".75rem" }}
-            onClick={() => {
-              setMobileNavOpen(false);
-              navigate(user ? "/dashboard" : "/login");
-            }}
-          >
-            {user ? "Go to Dashboard" : "Owner Login"}
-          </button>
+          {user && (
+            <button
+              className="btn btn-primary"
+              style={{ width: "100%", marginTop: ".5rem", padding: ".75rem" }}
+              onClick={() => {
+                setMobileNavOpen(false);
+                navigate("/dashboard");
+              }}
+            >
+              Go to Dashboard
+            </button>
+          )}
         </div>
       )}
     </nav>
