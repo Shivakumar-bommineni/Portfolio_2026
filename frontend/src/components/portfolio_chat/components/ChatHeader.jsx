@@ -35,7 +35,7 @@ export default function ChatHeader({ online, messagesCount, onClear, onClose, is
             boxShadow: online ? '0 0 8px #34d399' : 'none',
           }} />
           <span style={{ fontSize: '.7rem', color: isCyber ? '#60a5fa' : 'rgba(255,255,255,.65)', fontWeight: 600 }}>
-            {online === null ? 'Connecting…' : online ? (isCyber ? 'AI ASSISTANT ONLINE' : 'Online · llama3.2') : 'Offline · Start Ollama'}
+            {online === null ? 'Connecting…' : online ? (isCyber ? 'AI ASSISTANT ONLINE' : 'Online · Portfolio AI') : 'Offline'}
           </span>
         </div>
       </div>

@@ -28,6 +28,9 @@ const AdvancedPortfolioView = lazy(() => import("./advanced"));
 // Visual enhancement layer (classic mode)
 import EnhanceStyles from "./enhance/EnhanceStyles";
 import useEnhance from "./enhance/useEnhance";
+import useReactBits from "./enhance/useReactBits";
+import useMoreBits from "./enhance/useMoreBits";
+import ProjectFlow from "./enhance/ProjectFlow";
 import TechMarquee from "./enhance/TechMarquee";
 import RecruiterSnapshot from "./enhance/RecruiterSnapshot";
 import StackArchitecture from "./enhance/StackArchitecture";
@@ -109,6 +112,8 @@ export default function PortfolioView() {
   const { hero, about, skills, experience, projects, contact } = cfg;
 
   useEnhance(mode === "normal");
+  useReactBits(true);
+  useMoreBits(true);
   useSecretLogin(navigate, user);
 
   // ── ADVANCED SPOTLIGHT / CYBER MODE ──
@@ -150,17 +155,17 @@ export default function PortfolioView() {
       />
 
       <HeroSection
-        hero={hero}
-        skills={skills}
-        contact={contact}
-        scrollTo={scrollTo}
-      />
+          hero={hero}
+          skills={skills}
+          contact={contact}
+          scrollTo={scrollTo}
+        />
 
       <TechMarquee skills={skills} />
 
       <RecruiterSnapshot hero={hero} skills={skills} experience={experience} projects={projects} contact={contact} />
 
-      <AboutSection about={about} />
+      <AboutSection about={about} hero={hero} skills={skills} contact={contact} />
 
       <SkillsSection skills={skills} />
 
@@ -169,6 +174,8 @@ export default function PortfolioView() {
       <ExperienceSection experience={experience} />
 
       <ProjectsSection projects={projects} />
+
+      <ProjectFlow projects={projects} />
 
       <ContactSection contact={contact} hero={hero} />
 

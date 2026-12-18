@@ -93,6 +93,9 @@ export default function AdvancedPortfolioView({ cfg, onSwitchToNormal, user, nav
         {({ leftX, rightX, rotateLeft, rotateRight }) => (
           <CyberAbout
             about={about}
+            hero={hero}
+            skills={skills}
+            contact={contact}
             leftMotion={{ x: leftX, rotate: rotateLeft }}
             rightMotion={{ x: rightX, rotate: rotateRight }}
           />

@@ -1,7 +1,8 @@
 const router = require('express').Router();
 const { authenticate } = require('../middleware/auth');
-const { get, save } = require('../controllers/resumeController');
+const { get, getPublic, save } = require('../controllers/resumeController');
 
+router.get('/public', getPublic);
 router.get('/', authenticate, get);
 router.put('/', authenticate, save);
 

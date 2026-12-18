@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
+import ResumeDownloadButton from "../../enhance/ResumeDownloadButton";
 import { motion, useScroll, useTransform } from "framer-motion";
 
 export default function CyberHero({ hero, contact, scrollTo }) {
@@ -233,6 +234,21 @@ export default function CyberHero({ hero, contact, scrollTo }) {
             >
               GET IN TOUCH
             </button>
+
+            <ResumeDownloadButton
+              className="cyber-btn-outline"
+              style={{
+                padding: "clamp(12px, 2.5vw, 15px) clamp(20px, 3.5vw, 28px)",
+                borderRadius: "8px",
+                fontSize: "clamp(0.82rem, 2vw, 0.92rem)",
+                fontFamily: "'JetBrains Mono', monospace",
+                fontWeight: 600,
+                flex: isMobile ? "1 1 100%" : "none",
+                borderColor: "rgba(56, 189, 248, 0.5)",
+              }}
+            >
+              DOWNLOAD RESUME
+            </ResumeDownloadButton>
           </div>
 
           {/* Quick Tech Badges */}

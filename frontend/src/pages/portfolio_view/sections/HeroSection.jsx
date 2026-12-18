@@ -1,6 +1,7 @@
 import React from "react";
 import { ArrowRight, GithubIcon, LinkedInIcon, MailIcon } from "../components/Icons";
 import RotatingRoles from "../enhance/RotatingRoles";
+import ResumeDownloadButton from "../enhance/ResumeDownloadButton";
 
 export default function HeroSection({ hero, skills, contact, scrollTo }) {
   return (
@@ -253,6 +254,19 @@ export default function HeroSection({ hero, skills, contact, scrollTo }) {
               >
                 Let's Talk
               </button>
+              <ResumeDownloadButton
+                className="btn-hero-outline"
+                style={{
+                  padding: ".8rem 1.5rem",
+                  fontSize: ".925rem",
+                  fontWeight: 700,
+                  border: "1px solid var(--primary)",
+                  borderRadius: "10px",
+                  background: "var(--primary-lt)",
+                  color: "var(--primary)",
+                  fontFamily: "inherit",
+                }}
+              />
             </div>
 
             {/* Stats row with interactive cards */}

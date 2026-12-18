@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { SunIcon, MoonIcon } from "../components/Icons";
+import ResumeDownloadButton from "../enhance/ResumeDownloadButton";
 
 export default function Navbar({
   hero,
@@ -13,15 +14,53 @@ export default function Navbar({
   scrollTo,
   onSwitchToAdvanced,
 }) {
+  const linksRef = useRef(null);
+  const pillRef = useRef(null);
+
+  // Sliding highlight pill: rests on the active section link and follows hover, like a magic nav.
+  useEffect(() => {
+    const wrap = linksRef.current, pill = pillRef.current;
+    if (!wrap || !pill) return undefined;
+    const btns = () => Array.from(wrap.querySelectorAll(".nav-link-underline"));
+    let hovered = null;
+    // Only write when the value really changes: a no-op classList write still queues a mutation
+    // record, and this observer watches class changes (it would otherwise re-trigger itself forever).
+    const setOn = (b, on) => { if (b.classList.contains("pf-pill-on") !== on) b.classList.toggle("pf-pill-on", on); };
+    const place = (btn) => {
+      if (!btn) { if (pill.style.opacity !== "0") pill.style.opacity = "0"; btns().forEach((b) => setOn(b, false)); return; }
+      pill.style.opacity = "1";
+      pill.style.width = `${btn.offsetWidth}px`;
+      pill.style.transform = `translateX(${btn.offsetLeft}px)`;
+      btns().forEach((b) => setOn(b, b === btn));
+    };
+    const sync = () => place(hovered || wrap.querySelector(".nav-link-underline.is-active"));
+    const onOver = (e) => { const b = e.target.closest(".nav-link-underline"); if (b) { hovered = b; sync(); } };
+    const onOut = () => { hovered = null; sync(); };
+    wrap.addEventListener("pointerover", onOver);
+    wrap.addEventListener("pointerleave", onOut);
+    const mo = new MutationObserver(sync);
+    mo.observe(wrap, { subtree: true, attributes: true, attributeFilter: ["class"] });
+    window.addEventListener("resize", sync);
+    const ro = new ResizeObserver(sync);
+    ro.observe(wrap);
+    document.fonts?.ready.then(sync);
+    sync();
+    return () => { wrap.removeEventListener("pointerover", onOver); wrap.removeEventListener("pointerleave", onOut); mo.disconnect(); ro.disconnect(); window.removeEventListener("resize", sync); };
+  }, []);
+
   return (
     <nav
+      className={navScrolled ? "pf-capsule" : ""}
       style={{
         position: "fixed",
-        top: 0,
+        top: navScrolled ? 10 : 0,
         left: 0,
         right: 0,
+        margin: "0 auto",
+        width: navScrolled ? "min(1140px, calc(100% - 24px))" : "100%",
+        borderRadius: navScrolled ? 999 : 0,
         zIndex: 100,
-        height: "var(--nav-h)",
+        height: navScrolled ? 62 : "var(--nav-h)",
         background: navScrolled
           ? theme === "dark"
             ? "rgba(9, 13, 22, 0.85)"
@@ -29,10 +68,11 @@ export default function Navbar({
           : "transparent",
         backdropFilter: navScrolled ? "blur(16px)" : "none",
         WebkitBackdropFilter: navScrolled ? "blur(16px)" : "none",
-        borderBottom: navScrolled
-          ? "1px solid var(--border)"
+        border: navScrolled
+          ? "1px solid color-mix(in srgb, var(--primary) 22%, var(--border))"
           : "1px solid transparent",
-        transition: "background-color 220ms ease, border-color 220ms ease",
+        boxShadow: navScrolled ? "0 10px 30px -12px rgba(0,0,0,.45)" : "none",
+        transition: "top .4s cubic-bezier(.2,.8,.2,1), width .45s cubic-bezier(.2,.8,.2,1), height .35s ease, border-radius .45s ease, background-color 220ms ease, border-color 220ms ease, box-shadow .3s ease",
       }}
     >
       <div className="p-nav-inner">
@@ -57,7 +97,8 @@ export default function Navbar({
             </span>
           </div>
         </a>
-        <div className="p-nav-links">
+        <div className="p-nav-links" ref={linksRef}>
+          <span className="pf-nav-pill" ref={pillRef} aria-hidden="true" />
           {[
             ["About", "about"],
             ["Skills", "skills"],
@@ -70,7 +111,7 @@ export default function Navbar({
               className="nav-link-underline"
               onClick={() => scrollTo(id)}
               style={{
-                padding: ".25rem 0",
+                padding: ".5rem 1rem",
                 border: "none",
                 background: "none",
                 cursor: "pointer",
@@ -86,6 +127,7 @@ export default function Navbar({
           ))}
         </div>
         <div className="p-nav-actions">
+          <ResumeDownloadButton className="pf-nav-resume p-desktop-only" title="Download my latest resume (PDF)">Resume ↓</ResumeDownloadButton>
           <button className="theme-btn" onClick={toggle} title="Toggle theme">
             {theme === "dark" ? <SunIcon /> : <MoonIcon />}
           </button>

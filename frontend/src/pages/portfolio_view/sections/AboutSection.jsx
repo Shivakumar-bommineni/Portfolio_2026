@@ -1,6 +1,11 @@
 import React from "react";
+import HangingBadge from "../enhance/HangingBadge";
 
-export default function AboutSection({ about }) {
+export default function AboutSection({ about, hero, skills, contact }) {
+  return <AboutInner about={about} hero={hero} skills={skills} contact={contact} />;
+}
+
+function AboutInner({ about, hero, skills, contact }) {
   return (
     <section
       className="section"
@@ -8,7 +13,7 @@ export default function AboutSection({ about }) {
       style={{ background: "var(--bg-alt)" }}
     >
       <div className="container">
-        <div className="sec-head">
+        <div className="sec-head pf-about-head">
           <div className="sec-tag">About Me</div>
           <h2 className="sec-title">Who am I?</h2>
           <p className="sec-sub">
@@ -16,16 +21,16 @@ export default function AboutSection({ about }) {
             and user experience.
           </p>
         </div>
-        <div className="pf-about-grid">
+        <div className="pf-about-grid pf-about-grid-3">
           <div>
             {about.paragraphs.map((p, i) => (
               <p
                 key={i}
                 style={{
-                  fontSize: ".975rem",
+                  fontSize: ".9rem",
                   color: "var(--text-sec)",
-                  marginBottom: "1.25rem",
-                  lineHeight: 1.85,
+                  marginBottom: "1rem",
+                  lineHeight: 1.7,
                 }}
               >
                 {p}
@@ -73,11 +78,14 @@ export default function AboutSection({ about }) {
               ))}
             </div>
           </div>
+          <div className="pf-about-badge">
+            <HangingBadge hero={hero} skills={skills} contact={contact} variant="classic" />
+          </div>
           <div
             style={{
               display: "flex",
               flexDirection: "column",
-              gap: ".875rem",
+              gap: ".7rem",
             }}
           >
             {about.highlights.map((h) => (
@@ -88,10 +96,10 @@ export default function AboutSection({ about }) {
                   background: "var(--surface)",
                   border: "1px solid var(--border)",
                   borderRadius: "var(--radius-lg)",
-                  padding: "1.375rem 1.5rem",
+                  padding: "1rem 1.15rem",
                   display: "flex",
                   alignItems: "flex-start",
-                  gap: "1.125rem",
+                  gap: ".9rem",
                   transition: "all .2s ease",
                   position: "relative",
                   overflow: "hidden",
@@ -101,8 +109,8 @@ export default function AboutSection({ about }) {
                 <div className="card-border-beam" aria-hidden="true" />
                 <div
                   style={{
-                    width: 46,
-                    height: 46,
+                    width: 40,
+                    height: 40,
                     borderRadius: 12,
                     background: "var(--primary-lt)",
                     display: "flex",
@@ -118,17 +126,17 @@ export default function AboutSection({ about }) {
                   <div
                     style={{
                       fontWeight: 800,
-                      fontSize: ".925rem",
-                      marginBottom: ".25rem",
+                      fontSize: ".875rem",
+                      marginBottom: ".15rem",
                     }}
                   >
                     {h.title}
                   </div>
                   <div
                     style={{
-                      fontSize: ".82rem",
+                      fontSize: ".78rem",
                       color: "var(--text-sec)",
-                      lineHeight: 1.65,
+                      lineHeight: 1.55,
                     }}
                   >
                     {h.desc}

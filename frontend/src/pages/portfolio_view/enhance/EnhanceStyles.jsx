@@ -3,6 +3,32 @@ import React from "react";
 export default function EnhanceStyles() {
   return (
     <style>{`
+      /* ── About: id-badge column ── */
+      .pf-about-grid-3 { grid-template-columns: 1fr 1fr; }
+      .pf-about-badge { grid-column: 1 / -1; order: 3; min-width: 0; }
+      @media (min-width: 960px) {
+        .pf-about-grid-3 { grid-template-columns: 1fr minmax(280px, 320px) 1fr !important; gap: 2rem !important; align-items: center !important; }
+        .pf-about-grid-3 .pf-about-mini-stats { grid-template-columns: 1fr 1fr; gap: .6rem; }
+        .pf-about-head { text-align: left !important; max-width: calc((100% - 320px - 4rem) / 2) !important; margin-left: 0 !important; margin-right: auto !important; }
+        .pf-about-head .sec-sub { margin-left: 0 !important; margin-right: 0 !important; }
+        .pf-about-badge { grid-column: auto; order: 0; align-self: stretch; }
+      }
+      @media (max-width: 959px) { .pf-about-badge { order: 0; } .pf-about-grid-3 { grid-template-columns: 1fr !important; } }
+
+      /* ── floating capsule header + sliding pill ── */
+      .pf-capsule .p-nav-inner { padding: 0 1.1rem !important; max-width: none !important; gap: 1.25rem; }
+      .p-nav-links { position: relative; display: flex; align-items: center; gap: .15rem !important; }
+      .pf-nav-pill { position: absolute; left: 0; top: 50%; height: 36px; margin-top: -18px; border-radius: 99px; opacity: 0; pointer-events: none;
+        background: linear-gradient(135deg, var(--primary), var(--accent, #7c3aed)); box-shadow: 0 6px 18px -6px var(--primary);
+        transition: transform .38s cubic-bezier(.3,1.3,.5,1), width .38s cubic-bezier(.3,1.3,.5,1), opacity .2s; }
+      .p-nav-links .nav-link-underline { position: relative; z-index: 1; }
+      .p-nav-links .nav-link-underline::after { display: none !important; }
+      .p-nav-links .nav-link-underline.is-active { color: var(--text) !important; }
+      .p-nav-links .nav-link-underline.pf-pill-on, .p-nav-links .nav-link-underline.is-active.pf-pill-on, .p-nav-links .nav-link-underline.pf-pill-on:hover { color: #fff !important; }
+      .pf-nav-resume { border: 0; cursor: pointer; font: inherit; font-weight: 700; font-size: .82rem; color: #fff; padding: .55rem 1.05rem; border-radius: 99px;
+        background: linear-gradient(135deg, var(--primary), var(--accent, #7c3aed)); box-shadow: 0 6px 18px -8px var(--primary); transition: transform .2s ease, box-shadow .2s ease; }
+      .pf-nav-resume:hover { transform: translateY(-1px); box-shadow: 0 10px 22px -8px var(--primary); }
+
       /* ── scroll progress ── */
       #pf-progress {
         position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 200;

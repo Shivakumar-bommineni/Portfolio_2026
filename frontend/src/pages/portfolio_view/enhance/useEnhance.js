@@ -38,7 +38,7 @@ export default function useEnhance(enabled) {
         }
         document.querySelectorAll(".p-nav-links .nav-link-underline").forEach((b, i) => {
           const id = ["about", "skills", "experience", "projects", "contact"][i];
-          b.classList.toggle("is-active", id === current);
+          if (b.classList.contains("is-active") !== (id === current)) b.classList.toggle("is-active", id === current);
         });
       });
     };

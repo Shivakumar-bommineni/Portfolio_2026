@@ -1,4 +1,5 @@
 const { pool } = require('../config/database');
+const { invalidateKnowledge } = require('../services/knowledgeService');
 
 const getPublic = async (req, res) => {
   const { rows } = await pool.query(
@@ -32,6 +33,7 @@ const save = async (req, res) => {
      RETURNING updated_at`,
     [req.user.userId, JSON.stringify(config)]
   );
+  invalidateKnowledge(); // chatbot picks up the change on its next question
   res.json({ success: true, updatedAt: rows[0].updated_at });
 };
 

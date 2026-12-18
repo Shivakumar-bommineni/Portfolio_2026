@@ -176,6 +176,7 @@ export const portfolioAPI = {
 };
 
 export const resumeAPI = {
+  getPublic: () => api.get('/resume/public'),
   get: () => api.get('/resume'),
   save: (data) => api.put('/resume', { data }),
 };

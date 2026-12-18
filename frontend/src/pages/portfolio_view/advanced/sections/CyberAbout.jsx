@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import HangingBadge from "../../enhance/HangingBadge";
 
-export default function CyberAbout({ about, leftMotion = {}, rightMotion = {} }) {
+export default function CyberAbout({ about, hero, skills, contact = {}, leftMotion = {}, rightMotion = {} }) {
   const [activeTab, setActiveTab] = useState("Technologies");
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
 
@@ -65,13 +66,23 @@ export default function CyberAbout({ about, leftMotion = {}, rightMotion = {} })
   return (
     <section
       id="cyber-about"
+      className="cy-about-sec"
       style={{
         padding: "clamp(50px, 7vw, 90px) clamp(24px, 5.5vw, 64px)",
         maxWidth: "1200px",
         margin: "0 auto",
       }}
     >
+      <style>{`
+        .cy-about-badge { grid-column: 1 / -1; order: 3; min-width: 0; }
+        @media (max-width: 959px) { .cy-about-badge { order: 0; } }
+        @media (min-width: 960px) {
+          .cy-about-grid { grid-template-columns: 1fr minmax(260px, 300px) 1fr !important; gap: 2rem !important; }
+          .cy-about-badge { grid-column: auto; order: 0; }
+        }
+      `}</style>
       <div
+        className="cy-about-grid"
         style={{
           display: "grid",
           gridTemplateColumns: "repeat(auto-fit, minmax(clamp(280px, 45vw, 420px), 1fr))",
@@ -284,6 +295,10 @@ export default function CyberAbout({ about, leftMotion = {}, rightMotion = {} })
             ))}
           </div>
         </motion.div>
+
+        <div className="cy-about-badge">
+          <HangingBadge hero={hero} skills={skills} contact={contact} variant="cyber" />
+        </div>
 
         {/* Right Column: 3D Holographic Card with Laser Scanline Animation */}
         <motion.div

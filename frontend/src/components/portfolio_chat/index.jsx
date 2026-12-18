@@ -57,38 +57,38 @@ export default function PortfolioChat({ isCyber = false }) {
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let assistantText = '';
+      let buffer = '';
+
+      // Backend streams newline-delimited JSON: {"message":{"content":"…"},"done":false}
+      // (also tolerates SSE-style "data: {…}" lines). Lines can be split across network chunks.
+      const handleLine = (raw) => {
+        const line = raw.replace(/^data:\s*/, '').trim();
+        if (!line || line === '[DONE]') return;
+        try {
+          const parsed = JSON.parse(line);
+          const piece = parsed?.message?.content ?? parsed?.content ?? '';
+          if (!piece) return;
+          assistantText += piece;
+          setMessages((prev) => {
+            const next = [...prev];
+            next[next.length - 1] = { role: 'assistant', content: assistantText, streaming: true };
+            return next;
+          });
+        } catch {
+          // ignore malformed line
+        }
+      };
 
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
-
-        const chunk = decoder.decode(value, { stream: true });
-        const lines = chunk.split('\n');
-
-        for (const line of lines) {
-          if (!line.startsWith('data: ')) continue;
-          const jsonStr = line.replace('data: ', '').trim();
-          if (!jsonStr) continue;
-
-          try {
-            const parsed = JSON.parse(jsonStr);
-            if (parsed.content) {
-              assistantText += parsed.content;
-              setMessages((prev) => {
-                const next = [...prev];
-                next[next.length - 1] = {
-                  role: 'assistant',
-                  content: assistantText,
-                  streaming: true,
-                };
-                return next;
-              });
-            }
-          } catch {
-            // ignore partial JSON chunks
-          }
-        }
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop(); // keep the incomplete tail for the next chunk
+        lines.forEach(handleLine);
       }
+      buffer += decoder.decode();
+      if (buffer.trim()) handleLine(buffer);
 
       setMessages((prev) => {
         const next = [...prev];
@@ -104,7 +104,7 @@ export default function PortfolioChat({ isCyber = false }) {
         const next = [...prev];
         next[next.length - 1] = {
           role: 'assistant',
-          content: 'Sorry, could not connect to AI service. Please make sure Ollama is running.',
+          content: 'Sorry, I could not reach the assistant right now. Please try again in a moment.',
           streaming: false,
         };
         return next;

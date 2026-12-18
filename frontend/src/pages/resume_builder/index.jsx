@@ -153,6 +153,19 @@ export default function ResumeBuilder() {
   const printRef = useRef(null);
   printRef.current = handlePrint;
 
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const handleDownload = async () => {
+    setPdfBusy(true);
+    try {
+      const { downloadResumePdf } = await import('./utils/resumePdf');
+      await downloadResumePdf(resume);
+    } catch {
+      setError('Could not create the PDF.');
+    } finally {
+      setPdfBusy(false);
+    }
+  };
+
   const doReset = () => {
     setResume(normalizeResume(null));
     setConfirmReset(false);
@@ -217,8 +230,11 @@ export default function ResumeBuilder() {
             ) : (
               <button className="btn btn-outline btn-sm" onClick={() => setConfirmReset(true)} title="Load the default resume text">↺ Reset to default</button>
             )}
+            <button className="btn btn-outline btn-sm" onClick={handleDownload} disabled={pdfBusy} title="Download a text-based PDF (same file visitors get from the portfolio, once saved)">
+              {pdfBusy ? 'Creating…' : '⬇ Download PDF'}
+            </button>
             <button className="btn btn-outline btn-sm" onClick={handlePrint}>
-              <PrintIcon /> Print / PDF
+              <PrintIcon /> Print
             </button>
             <button className="btn btn-primary btn-sm" onClick={handleSave} disabled={saving}>
               {saving ? 'Saving…' : <><SaveIcon /> Save</>}

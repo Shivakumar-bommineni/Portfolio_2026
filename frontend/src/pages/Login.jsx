@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { authAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -36,6 +36,56 @@ const IconEye = ({ open }) => open ? (
   </svg>
 );
 
+
+const LX_CSS = `
+.lx-page { --lx-x: 50%; --lx-y: 40%; overflow: hidden; }
+.lx-grid { position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--text) 16%, transparent) 1px, transparent 1.4px); background-size: 26px 26px;
+  -webkit-mask-image: radial-gradient(420px circle at var(--lx-x) var(--lx-y), #000, transparent 70%); mask-image: radial-gradient(420px circle at var(--lx-x) var(--lx-y), #000, transparent 70%); }
+.lx-spot { position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(520px circle at var(--lx-x) var(--lx-y), color-mix(in srgb, var(--primary) 16%, transparent), transparent 62%); }
+.lx-particles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.lx-particles i { position: absolute; bottom: -12px; left: calc(var(--i) * 6.4% + 2%); width: calc(3px + (var(--i) % 3) * 2px); height: calc(3px + (var(--i) % 3) * 2px);
+  border-radius: 50%; background: color-mix(in srgb, var(--primary) 70%, #fff); opacity: 0;
+  animation: lxRise calc(9s + (var(--i) % 5) * 2.2s) linear infinite; animation-delay: calc(var(--i) * -1.3s); }
+@keyframes lxRise { 0% { transform: translateY(0) translateX(0); opacity: 0; } 12% { opacity: .55; } 100% { transform: translateY(-105vh) translateX(calc((var(--i) % 2 ? 1 : -1) * 40px)); opacity: 0; } }
+
+@property --lx-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.lx-card { transform: perspective(1000px) rotateX(var(--lx-rx, 0deg)) rotateY(var(--lx-ry, 0deg)); transform-style: preserve-3d;
+  animation: lxCardIn .8s cubic-bezier(.16,1,.3,1) backwards !important; transition: transform .15s ease-out, box-shadow .3s ease, border-color .3s ease; }
+@keyframes lxCardIn { from { opacity: 0; transform: perspective(1000px) translateY(34px) scale(.95) rotateX(8deg); filter: blur(8px); } }
+.lx-card::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: conic-gradient(from var(--lx-a), transparent 0 70%, var(--primary) 85%, #a78bfa 95%, transparent);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: lxSpin 5s linear infinite; }
+@keyframes lxSpin { to { --lx-a: 360deg; } }
+.lx-glare { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; mix-blend-mode: overlay; opacity: .9;
+  background: radial-gradient(320px circle at var(--lx-gx, 50%) var(--lx-gy, 0%), rgba(255,255,255,.16), transparent 60%); }
+.lx-card > :not(.lx-glare) { animation: lxUp .7s cubic-bezier(.16,1,.3,1) backwards; }
+.lx-card > :nth-child(2) { animation-delay: .12s; } .lx-card > :nth-child(3) { animation-delay: .2s; }
+.lx-card > :nth-child(4) { animation-delay: .28s; } .lx-card > :nth-child(5) { animation-delay: .36s; } .lx-card > :nth-child(6) { animation-delay: .44s; }
+@keyframes lxUp { from { opacity: 0; transform: translateY(16px); filter: blur(6px); } }
+.lx-word { display: inline-block; margin-right: .28em; animation: lxWord .7s cubic-bezier(.16,1,.3,1) backwards; animation-delay: calc(.25s + var(--w) * .12s); }
+@keyframes lxWord { from { opacity: 0; transform: translateY(.5em); filter: blur(10px); } }
+.lx-shake { animation: lxShake .5s cubic-bezier(.36,.07,.19,.97) !important; }
+@keyframes lxShake { 10%,90% { transform: perspective(1000px) translateX(-2px); } 20%,80% { transform: perspective(1000px) translateX(4px); } 30%,50%,70% { transform: perspective(1000px) translateX(-7px); } 40%,60% { transform: perspective(1000px) translateX(7px); } }
+.lx-bar { position: absolute; left: 12px; right: 12px; bottom: 0; height: 2px; border-radius: 2px; pointer-events: none;
+  background: linear-gradient(90deg, var(--primary), #a78bfa); transform: scaleX(0); transform-origin: left; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.modern-login-input:focus ~ .lx-bar { transform: scaleX(1); }
+.modern-login-input:focus { transform: translateY(-1px); }
+.lx-btn { position: relative; overflow: hidden; }
+.lx-btn::after { content: ""; position: absolute; inset: 0; pointer-events: none; transform: translateX(-120%);
+  background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.35) 50%, transparent 70%); animation: lxShine 4.5s ease-in-out infinite; }
+@keyframes lxShine { 0%, 60% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+.lx-btn:hover:not(:disabled) { transform: translateY(-2px) scale(1.01); }
+.lx-btn.lx-loading::before { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: rgba(255,255,255,.7); transform-origin: left; animation: lxLoad 1.4s ease-in-out infinite; }
+@keyframes lxLoad { 0% { transform: scaleX(0); } 60% { transform: scaleX(.85); } 100% { transform: scaleX(1); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .lx-card, .lx-card::before, .lx-card > *, .lx-word, .lx-particles i, .lx-btn::after { animation: none !important; }
+  .lx-card { transform: none; } .lx-particles { display: none; }
+}
+`;
+
 export default function Login() {
   const navigate = useNavigate();
   const { login } = useAuth();
@@ -46,11 +96,41 @@ export default function Login() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [sessionSelectionData, setSessionSelectionData] = useState(null);
+  const [shake, setShake] = useState(false);
+  const pageRef = useRef(null);
+  const cardRef = useRef(null);
+
+  // shake the card whenever a login error is shown
+  const fail = (msg) => { setError(msg); setShake(true); setTimeout(() => setShake(false), 520); };
+
+  // cursor spotlight on the page + 3D tilt / glare on the card (fine pointers, no reduced motion)
+  useEffect(() => {
+    const page = pageRef.current;
+    if (!page) return undefined;
+    const ok = window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!ok) return undefined;
+    const onMove = (e) => {
+      page.style.setProperty('--lx-x', `${e.clientX}px`);
+      page.style.setProperty('--lx-y', `${e.clientY}px`);
+      const card = cardRef.current;
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      const near = x > -0.4 && x < 1.4 && y > -0.4 && y < 1.4;
+      card.style.setProperty('--lx-rx', near ? `${((0.5 - y) * 6).toFixed(2)}deg` : '0deg');
+      card.style.setProperty('--lx-ry', near ? `${((x - 0.5) * 8).toFixed(2)}deg` : '0deg');
+      card.style.setProperty('--lx-gx', `${(x * 100).toFixed(0)}%`);
+      card.style.setProperty('--lx-gy', `${(y * 100).toFixed(0)}%`);
+    };
+    window.addEventListener('pointermove', onMove, { passive: true });
+    return () => window.removeEventListener('pointermove', onMove);
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!phone || !password) { setError('Please fill in all fields'); return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(phone.trim())) { setError('Enter a valid email address'); return; }
+    if (!phone || !password) { fail('Please fill in all fields'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(phone.trim())) { fail('Enter a valid email address'); return; }
 
     setLoading(true);
     setError('');
@@ -78,7 +158,7 @@ export default function Login() {
           sessions: err.response.data.activeSessions || [],
         });
       } else {
-        setError(err.response?.data?.message || 'Login failed. Please try again.');
+        fail(err.response?.data?.message || 'Login failed. Please try again.');
       }
     } finally {
       setLoading(false);
@@ -91,7 +171,11 @@ export default function Login() {
   };
 
   return (
-    <div className="login-page-container">
+    <div className="login-page-container lx-page" ref={pageRef}>
+      <style>{LX_CSS}</style>
+      <div className="lx-grid" aria-hidden="true" />
+      <div className="lx-spot" aria-hidden="true" />
+      <div className="lx-particles" aria-hidden="true">{Array.from({ length: 16 }, (_, i) => <i key={i} style={{ "--i": i }} />)}</div>
       {/* Dynamic ambient floating glowing orbs */}
       <div className="login-orb login-orb-1" />
       <div className="login-orb login-orb-2" />
@@ -133,7 +217,8 @@ export default function Login() {
         />
       ) : (
         /* modern card */
-        <div className="modern-login-card">
+        <div className={`modern-login-card lx-card${shake ? " lx-shake" : ""}`} ref={cardRef}>
+          <span className="lx-glare" aria-hidden="true" />
           {/* Top badge & header */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.5rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '.75rem' }}>
@@ -164,7 +249,7 @@ export default function Login() {
           </div>
 
           <div style={{ fontWeight: 800, fontSize: '1.5rem', letterSpacing: '-.4px', marginBottom: '.35rem' }}>
-            Owner Login
+            {['Owner', 'Login'].map((w, i) => <span key={w} className="lx-word" style={{ '--w': i }}>{w}</span>)}
           </div>
           <div style={{ fontSize: '.84rem', color: 'var(--text-muted)', marginBottom: '1.5rem', lineHeight: 1.45 }}>
             Access your secure developer dashboard and portfolio manager.
@@ -208,6 +293,7 @@ export default function Login() {
                   onChange={(e) => setPhone(e.target.value)}
                   disabled={loading}
                 />
+                <span className="lx-bar" aria-hidden="true" />
               </div>
             </div>
 
@@ -231,6 +317,7 @@ export default function Login() {
                   disabled={loading}
                   style={{ paddingRight: '2.75rem', paddingLeft: '1rem' }}
                 />
+                <span className="lx-bar" aria-hidden="true" />
                 <button
                   type="button"
                   onClick={() => setShowPwd(!showPwd)}
@@ -251,7 +338,7 @@ export default function Login() {
             </div>
 
             <button
-              className="login-btn-submit"
+              className={`login-btn-submit lx-btn${loading ? " lx-loading" : ""}`}
               type="submit"
               disabled={loading}
             >

@@ -1,6 +1,7 @@
 // ────────────────────────────────────────────────────────────────
 //  Shivakumar Bommineni — Portfolio AI Data File
-//  Edit this file to update what the chatbot knows about you.
+//  FALLBACK ONLY. The chatbot now reads your saved Resume + Portfolio
+//  (see services/knowledgeService.js). This file fills in only what those lack.
 // ────────────────────────────────────────────────────────────────
 
 const SHIVAKUMAR_DATA = {

@@ -1,5 +1,6 @@
 import React from "react";
 import { MailIcon, GithubIcon, LinkedInIcon } from "../components/Icons";
+import ResumeDownloadButton from "./ResumeDownloadButton";
 
 /** "At a glance" card aimed at recruiters / hiring managers — everything they need in 10 seconds. */
 export default function RecruiterSnapshot({ hero, skills = [], experience = [], projects = [], contact = {} }) {
@@ -29,9 +30,7 @@ export default function RecruiterSnapshot({ hero, skills = [], experience = [], 
               {mailto && (
                 <a className="pf-btn primary" href={mailto}><MailIcon /> Hire me</a>
               )}
-              {contact.resumeUrl && (
-                <a className="pf-btn" href={contact.resumeUrl} target="_blank" rel="noreferrer">📄 Resume</a>
-              )}
+              <ResumeDownloadButton className="pf-btn" style={{ cursor: "pointer", fontFamily: "inherit" }}>Resume (PDF)</ResumeDownloadButton>
               {contact.linkedin && (
                 <a className="pf-btn" href={contact.linkedin} target="_blank" rel="noreferrer"><LinkedInIcon /> LinkedIn</a>
               )}
