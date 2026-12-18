@@ -53,3 +53,31 @@ export const G2 = ({ children }) => (
     {children}
   </div>
 );
+
+/** Textarea that grows with its content (long resume bullets). */
+export const FAutoText = ({ value, onChange, placeholder, minRows = 2 }) => {
+  const ref = React.useRef(null);
+  const fit = React.useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight + 2}px`;
+  }, []);
+  React.useLayoutEffect(fit, [value, fit]);
+  return (
+    <textarea
+      ref={ref}
+      value={value}
+      onChange={onChange}
+      placeholder={placeholder}
+      rows={minRows}
+      style={{
+        width: '100%', padding: '.5rem .75rem', border: '1px solid var(--border)',
+        borderRadius: 6, background: 'var(--surface)', color: 'var(--text)', overflow: 'hidden',
+        fontSize: '.82rem', outline: 'none', resize: 'none', fontFamily: 'inherit', lineHeight: 1.55,
+      }}
+      onFocus={(e) => (e.target.style.borderColor = 'var(--primary)')}
+      onBlur={(e) => (e.target.style.borderColor = 'var(--border)')}
+    />
+  );
+};

@@ -1,143 +1,163 @@
 import React from 'react';
 
-export default function ResumePreview({ resume, previewRef }) {
-  const H = resume.header;
-  const contacts = [H.email, H.phone, H.location, H.website, H.linkedin, H.github].filter(Boolean);
+/**
+ * Resume sheet styles. Kept as one string so the on-screen preview and the print/PDF
+ * document render identically. Mirrors the owner's Word resume: Calibri, centered header,
+ * bold uppercase section titles with a rule, bold role line with right-aligned dates.
+ */
+export const RESUME_CSS = `
+.rs-sheet{box-sizing:border-box;width:794px;min-height:1123px;padding:48px 48px 52px;background:#fff;color:#111;
+  font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;font-size:13.2px;line-height:1.42;text-align:left}
+.rs-sheet *{box-sizing:border-box}
+.rs-name{text-align:center;font-size:24px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;line-height:1.15}
+.rs-title{text-align:center;font-size:14px;margin-top:2px}
+.rs-contact{text-align:center;font-size:12.5px;margin-top:2px}
+.rs-contact a{color:inherit;text-decoration:none}
+.rs-sep{margin:0 .45em;color:#555}
+.rs-sec{margin-top:13px;font-size:14.5px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;border-bottom:1.2px solid #111;padding-bottom:1px;margin-bottom:5px;break-after:avoid;page-break-after:avoid}
+.rs-summary{text-align:justify;margin:0}
+.rs-skill{margin:0 0 1.5px}.rs-skill b{font-weight:700}
+.rs-row{display:flex;justify-content:space-between;align-items:baseline;gap:14px;break-after:avoid;page-break-after:avoid}
+.rs-row .l{font-weight:700;font-size:13.8px}.rs-row .r{font-weight:700;white-space:nowrap;font-size:13px}
+.rs-role{margin-top:7px}.rs-role:first-of-type{margin-top:2px}
+.rs-ptitle{font-weight:700;margin-top:6px;break-after:avoid;page-break-after:avoid}
+.rs-intro{margin:1px 0 0}
+.rs-sheet ul{margin:2px 0 0;padding-left:20px}
+.rs-sheet li{margin:0 0 1.5px;text-align:justify;break-inside:avoid;page-break-inside:avoid}
+.rs-edu{margin-top:4px;break-inside:avoid;page-break-inside:avoid}
+.rs-sub{margin:0}
+.rs-proj{margin-top:4px;break-inside:avoid}
+.rs-proj .n{font-weight:700}.rs-proj .t{font-style:italic;color:#333}
+`;
 
-  const SecHead = ({ children }) => (
-    <div style={{
-      fontSize: 11, fontWeight: 800, letterSpacing: '0.1em',
-      textTransform: 'uppercase', color: '#1e293b', borderBottom: '1.5px solid #1e293b',
-      paddingBottom: 4, marginTop: 14, marginBottom: 6,
-    }}>
-      {children}
-    </div>
-  );
+const href = (v) => (/^(https?:|mailto:)/i.test(v) ? v : `https://${v}`);
+
+export default function ResumePreview({ resume, previewRef }) {
+  const H = resume.header || {};
+  const line1 = [H.location, H.phone, H.email].filter(Boolean);
+  const line2 = [H.linkedin, H.github, H.website].filter(Boolean);
+
+  const Sep = () => <span className="rs-sep">|</span>;
+  const links = (items) =>
+    items.map((c, i) => (
+      <React.Fragment key={i}>
+        {i > 0 && <Sep />}
+        <a href={href(c)}>{c}</a>
+      </React.Fragment>
+    ));
+
+  const bulletList = (bullets) => {
+    const items = (bullets || []).filter((b) => b && b.trim());
+    return items.length ? (
+      <ul>
+        {items.map((b, i) => (
+          <li key={i}>{b}</li>
+        ))}
+      </ul>
+    ) : null;
+  };
+
+  const roles = (resume.experience || []).filter((e) => e.company || e.role);
+  const edu = (resume.education || []).filter((e) => e.degree || e.school);
+  const skills = (resume.skills || []).filter((s) => s.label || s.value);
+  const certs = (resume.certifications || []).filter((c) => c && c.trim());
+  const projects = (resume.projects || []).filter((p) => p.name);
 
   return (
-    <div
-      ref={previewRef}
-      id="resume-preview"
-      style={{
-        background: '#fff', width: '100%', maxWidth: 720, minHeight: 1000,
-        margin: '0 auto', padding: '40px 48px', fontFamily: '"Times New Roman", Georgia, serif',
-        fontSize: 11, lineHeight: 1.5, color: '#0f172a',
-        boxShadow: '0 4px 32px rgba(0,0,0,.15)', borderRadius: 4,
-      }}
-    >
-      {/* HEADER */}
-      <div style={{ textAlign: 'center', marginBottom: 12, borderBottom: '2px solid #1e293b', paddingBottom: 10 }}>
-        <div style={{ fontSize: 22, fontWeight: 800, letterSpacing: '-.3px', color: '#0f172a', fontFamily: 'Arial, sans-serif', marginBottom: 2 }}>
-          {H.name || 'Your Name'}
-        </div>
-        <div style={{ fontSize: 12, fontWeight: 600, color: '#475569', fontFamily: 'Arial, sans-serif', marginBottom: 6 }}>
-          {H.title || 'Your Title'}
-        </div>
-        <div style={{ fontSize: 10, color: '#475569', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '8px' }}>
-          {contacts.map((c, i) => (
-            <span key={i} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-              {i > 0 && <span style={{ color: '#94a3b8' }}>·</span>}
-              {c}
-            </span>
+    <div ref={previewRef} id="resume-preview" className="rs-sheet">
+      <div className="rs-name">{H.name || 'Your Name'}</div>
+      {H.title && <div className="rs-title">{H.title}</div>}
+      {line1.length > 0 && (
+        <div className="rs-contact">
+          {line1.map((c, i) => (
+            <React.Fragment key={i}>
+              {i > 0 && <Sep />}
+              {c === H.email ? <a href={`mailto:${c}`}>{c}</a> : c}
+            </React.Fragment>
           ))}
         </div>
-      </div>
+      )}
+      {line2.length > 0 && <div className="rs-contact">{links(line2)}</div>}
 
-      {/* SUMMARY */}
       {resume.summary && (
         <>
-          <SecHead>Professional Summary</SecHead>
-          <p style={{ fontSize: 11, lineHeight: 1.6, color: '#334155', margin: 0 }}>
-            {resume.summary}
-          </p>
+          <div className="rs-sec">Professional Summary</div>
+          <p className="rs-summary">{resume.summary}</p>
         </>
       )}
 
-      {/* EXPERIENCE */}
-      {resume.experience?.filter((e) => e.company).length > 0 && (
+      {skills.length > 0 && (
         <>
-          <SecHead>Experience</SecHead>
-          {resume.experience.filter((e) => e.company).map((exp, i) => (
-            <div key={i} style={{ marginBottom: 10 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-                <div>
-                  <span style={{ fontWeight: 700, fontSize: 12, fontFamily: 'Arial, sans-serif' }}>
-                    {exp.role}
-                  </span>
-                  {exp.company && <span style={{ color: '#475569' }}> — {exp.company}</span>}
+          <div className="rs-sec">Technical Skills</div>
+          {skills.map((s, i) => (
+            <p className="rs-skill" key={i}>
+              <b>{s.label}{s.label ? ': ' : ''}</b>
+              {s.value}
+            </p>
+          ))}
+        </>
+      )}
+
+      {roles.length > 0 && (
+        <>
+          <div className="rs-sec">Professional Experience</div>
+          {roles.map((e, i) => {
+            const left = [e.role, e.company, e.location].filter(Boolean).join(' | ');
+            const dates = [e.startDate, e.endDate].filter(Boolean).join(' – ');
+            return (
+              <div className="rs-role" key={i}>
+                <div className="rs-row">
+                  <span className="l">{left}</span>
+                  <span className="r">{dates}</span>
                 </div>
-                <span style={{ fontSize: 10, color: '#64748b', flexShrink: 0 }}>
-                  {exp.startDate}{exp.endDate ? ` – ${exp.endDate}` : ''}{exp.location ? ` · ${exp.location}` : ''}
-                </span>
+                {bulletList(e.bullets)}
+                {(e.projects || []).filter((p) => p.title || p.intro || (p.bullets || []).some(Boolean)).map((p, j) => (
+                  <div key={j}>
+                    {p.title && <div className="rs-ptitle">{p.title}</div>}
+                    {p.intro && <p className="rs-intro">{p.intro}</p>}
+                    {bulletList(p.bullets)}
+                  </div>
+                ))}
               </div>
-              {exp.bullets?.filter(Boolean).length > 0 && (
-                <ul style={{ margin: '4px 0 0 0', paddingLeft: 16 }}>
-                  {exp.bullets.filter(Boolean).map((b, j) => (
-                    <li key={j} style={{ fontSize: 10.5, color: '#334155', marginBottom: 2 }}>
-                      {b}
-                    </li>
-                  ))}
-                </ul>
-              )}
+            );
+          })}
+        </>
+      )}
+
+      {projects.length > 0 && (
+        <>
+          <div className="rs-sec">Projects</div>
+          {projects.map((p, i) => (
+            <div className="rs-proj" key={i}>
+              <span className="n">{p.name}</span>
+              {p.link && <> — <a href={href(p.link)} style={{ color: 'inherit' }}>{p.link}</a></>}
+              {p.desc && <div>{p.desc}</div>}
+              {p.tech && <div className="t">Tech: {p.tech}</div>}
             </div>
           ))}
         </>
       )}
 
-      {/* EDUCATION */}
-      {resume.education?.filter((e) => e.school).length > 0 && (
+      {edu.length > 0 && (
         <>
-          <SecHead>Education</SecHead>
-          {resume.education.filter((e) => e.school).map((edu, i) => (
-            <div key={i} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-              <div>
-                <div style={{ fontWeight: 700, fontSize: 12, fontFamily: 'Arial, sans-serif' }}>
-                  {edu.degree}
-                </div>
-                <div style={{ color: '#475569', fontSize: 10.5 }}>
-                  {edu.school}{edu.gpa ? ` · GPA: ${edu.gpa}` : ''}
-                </div>
+          <div className="rs-sec">Education</div>
+          {edu.map((e, i) => (
+            <div className="rs-edu" key={i}>
+              <div className="rs-row">
+                <span className="l">{e.degree}</span>
+                <span className="r">{[e.startDate, e.endDate].filter(Boolean).join(' – ')}</span>
               </div>
-              <div style={{ fontSize: 10, color: '#64748b' }}>
-                {edu.startDate}{edu.endDate ? ` – ${edu.endDate}` : ''}
-              </div>
+              <p className="rs-sub">{[e.school, e.grade].filter(Boolean).join(' | ')}</p>
             </div>
           ))}
         </>
       )}
 
-      {/* SKILLS */}
-      {Object.values(resume.skills || {}).some(Boolean) && (
+      {certs.length > 0 && (
         <>
-          <SecHead>Skills</SecHead>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px 24px' }}>
-            {[['languages', 'Languages'], ['frameworks', 'Frameworks'], ['databases', 'Databases'], ['tools', 'Dev Tools']]
-              .filter(([k]) => resume.skills[k])
-              .map(([k, label]) => (
-                <div key={k} style={{ fontSize: 10.5 }}>
-                  <span style={{ fontWeight: 700 }}>{label}: </span>
-                  <span style={{ color: '#334155' }}>{resume.skills[k]}</span>
-                </div>
-              ))}
-          </div>
-        </>
-      )}
-
-      {/* PROJECTS */}
-      {resume.projects?.filter((p) => p.name).length > 0 && (
-        <>
-          <SecHead>Projects</SecHead>
-          {resume.projects.filter((p) => p.name).map((p, i) => (
-            <div key={i} style={{ marginBottom: 7 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ fontWeight: 700, fontSize: 11.5, fontFamily: 'Arial, sans-serif' }}>
-                  {p.name}
-                </span>
-                {p.link && <span style={{ fontSize: 9.5, color: '#64748b' }}>{p.link}</span>}
-              </div>
-              {p.desc && <div style={{ fontSize: 10.5, color: '#334155' }}>{p.desc}</div>}
-              {p.tech && <div style={{ fontSize: 10, color: '#475569', fontStyle: 'italic' }}>Tech: {p.tech}</div>}
-            </div>
+          <div className="rs-sec">Certifications</div>
+          {certs.map((c, i) => (
+            <p className="rs-sub" key={i}>{c}</p>
           ))}
         </>
       )}
