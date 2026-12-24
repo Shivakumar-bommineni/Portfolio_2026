@@ -1,11 +1,11 @@
 // Records every successful change (create / update / delete) made by a signed-in user.
 // Only the action and the record id are stored: never request bodies, passwords or tokens.
-const { auditLog } = require('./roles');
+const { auditLog } = require('./requireRole');
 
 const VERB = { POST: 'CREATE', PUT: 'UPDATE', DELETE: 'DELETE' };
 const NAME = {
   notes: 'NOTE', interview: 'INTERVIEW_QUESTION', resume: 'RESUME', portfolio: 'PORTFOLIO',
-  learning: 'LEARNING_ITEM', todos: 'TODO', bookmarks: 'BOOKMARK', projects: 'PROJECT',
+  learning: 'LEARNING_ITEM', todos: 'TODO', bookmarks: 'BOOKMARK', projects: 'PROJECT', messages: 'MESSAGE',
 };
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 

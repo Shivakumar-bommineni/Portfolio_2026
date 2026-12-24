@@ -11,10 +11,10 @@ const {
   clearCookies,
 } = require('../utils/jwtHelper');
 const { generateOTP, hashOTP, verifyOTP } = require('../utils/otpGenerator');
-const { sendOTPSMS } = require('../utils/smsService');
+const { sendOTPSMS } = require('../services/smsService');
 const { createAndSendNotification } = require('../services/notificationService');
 const { openSession, endSessions, getSessionState } = require('../services/sessionService');
-const { auditLog } = require('../middleware/roles');
+const { auditLog } = require('../middleware/requireRole');
 const { verifyAccessToken } = require('../utils/jwtHelper');
 
 const MAX_LOGIN_ATTEMPTS = 5;

@@ -1,0 +1,10 @@
+const express = require('express');
+const { authenticate } = require('../middleware/authenticate');
+const { getAll, create, update, remove } = require('../controllers/learningController');
+const router = express.Router();
+router.use(authenticate);
+router.get('/', getAll);
+router.post('/', create);
+router.put('/:id', update);
+router.delete('/:id', remove);
+module.exports = router;

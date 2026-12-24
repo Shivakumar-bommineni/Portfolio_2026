@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { toast } from '../utils/toast';
-import { errorText } from '../utils/apiError';
+import { toast } from '@/utils/toast';
+import { errorText } from '@/utils/apiError';
 
 /**
  * Loads data for a page and keeps track of loading / error.

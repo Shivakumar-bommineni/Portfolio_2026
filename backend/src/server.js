@@ -4,8 +4,8 @@ require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 require('dotenv').config();
 
 const { server } = require('./app');
-const { setup } = require('./config/setupDb');
-const { seed } = require('./config/seedSuperAdmin');
+const { setup } = require('./database/setupDb');
+const { seed } = require('./database/seedSuperAdmin');
 const { pool } = require('./config/database');
 
 const PORT = parseInt(process.env.PORT || '5000', 10);

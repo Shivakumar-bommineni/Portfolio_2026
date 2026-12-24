@@ -1,8 +1,8 @@
 import { createContext, useContext, useCallback, useEffect, useRef, useState } from 'react';
-import { notificationAPI } from '../services/api';
+import { notificationAPI } from '@/services/api';
 import { useAuth } from './AuthContext';
-import { toast } from '../utils/toast';
-import { isGone, saveErrorText } from '../utils/apiError';
+import { toast } from '@/utils/toast';
+import { isGone, saveErrorText } from '@/utils/apiError';
 
 export const NotificationContext = createContext(null);
 

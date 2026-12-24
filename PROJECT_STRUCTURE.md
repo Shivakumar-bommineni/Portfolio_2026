@@ -1,0 +1,82 @@
+# Project structure: where to change what
+
+Tip: in VS Code press `Ctrl + P` and type the file name below. A page file always has the same name as the component inside it.
+
+## I want to change…
+
+### Public portfolio (`frontend/src/features/portfolio/`)
+
+| What | File |
+|---|---|
+| Text, skills, projects, experience | No code: log in → **Edit Portfolio** |
+| Built-in text used when nothing is saved | `config/defaultPortfolio.js` |
+| Order of the sections, classic view | `classic/ClassicPortfolioView.jsx` |
+| One section, classic view | `classic/sections/` (`HeroSection`, `AboutSection`, `ProjectsSection` …) |
+| Order of the sections, 3D view | `view-3d/Portfolio3DView.jsx` |
+| One section, 3D view | `view-3d/sections/` (`CyberHero`, `CyberAbout` …) |
+| Hanging 3D ID card | `shared/id-badge/IdBadge.jsx` (physics: `Lanyard.jsx`) |
+| Scroll progress, reveal, count-up | `hooks/useScrollEffects.js` |
+| Title blur, card tilt, magnetic buttons | `hooks/useTextAndTiltEffects.js` |
+| Click sparks, cursor follower | `hooks/usePointerEffects.js` |
+| Secret login shortcut | `hooks/useSecretLogin.js` |
+| Contact form | `classic/components/ContactForm.jsx`, `view-3d/sections/CyberContact.jsx` |
+| Ask AI window | `../chatbot/PortfolioChat.jsx` |
+
+### Workspace after login (`frontend/src/`)
+
+| What | File |
+|---|---|
+| Sidebar menu items | `layouts/sidebar/sidebarLinks.jsx` |
+| Sidebar look and behaviour | `layouts/sidebar/DashSidebar.jsx` |
+| Page addresses (URLs) | `routes/AppRoutes.jsx` |
+| Dashboard | `features/dashboard/DashboardPage.jsx` |
+| Login page | `features/auth/LoginPage.jsx` |
+| Animation after login | `features/auth/components/LoginOpening.jsx` + `.css` |
+| Change password, devices windows | `features/auth/components/` |
+| Resume editor | `features/resume-builder/ResumeBuilderPage.jsx` |
+| Resume PDF design | `features/resume-builder/utils/resumePdf.js` |
+| Portfolio editor tabs | `features/portfolio-editor/tabs/` |
+| Notes, todos, bookmarks, messages … | `features/<name>/<Name>Page.jsx` |
+
+### Shared by the whole site (`frontend/src/`)
+
+| What | File |
+|---|---|
+| Colours, fonts, light and dark theme | `styles/base.css` (top of the file) |
+| Workspace look | `styles/dashboard.css` |
+| Phone layout and fine adjustments | `styles/refinements.css` |
+| Error messages and crash screens | `components/feedback/`, `styles/error-states.css` |
+| Backend addresses the site calls | `services/api.js` |
+| Login refresh, "server is down" detection | `services/httpClient.js`, `services/apiStatus.js` |
+| Logged-in user, theme, notifications | `context/` |
+
+### Backend (`backend/src/`)
+
+A request goes **route → middleware → controller → service → database**. To follow one feature, open the files that share its name, e.g. `routes/notesRoutes.js` → `controllers/notesController.js`.
+
+| What | Folder or file |
+|---|---|
+| API addresses | `routes/<name>Routes.js` (all joined in `app.js`) |
+| What an address does | `controllers/<name>Controller.js` |
+| Login check, role check, limits | `middleware/authenticate.js`, `requireRole.js`, `rateLimiter.js` |
+| One-device login sessions | `services/sessionService.js` |
+| Ask AI answers | `services/chatEngine.js`, `services/knowledgeService.js` |
+| Facts the AI uses if the resume lacks them | `data/ownerProfile.js` |
+| Emails, SMS, live updates | `services/mailService.js`, `smsService.js`, `socketService.js` |
+| Database tables | `database/setupDb.js` |
+| Owner account creation | `database/seedSuperAdmin.js` |
+| Database connection | `config/database.js` |
+
+## Adding a new workspace page
+
+1. Create `features/<name>/<Name>Page.jsx` (copy a small one, e.g. `NotesPage.jsx`).
+2. Add its address in `routes/AppRoutes.jsx`.
+3. Add its menu item in `layouts/sidebar/sidebarLinks.jsx`.
+4. Add its API calls in `services/api.js`.
+5. Backend: add `<name>Routes.js` and `<name>Controller.js`, then join the route in `app.js`.
+
+## Rules that keep it tidy
+
+- Used by one feature → stays in that feature's folder. Used by several → `components/`, `hooks/` or `utils/`.
+- `@/` means `frontend/src/`: `import useLoader from '@/hooks/useLoader'`. Inside one feature use `./` or `../`.
+- `features/auth/disabled/` holds the register and forgot-password pages. They are switched off because the site has one owner.

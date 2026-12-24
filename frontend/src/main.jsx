@@ -1,11 +1,13 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import App from './App.jsx';
-import { ThemeProvider } from './context/ThemeContext.jsx';
-import ErrorBoundary from './components/ErrorBoundary.jsx';
-import './index.css';
-import './styles_dashfx.css';
-import './styles_polish.css';
+import App from '@/app/App';
+import { ThemeProvider } from '@/context/ThemeContext';
+import ErrorBoundary from '@/components/feedback/ErrorBoundary';
+// Order matters: later files adjust earlier ones.
+import './styles/base.css';
+import './styles/dashboard.css';
+import './styles/refinements.css';
+import './styles/error-states.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

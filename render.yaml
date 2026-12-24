@@ -32,6 +32,19 @@ services:
         sync: false
       - key: ALLOW_REGISTRATION
         value: "false"
+      # Contact-form email. Free Render blocks ports 25/465/587; 2525 is offered by e.g. Brevo
+      - key: SMTP_HOST
+        value: smtp-relay.brevo.com
+      - key: SMTP_PORT
+        value: "2525"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: SMTP_TO
+        sync: false
 
 databases:
   # Managed PostgreSQL Database

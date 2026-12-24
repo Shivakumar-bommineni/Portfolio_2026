@@ -1,4 +1,4 @@
-import { isUnreachable } from '../services/apiStatus';
+import { isUnreachable } from '@/services/apiStatus';
 
 const isTimeout = (err) => err?.code === 'ECONNABORTED' || err?.code === 'ETIMEDOUT';
 

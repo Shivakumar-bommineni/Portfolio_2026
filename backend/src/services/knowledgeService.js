@@ -3,12 +3,12 @@
  *
  * Source of truth = the owner's saved Resume + Portfolio config (super_admin user).
  * Edit either in the dashboard and the chatbot answers change on its own — no code or
- * data-file edits. data/shivakumar.js is only a fallback for fields that are still empty.
+ * data-file edits. data/ownerProfile.js is only a fallback for fields that are still empty.
  *
  * Privacy: the phone number is never put into the knowledge base.
  */
 const { pool } = require('../config/database');
-const { SHIVAKUMAR_DATA } = require('../data/shivakumar');
+const { SHIVAKUMAR_DATA } = require('../data/ownerProfile');
 
 const TTL_MS = 5 * 60 * 1000;
 let cache = null; // { at, kb }

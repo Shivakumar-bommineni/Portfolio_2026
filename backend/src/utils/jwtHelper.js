@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 
 const TOKEN_OPTIONS = { issuer: 'securepay', audience: 'securepay-client' };
@@ -12,6 +13,7 @@ const generateRefreshToken = (payload) =>
   jwt.sign(payload, process.env.JWT_REFRESH_SECRET, {
     ...TOKEN_OPTIONS,
     expiresIn: process.env.JWT_REFRESH_EXPIRES || '7d',
+    jwtid: crypto.randomUUID(), // two tokens made in the same second must still differ
   });
 
 const generateSessionSelectionToken = (payload) =>

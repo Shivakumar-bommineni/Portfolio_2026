@@ -1,5 +1,5 @@
 const { query } = require('../config/database');
-const { auditLog } = require('../middleware/roles');
+const { auditLog } = require('../middleware/requireRole');
 
 const getDashboardStats = async (req, res) => {
   try {

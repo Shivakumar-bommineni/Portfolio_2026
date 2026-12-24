@@ -196,32 +196,4 @@ ollama pull llama3.2:latest
 
 ## 6. Project Structure
 
-```
-SecurePayApp/
-├── backend/
-│   ├── .env                    ← credentials & config
-│   ├── src/
-│   │   ├── app.js              ← Express entry point
-│   │   ├── config/
-│   │   │   ├── setupDb.js      ← run once: creates all tables
-│   │   │   └── seedSuperAdmin.js
-│   │   ├── controllers/        ← business logic
-│   │   ├── routes/             ← API endpoints
-│   │   └── middleware/
-└── frontend/
-    ├── index.html              ← PWA meta + manifest link
-    ├── public/
-    │   ├── manifest.json       ← PWA manifest
-    │   └── sw.js               ← Service worker (offline)
-    └── src/
-        ├── main.jsx            ← registers service worker
-        ├── App.jsx             ← all routes
-        ├── pages/
-        │   ├── Portfolio.jsx   ← public portfolio + chatbot
-        │   ├── Dashboard.jsx   ← dashboard + sidebar (reused)
-        │   ├── LearningTracker.jsx
-        │   ├── TodoBoard.jsx
-        │   ├── BookmarkManager.jsx
-        │   └── ProjectTracker.jsx
-        └── services/api.js     ← all API calls
-```
+See [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) for the folders and which file to open for each change.

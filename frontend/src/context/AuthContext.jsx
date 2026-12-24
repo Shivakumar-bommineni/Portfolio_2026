@@ -1,10 +1,11 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
-import { authAPI, isSessionRejected } from '../services/api';
-import { cookie } from '../utils/cookies';
+import { authAPI } from '@/services/api';
+import { isSessionRejected } from '@/services/httpClient';
+import { cookie } from '@/utils/cookies';
 import {
   TAB_ID, channel, broadcast,
   readAuth, writeAuth,
-} from '../utils/tabSession';
+} from '@/utils/tabSession';
 
 const AuthContext = createContext(null);
 

@@ -1,5 +1,5 @@
 import React from "react";
-import { ink } from '../../utils/ink';
+import { ink } from '@/utils/accentTextColor';
 import { EdgeBeam, ShimmerBar } from "../animations";
 
 /**

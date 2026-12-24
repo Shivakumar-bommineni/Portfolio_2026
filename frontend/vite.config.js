@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
+import { fileURLToPath, URL } from 'node:url';
 
 // Dev server talks to the LIVE backend by default. Override with VITE_API_URL in frontend/.env
 // (e.g. VITE_API_URL=http://localhost:5000 to use a local backend instead).
@@ -10,6 +11,8 @@ export default defineConfig(({ mode }) => {
   const target = (env.VITE_API_URL || LIVE_BACKEND).replace(/\/+$/, '');
   return {
     plugins: [react()],
+    // '@/services/api' means src/services/api, from any folder (jsconfig.json tells the editor the same)
+    resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
     server: {
       port: 5174,
       proxy: {
