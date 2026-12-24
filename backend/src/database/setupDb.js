@@ -100,6 +100,7 @@ const setup = async (closePool = false) => {
     `);
     await client.query(`CREATE UNIQUE INDEX IF NOT EXISTS idx_one_active_session ON user_sessions(user_id) WHERE is_active AND NOT is_revoked;`);
     await client.query(`CREATE INDEX IF NOT EXISTS idx_audit_logs_actor ON audit_logs(actor_id);`);
+    await client.query(`CREATE INDEX IF NOT EXISTS idx_audit_logs_created ON audit_logs(created_at DESC);`);
 
     await client.query(`
       CREATE TABLE IF NOT EXISTS notes (

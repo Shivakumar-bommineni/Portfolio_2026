@@ -1,20 +1,14 @@
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { ChevronRight } from 'lucide-react';
 
 /* ── Quick Action Card ── */
-export default function ActionCard({ icon, gradient, title, desc, to, onClick }) {
-  const navigate = useNavigate();
+export default function ActionCard({ icon, gradient, title, desc, to }) {
   return (
-    <div className="action-card" onClick={() => onClick ? onClick() : navigate(to)}>
-      <div className="action-card-icon" style={{ background: gradient }}>{icon}</div>
-      <div className="action-card-body">
-        <div className="action-card-title">{title}</div>
-        <div className="action-card-desc">{desc}</div>
-      </div>
-      <div className="action-card-arrow">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-          <polyline points="9 18 15 12 9 6"/>
-        </svg>
-      </div>
-    </div>
+    <Link className="action-card" to={to}>
+      <span className="action-card-icon" style={{ background: gradient }} aria-hidden="true">{icon}</span>
+      <span className="action-card-title">{title}</span>
+      <ChevronRight className="action-card-arrow" size={17} aria-hidden="true" />
+      <span className="action-card-desc">{desc}</span>
+    </Link>
   );
 }

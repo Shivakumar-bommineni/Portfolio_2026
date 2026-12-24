@@ -1,6 +1,17 @@
 import { useState } from 'react';
 import { ink } from '@/utils/accentTextColor';
 import DashSidebar from '@/layouts/sidebar/DashSidebar';
+import DashTopbar from '@/layouts/topbar/DashTopbar';
+import { CheckCircle2, Circle, CircleDot, Columns3, List, Trash2 } from 'lucide-react';
+import ListSkeleton from '@/components/ui/ListSkeleton';
+import ListToolbar from '@/components/ui/ListToolbar';
+import NoResults from '@/components/ui/NoResults';
+import Pagination from '@/components/ui/Pagination';
+import useListView, { SORT_NEWEST, SORT_OLDEST, sortByText } from '@/hooks/useListView';
+import exportCsv from '@/utils/exportCsv';
+import { isOverdue } from '@/utils/taskDates';
+import StatTile from '@/components/ui/StatTile';
+import { askConfirm } from '@/utils/confirm';
 import { todoAPI } from '@/services/api';
 import useLoader from '@/hooks/useLoader';
 import LoadError from '@/components/feedback/LoadError';
@@ -19,6 +30,8 @@ const PRIORITY_META = {
   medium: { label: 'Medium', color: '#f59e0b', bg: 'rgba(245,158,11,.1)'  },
   low:    { label: 'Low',    color: '#10b981', bg: 'rgba(16,185,129,.1)'  },
 };
+const COLUMN_LIMIT = 8; // cards shown per board column until "Show all"
+const dueTime = (t) => (t.due_date ? new Date(t.due_date).getTime() : Infinity);
 const EMPTY = { title: '', description: '', priority: 'medium', status: 'todo', due_date: '', tags: '' };
 
 function TaskModal({ form, setForm, onSave, onClose, saving }) {
@@ -74,7 +87,7 @@ function TaskModal({ form, setForm, onSave, onClose, saving }) {
 function TaskCard({ task, onEdit, onDelete, onStatusChange }) {
   const sm = STATUS_META[task.status];
   const pm = PRIORITY_META[task.priority];
-  const overdue = task.due_date && task.status !== 'done' && new Date(task.due_date) < new Date();
+  const overdue = isOverdue(task);
   const nextStatus = task.status === 'todo' ? 'in_progress' : task.status === 'in_progress' ? 'done' : null;
 
   return (
@@ -83,10 +96,10 @@ function TaskCard({ task, onEdit, onDelete, onStatusChange }) {
       padding: '1rem', display: 'flex', flexDirection: 'column', gap: '.625rem',
     }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '.5rem' }}>
-        <div style={{ fontWeight: 800, fontSize: '.9rem', flex: 1, lineHeight: 1.4 }}>{task.title}</div>
+        <div className="ws-clamp" style={{ fontWeight: 800, fontSize: '.9rem', flex: 1, lineHeight: 1.4 }}>{task.title}</div>
         <span style={{ background: pm.bg, color: ink(pm.color), borderRadius: 100, padding: '.18rem .55rem', fontSize: '.65rem', fontWeight: 800, flexShrink: 0 }}>{pm.label}</span>
       </div>
-      {task.description && <div style={{ fontSize: '.78rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>{task.description}</div>}
+      {task.description && <div className="ws-clamp" style={{ fontSize: '.78rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>{task.description}</div>}
       {task.due_date && (
         <div style={{ fontSize: '.72rem', fontWeight: 700, color: overdue ? ink('#ef4444') : 'var(--text-muted)' }}>
           {overdue ? '⚠️ Overdue · ' : '📅 '}
@@ -98,7 +111,7 @@ function TaskCard({ task, onEdit, onDelete, onStatusChange }) {
           {task.tags.map((t) => <span key={t} className="note-tag">{t}</span>)}
         </div>
       )}
-      <div style={{ display: 'flex', gap: '.4rem', paddingTop: '.1rem' }}>
+      <div className="ws-card-foot">
         {nextStatus && (
           <button onClick={() => onStatusChange(task, nextStatus)} style={{
             flex: 1, padding: '.35rem .5rem', borderRadius: 7, border: '1.5px solid var(--primary)',
@@ -109,7 +122,7 @@ function TaskCard({ task, onEdit, onDelete, onStatusChange }) {
           </button>
         )}
         <button className="btn btn-ghost btn-sm" onClick={() => onEdit(task)}>Edit</button>
-        <button className="btn btn-ghost btn-sm" onClick={() => onDelete(task.id)} style={{ color: 'var(--error)' }}>✕</button>
+        <button className="btn btn-ghost btn-sm" onClick={() => onDelete(task.id)} style={{ color: 'var(--error)' }} aria-label="Delete task"><Trash2 size={15} /></button>
       </div>
     </div>
   );
@@ -120,6 +133,7 @@ export default function TodoBoardPage() {
   const [form, setForm]       = useState(null);
   const [saving, setSaving]   = useState(false);
   const [view, setView]       = useState('kanban');
+  const [full, setFull]       = useState({}); // board columns opened with "Show all"
 
   const { loading, error, reload } = useLoader(() => todoAPI.getAll(), (r) => setTasks(r.data.todos || []));
 
@@ -140,7 +154,7 @@ export default function TodoBoardPage() {
   };
 
   const remove = async (id) => {
-    if (!confirm('Delete this task?')) return;
+    if (!(await askConfirm({ title: 'Delete this task?' }))) return;
     try { await todoAPI.delete(id); } catch (err) {
       if (!isGone(err)) { toast(saveErrorText(err, 'delete')); return; }
     }
@@ -152,61 +166,61 @@ export default function TodoBoardPage() {
     if (r) setTasks((prev) => prev.map((x) => x.id === task.id ? r.data.todo : x));
   };
 
-  const cols = {
-    todo:        tasks.filter((t) => t.status === 'todo'),
-    in_progress: tasks.filter((t) => t.status === 'in_progress'),
-    done:        tasks.filter((t) => t.status === 'done'),
-  };
+  const list = useListView(tasks, {
+    text: (t) => `${t.title} ${t.description || ''} ${(t.tags || []).join(' ')}`,
+    filters: {
+      status: (t, v) => (v === 'open' ? t.status !== 'done' : t.status === v),
+      priority: (t, v) => t.priority === v,
+      due: (t, v) => (v === 'overdue' ? isOverdue(t) : !t.due_date),
+    },
+    sorts: [
+      SORT_NEWEST, SORT_OLDEST,
+      { key: 'due', label: 'Due soonest', compare: (a, b) => (dueTime(a) === dueTime(b) ? 0 : dueTime(a) - dueTime(b)) },
+      { key: 'priority', label: 'Most important', compare: (a, b) => PRIORITIES.indexOf(a.priority) - PRIORITIES.indexOf(b.priority) },
+      sortByText('title', 'Title A–Z'),
+    ],
+  });
+  const chosen = list.get('status');
+  const columns = STATUSES.filter((s) => !chosen || s === chosen || (chosen === 'open' && s !== 'done'));
+  const cols = Object.fromEntries(STATUSES.map((s) => [s, list.all.filter((t) => t.status === s)]));
+  const count = (s) => tasks.filter((t) => t.status === s).length;
+  const tile = (s) => ({ num: count(s), active: chosen === s, onClick: () => list.set('status', chosen === s ? '' : s) });
+  const download = () => exportCsv('tasks', list.all, [['Task', (t) => t.title], ['Details', (t) => t.description], ['Status', (t) => STATUS_META[t.status]?.label], ['Priority', (t) => t.priority], ['Due', (t) => (t.due_date ? t.due_date.slice(0, 10) : '')], ['Tags', (t) => t.tags]]);
 
   return (
     <div className="dash-layout">
       <DashSidebar active="todos" />
       <div className="dash-main">
-        <header className="dash-topbar">
-          <div>
-            <div className="dash-topbar-title">Todo Board</div>
-            <div style={{ fontSize: '.75rem', color: 'var(--text-muted)' }}>Manage your tasks and track progress</div>
+        <DashTopbar title="Todo Board" subtitle="Your tasks and their progress" add={{ label: 'Add Task', onClick: () => setForm({ ...EMPTY }) }}>
+          <div className="ws-seg" role="group" aria-label="View">
+            <button type="button" onClick={() => setView('kanban')} aria-pressed={view === 'kanban'} aria-label="Board view" title="Board"><Columns3 size={16} /></button>
+            <button type="button" onClick={() => setView('list')} aria-pressed={view === 'list'} aria-label="List view" title="List"><List size={16} /></button>
           </div>
-          <div style={{ display: 'flex', gap: '.5rem', alignItems: 'center' }}>
-            <div style={{ display: 'flex', background: 'var(--surface-alt)', borderRadius: 8, padding: '2px', border: '1px solid var(--border)' }}>
-              {[['kanban', '⊞'], ['list', '≡']].map(([v, icon]) => (
-                <button key={v} onClick={() => setView(v)} style={{
-                  padding: '.3rem .6rem', borderRadius: 6, border: 'none',
-                  background: view === v ? 'var(--surface)' : 'transparent',
-                  color: view === v ? 'var(--text)' : 'var(--text-muted)',
-                  cursor: 'pointer', fontSize: '.875rem', fontWeight: 700,
-                }}>{icon}</button>
-              ))}
-            </div>
-            <button className="btn btn-primary btn-sm" onClick={() => setForm({ ...EMPTY })}>+ Add Task</button>
-          </div>
-        </header>
+        </DashTopbar>
 
         <div className="dash-content">
-          {/* Stats row */}
-          <div className="dash-grid-3">
-            {STATUSES.map((s) => {
-              const sm = STATUS_META[s];
-              return (
-                <div key={s} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '1rem 1.25rem', display: 'flex', alignItems: 'center', gap: '.75rem' }}>
-                  <span style={{ fontSize: '1.3rem', color: ink(sm.color) }}>{sm.icon}</span>
-                  <div>
-                    <div style={{ fontSize: '1.5rem', fontWeight: 900, color: ink(sm.color) }}>{cols[s].length}</div>
-                    <div style={{ fontSize: '.72rem', color: 'var(--text-muted)', fontWeight: 700 }}>{sm.label}</div>
-                  </div>
-                </div>
-              );
-            })}
+          <div className="ws-stats is-3">
+            <StatTile unknown={Boolean(error)} icon={Circle} label="To do" color="#64748b" {...tile('todo')} />
+            <StatTile unknown={Boolean(error)} icon={CircleDot} label="In progress" color="#3b82f6" {...tile('in_progress')} />
+            <StatTile unknown={Boolean(error)} icon={CheckCircle2} label="Done" color="#10b981" {...tile('done')} />
           </div>
 
+          {!error && <ListToolbar list={list} placeholder="Search tasks" noun="task" onExport={download} filters={[
+            ['status', 'Status', 'Any status', [['open', 'Open'], ...STATUSES.map((v) => [v, STATUS_META[v].label])]],
+            ['priority', 'Priority', 'Any priority', PRIORITIES.map((v) => [v, PRIORITY_META[v].label])],
+            ['due', 'Due date', 'Any due date', [['overdue', 'Overdue'], ['none', 'No due date']]],
+          ]} />}
+
           {loading ? (
-            <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-muted)' }}>Loading…</div>
+            <ListSkeleton cards rows={3} label="Loading tasks" />
           ) : error ? (
             <LoadError error={error} onRetry={reload} what="your tasks" />
+          ) : list.all.length === 0 && (list.isFiltered || view === 'list') ? (
+            <NoResults icon={CheckCircle2} list={list} title="No tasks yet" text="Add your first task to get started." action={{ label: 'Add task', onClick: () => setForm({ ...EMPTY }) }} />
           ) : view === 'kanban' ? (
             /* Kanban */
             <div className="dash-kanban">
-              {STATUSES.map((s) => {
+              {columns.map((s) => {
                 const sm = STATUS_META[s];
                 return (
                   <div key={s} style={{ background: 'var(--surface-alt)', borderRadius: 'var(--radius-lg)', padding: '.875rem', border: '1px solid var(--border)' }}>
@@ -221,7 +235,8 @@ export default function TodoBoardPage() {
                       {cols[s].length === 0 && (
                         <div style={{ textAlign: 'center', padding: '1.5rem', color: 'var(--text-muted)', fontSize: '.78rem' }}>No tasks</div>
                       )}
-                      {cols[s].map((t) => <TaskCard key={t.id} task={t} onEdit={(task) => setForm({ ...task, tags: (task.tags || []).join(', ') })} onDelete={remove} onStatusChange={statusChange} />)}
+                      {(full[s] ? cols[s] : cols[s].slice(0, COLUMN_LIMIT)).map((t) => <TaskCard key={t.id} task={t} onEdit={(task) => setForm({ ...task, tags: (task.tags || []).join(', ') })} onDelete={remove} onStatusChange={statusChange} />)}
+                      {!full[s] && cols[s].length > COLUMN_LIMIT && <button type="button" className="ws-text-btn" style={{ alignSelf: 'center' }} onClick={() => setFull({ ...full, [s]: true })}>Show all {cols[s].length}</button>}
                     </div>
                     {s === 'todo' && (
                       <button onClick={() => setForm({ ...EMPTY })} style={{ marginTop: '.625rem', width: '100%', padding: '.5rem', borderRadius: 8, border: '1.5px dashed var(--border)', background: 'transparent', color: 'var(--text-muted)', cursor: 'pointer', fontSize: '.8rem', fontWeight: 600, fontFamily: 'inherit' }}>
@@ -235,34 +250,28 @@ export default function TodoBoardPage() {
           ) : (
             /* List view */
             <div style={{ display: 'flex', flexDirection: 'column', gap: '.5rem' }}>
-              {tasks.length === 0 && (
-                <div style={{ textAlign: 'center', padding: '4rem', color: 'var(--text-muted)' }}>
-                  <div style={{ fontSize: '2.5rem', marginBottom: '.75rem' }}>✅</div>
-                  <div style={{ fontWeight: 700 }}>No tasks yet</div>
-                  <div style={{ fontSize: '.85rem' }}>Add your first task to get started!</div>
-                </div>
-              )}
-              {STATUSES.flatMap((s) => cols[s]).map((t) => {
+              {list.rows.map((t) => {
                 const sm = STATUS_META[t.status];
                 const pm = PRIORITY_META[t.priority];
-                const overdue = t.due_date && t.status !== 'done' && new Date(t.due_date) < new Date();
+                const overdue = isOverdue(t);
                 return (
-                  <div key={t.id} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '.875rem 1rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                  <div key={t.id} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '.875rem 1rem', display: 'flex', alignItems: 'center', gap: '1rem' }} className="todo-row">
                     <button onClick={() => { if (t.status !== 'done') statusChange(t, t.status === 'todo' ? 'in_progress' : 'done'); }} style={{ width: 20, height: 20, borderRadius: '50%', border: `2px solid ${sm.color}`, background: t.status === 'done' ? sm.color : 'transparent', cursor: t.status !== 'done' ? 'pointer' : 'default', flexShrink: 0 }} />
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontWeight: 700, fontSize: '.9rem', textDecoration: t.status === 'done' ? 'line-through' : 'none', color: t.status === 'done' ? 'var(--text-muted)' : 'var(--text)' }}>{t.title}</div>
-                      {t.description && <div style={{ fontSize: '.75rem', color: 'var(--text-muted)', marginTop: '.15rem' }}>{t.description}</div>}
+                      <div className="ws-cut" style={{ fontWeight: 700, fontSize: '.9rem', textDecoration: t.status === 'done' ? 'line-through' : 'none', color: t.status === 'done' ? 'var(--text-muted)' : 'var(--text)' }}>{t.title}</div>
+                      {t.description && <div className="ws-cut" style={{ fontSize: '.75rem', color: 'var(--text-muted)', marginTop: '.15rem' }}>{t.description}</div>}
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '.5rem', flexShrink: 0 }}>
                       {t.due_date && <span style={{ fontSize: '.7rem', color: overdue ? ink('#ef4444') : 'var(--text-muted)', fontWeight: 700 }}>{new Date(t.due_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>}
                       <span style={{ background: pm.bg, color: ink(pm.color), borderRadius: 100, padding: '.15rem .5rem', fontSize: '.65rem', fontWeight: 800 }}>{pm.label}</span>
                       <span style={{ background: sm.bg, color: ink(sm.color), borderRadius: 100, padding: '.15rem .5rem', fontSize: '.65rem', fontWeight: 800 }}>{sm.label}</span>
                       <button className="btn btn-ghost btn-sm" onClick={() => setForm({ ...t, tags: (t.tags || []).join(', ') })}>Edit</button>
-                      <button className="btn btn-ghost btn-sm" onClick={() => remove(t.id)} style={{ color: 'var(--error)' }}>✕</button>
+                      <button className="btn btn-ghost btn-sm" onClick={() => remove(t.id)} style={{ color: 'var(--error)' }} aria-label="Delete task"><Trash2 size={15} /></button>
                     </div>
                   </div>
                 );
               })}
+              <Pagination page={list.page} pages={list.pages} total={list.all.length} pageSize={list.pageSize} onPage={list.setPage} sizes={list.sizes} onSize={list.setPageSize} />
             </div>
           )}
         </div>

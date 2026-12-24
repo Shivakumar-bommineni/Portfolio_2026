@@ -8,6 +8,7 @@ import './styles/base.css';
 import './styles/dashboard.css';
 import './styles/refinements.css';
 import './styles/error-states.css';
+import './styles/workspace.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

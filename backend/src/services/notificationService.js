@@ -57,6 +57,7 @@ async function createAndSendNotification({
         message,
         data: {
           notificationId: String(notification.id),
+          link: metadata?.link || (type === 'Security' ? '/activity' : '/notifications'),
           type: String(notification.type || ''),
           forRole: String(notification.for_role || ''),
           sourceType: String(notification.source_type || ''),

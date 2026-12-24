@@ -1,10 +1,10 @@
 import React from 'react';
 import { isChunkError } from '@/utils/lazyPage';
+import ErrorFigure from './ErrorFigure';
 
 const CSS = `
 .err-screen{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;background:var(--bg,#0a0f1e);color:var(--text,#f1f5f9);font-family:'Inter',system-ui,sans-serif}
 .err-card{width:100%;max-width:480px;padding:clamp(24px,6vw,40px);text-align:center;background:var(--surface,#111827);border:1px solid var(--border,#1f2937);border-radius:20px;box-shadow:0 24px 60px rgba(2,6,23,.25)}
-.err-icon{width:60px;height:60px;margin:0 auto 20px;display:grid;place-items:center;border-radius:18px;color:#fff;background:linear-gradient(135deg,#2563eb,#7c3aed)}
 .err-card h1{margin:0 0 10px;font-size:1.35rem;font-weight:800;letter-spacing:-.02em;color:inherit}
 .err-card p{margin:0 0 24px;font-size:.95rem;line-height:1.6;color:var(--text-sec,#cbd5e1)}
 .err-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
@@ -75,13 +75,7 @@ export default class ErrorBoundary extends React.Component {
       <div className="err-screen" role="alert">
         <style>{CSS}</style>
         <div className="err-card">
-          <div className="err-icon" aria-hidden="true">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              {updated
-                ? <path d="M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6" />
-                : <path d="M12 8v5M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />}
-            </svg>
-          </div>
+          <ErrorFigure kind={updated ? 'update' : 'broken'} />
           <h1>{updated ? "This page couldn't finish loading" : 'Something went wrong on this page'}</h1>
           <p>
             {updated

@@ -2,6 +2,7 @@ const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 const { query } = require('../config/database');
 const { auditLog } = require('../middleware/requireRole');
+const { pageOf, searchOf, sinceOf } = require('../utils/listQuery');
 
 const getDashboardStats = async (req, res) => {
   try {
@@ -166,22 +167,36 @@ const toggleUser = async (req, res) => {
   }
 };
 
+// Kinds of activity for ?type=
+const ALERT_ACTIONS = "('LOGIN_FAILED', 'ACCOUNT_LOCKED', 'LOGIN_BLOCKED_OTHER_DEVICE', 'CHANGE_PASSWORD_FAILED')";
+const SIGN_IN_ACTIONS = "'LOGIN|LOGOUT|SESSION|DEVICE|ACCOUNT_LOCKED'";
+const LOG_TYPES = {
+  alerts: `al.action IN ${ALERT_ACTIONS}`,
+  signins: `al.action ~ ${SIGN_IN_ACTIONS}`,
+  changes: `al.action !~ ${SIGN_IN_ACTIONS}`,
+};
+
+/** ?page, ?limit, ?type (LOG_TYPES), ?since=days, ?search=text in the activity, person, device or IP address. */
 const getAuditLogs = async (req, res) => {
   try {
     const limit = Math.min(Math.max(parseInt(req.query.limit) || 50, 1), 200);
-    const page = Math.max(parseInt(req.query.page) || 1, 1);
+    const page = pageOf(req.query);
+    const type = Object.hasOwn(LOG_TYPES, req.query.type || '') ? LOG_TYPES[req.query.type] : 'TRUE';
+    const from = `FROM audit_logs al LEFT JOIN users u ON al.actor_id = u.id
+      WHERE ${type}
+        AND ($1::text = '' OR REPLACE(al.action, '_', ' ') ILIKE $1 OR u.full_name ILIKE $1 OR al.ip_address::text ILIKE $1 OR al.details->>'device' ILIKE $1)
+        AND ($2::int IS NULL OR al.created_at >= NOW() - $2::int * INTERVAL '1 day')`;
+    const match = [searchOf(req.query), sinceOf(req.query)];
     const [result, count] = await Promise.all([
       query(
-        `SELECT al.*, u.full_name as actor_name, u.phone as actor_phone
-         FROM audit_logs al
-         LEFT JOIN users u ON al.actor_id = u.id
-         ORDER BY al.created_at DESC LIMIT $1 OFFSET $2`,
-        [limit, (page - 1) * limit]
+        `SELECT al.*, u.full_name as actor_name, u.phone as actor_phone ${from}
+         ORDER BY al.created_at DESC, al.id LIMIT $3 OFFSET $4`,
+        [...match, limit, (page - 1) * limit]
       ),
-      query('SELECT COUNT(*)::int AS total FROM audit_logs'),
+      query(`SELECT COUNT(*)::int AS total ${from}`, match),
     ]);
     const total = count.rows[0].total;
-    res.json({ success: true, logs: result.rows, page, total, totalPages: Math.max(Math.ceil(total / limit), 1) });
+    res.json({ success: true, logs: result.rows, page, total, totalPages: Math.max(Math.ceil(total / limit), 1), canFilter: true });
   } catch (err) {
     res.status(500).json({ success: false, message: 'Failed to fetch audit logs' });
   }

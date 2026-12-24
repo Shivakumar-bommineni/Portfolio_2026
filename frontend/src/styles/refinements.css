@@ -63,20 +63,10 @@
 @media (max-width: 760px) { #cyber-skills { --cy-tech-cols: 2; } }
 
 /* ---------- workspace: grids ---------- */
-.dash-grid-4, .dash-grid-3, .dash-kanban { display: grid !important; gap: 1rem; margin-bottom: 1.5rem; }
+.dash-grid-4, .dash-kanban { display: grid !important; gap: 1rem; margin-bottom: 1.5rem; }
 .dash-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
-.dash-grid-3, .dash-kanban { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.dash-kanban { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
 .dash-kanban { align-items: start; }
-
-/* ---------- workspace: top bar ---------- */
-.dash-topbar { padding-inline: 2rem; gap: 1rem; }
-.dash-topbar-auto { height: auto !important; padding-block: .65rem; }
-.dash-tools { flex-wrap: wrap; justify-content: flex-end; gap: .55rem; }
-.dash-topbar-title { white-space: nowrap; }
-.dash-icon-btn { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; border: 1px solid transparent;
-  background: none; color: var(--text-sec); cursor: pointer; transition: color .2s, background .2s, border-color .2s; }
-.dash-icon-btn:hover { color: var(--primary); background: var(--surface-alt); border-color: var(--border); }
-.dash-topbar .btn { white-space: nowrap; flex-shrink: 0; }
 
 /* admin screens */
 .topbar-brand { white-space: nowrap; }
@@ -85,22 +75,14 @@
 
 @media (max-width: 1180px) { .stats-row-v2.dash-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
 @media (max-width: 900px) {
-  /* the drawer needs its slide transition back; the menu button gets its own space in the bar */
+  /* the drawer needs its slide transition back; */
   .dash-sidebar { transition: transform .3s cubic-bezier(.16, 1, .3, 1) !important; }
-  .dash-topbar { height: 64px !important; min-height: 64px !important; padding: 0 .875rem 0 64px !important; }
-  .dash-topbar-auto { height: auto !important; padding-block: .6rem !important; }
   .dash-mobile-toggle-btn { width: 40px; height: 40px; padding: 0; justify-content: center; }
   .dash-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: .75rem; }
 }
 @media (max-width: 700px) {
   .dash-kanban { grid-template-columns: 1fr !important; }
-  .dash-grid-3 { gap: .6rem; }
-  .dash-grid-3 > div { padding: .75rem !important; gap: .5rem !important; }
-  .dash-hide-sm, .dash-crumb, .dash-topbar-title + div:not(.dash-topbar-right) { display: none !important; }
-  .dash-topbar-home .dash-topbar-right { gap: .5rem !important; }
-  .dash-topbar-auto { flex-direction: column; align-items: stretch !important; gap: .55rem !important; }
-  .dash-topbar-auto .dash-topbar-title { line-height: 40px; }
-  .dash-tools { justify-content: flex-start; margin-left: -50px; }
+  .dash-hide-sm { display: none !important; }
   .topbar { padding: 0 1rem; } .topbar-name { display: none; } .admin-tabs { padding: 0 .5rem !important; }
 }
 @media (prefers-reduced-motion: reduce) {

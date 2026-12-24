@@ -1,16 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  Bell,
-  CheckCheck,
-  Trash2,
-  ShieldAlert,
-  AlertTriangle,
-  Info,
-  CheckCircle2,
-  Sparkles,
-  Sliders,
-} from 'lucide-react';
+import { Bell, CheckCheck, Sparkles } from 'lucide-react';
 import { useNotifications } from '@/context/NotificationContext';
 import { getNotificationLink } from './utils/notificationLinks';
 import { notificationAPI } from '@/services/api';
@@ -18,15 +8,23 @@ import useLoader from '@/hooks/useLoader';
 import LoadError from '@/components/feedback/LoadError';
 import { toast } from '@/utils/toast';
 import { saveErrorText } from '@/utils/apiError';
+import ListSkeleton from '@/components/ui/ListSkeleton';
+import FilterPanel from '@/components/ui/FilterPanel';
+import NoResults from '@/components/ui/NoResults';
+import useServerList, { PERIODS } from '@/hooks/useServerList';
+import Pagination from '@/components/ui/Pagination';
 import DashSidebar from '@/layouts/sidebar/DashSidebar';
+import DashTopbar from '@/layouts/topbar/DashTopbar';
+import NotificationList from './components/NotificationList';
 
 const TABS = [
   { id: 'all', label: 'All' },
   { id: 'unread', label: 'Unread' },
-  { id: 'Security', label: 'Security' },
-  { id: 'Approval', label: 'Approvals' },
   { id: 'settings', label: 'Preferences' },
 ];
+
+const PAGE_SIZE = 20;
+const TYPES = [['Message', 'Messages'], ['Security', 'Security'], ['Approval', 'Approvals'], ['Warning', 'Warnings'], ['Info', 'General']];
 
 const PREF_GROUPS = [
   {
@@ -48,8 +46,16 @@ const PREF_GROUPS = [
 ];
 
 export default function NotificationsPage() {
-  const { notifications, unreadCount, markRead, markAllRead, dismiss, fetchNotifications, loadError } = useNotifications();
+  const { notifications, unreadCount, markRead, markAllRead, dismiss } = useNotifications();
   const [activeTab, setActiveTab] = useState('all');
+  const list = useServerList(['type', 'since'], PAGE_SIZE);
+  const [data, setData] = useState({ items: [], total: 0, canFilter: false });
+  const newest = notifications[0]?.id; // a new one arrived: load again
+  const { loading, error: loadError, reload } = useLoader(
+    () => notificationAPI.getAll({ ...list.query, pageSize: list.size, ...(activeTab === 'unread' && { isRead: false }) }),
+    (res) => setData({ items: res.data?.data || [], total: res.data?.total || 0, canFilter: Boolean(res.data?.canFilter) }),
+    [list.queryKey, activeTab, newest],
+  );
   const [sendingTest, setSendingTest] = useState(false);
   const [prefs, setPrefs] = useState({
     training_assigned: true,
@@ -70,12 +76,23 @@ export default function NotificationsPage() {
     (res) => { if (res.data?.data) setPrefs((prev) => ({ ...prev, ...res.data.data })); }
   );
 
-  const filtered = notifications.filter((n) => {
-    if (activeTab === 'unread') return !n.is_read;
-    if (activeTab === 'Security') return n.type === 'Security';
-    if (activeTab === 'Approval') return n.type === 'Approval';
-    return true;
-  });
+  const pages = Math.max(1, Math.ceil(data.total / list.size));
+  useEffect(() => { if (list.page > pages) list.setPage(pages); }, [list, pages]);
+
+  // Read in the bell means read here too
+  const readInBell = new Set(notifications.filter((n) => n.is_read).map((n) => n.id));
+  const items = data.items.map((n) => (!n.is_read && readInBell.has(n.id) ? { ...n, is_read: true } : n));
+
+  const readAll = async () => { await markAllRead(); reload(); };
+  const remove = async (id) => {
+    setData((d) => ({ ...d, items: d.items.filter((n) => n.id !== id), total: d.total - 1 }));
+    await dismiss(id);
+    reload();
+  };
+  const filters = [
+    { name: 'Type', all: 'All types', options: TYPES, value: list.get('type'), onChange: (v) => list.set('type', v) },
+    ...(data.canFilter ? [{ name: 'Period', all: 'Any time', options: PERIODS, value: list.get('since'), onChange: (v) => list.set('since', v) }] : []),
+  ];
 
   const handleTriggerTest = async () => {
     setSendingTest(true);
@@ -111,348 +128,75 @@ export default function NotificationsPage() {
     setPrefs((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
+  const openItem = (item) => {
+    if (!item.is_read) {
+      markRead(item.id);
+      setData((d) => ({ ...d, items: d.items.map((n) => (n.id === item.id ? { ...n, is_read: true } : n)) }));
+    }
+    const target = getNotificationLink(item);
+    if (target !== '/notifications') navigate(target); // one without its own screen is only marked read
+  };
+
   return (
     <div className="dash-layout">
       <DashSidebar active="notifications" />
       <div className="dash-main">
-        <header className="dash-topbar">
-          <div className="dash-topbar-title">Notifications</div>
-          <div className="dash-topbar-right">
-            <button className="btn btn-primary btn-sm" onClick={handleTriggerTest} disabled={sendingTest}>
-              <Sparkles style={{ width: 14, height: 14 }} />
-              {sendingTest ? 'Sending…' : 'Test push'}
-            </button>
-          </div>
-        </header>
+        <DashTopbar title="Notifications" subtitle="Alerts about your account and workspace" />
         <div className="dash-content">
-          <div style={{ maxWidth: 860, margin: '0 auto' }}>
-        {/* Header Title & Actions */}
-        <div
-          style={{
-            background: 'var(--surface, #ffffff)',
-            border: '1px solid var(--border, #e2e8f0)',
-            borderRadius: '18px',
-            padding: '24px',
-            marginBottom: '1.5rem',
-            boxShadow: 'var(--shadow-sm, 0 1px 3px rgba(0,0,0,0.06))',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
-            <div>
-              <h1 style={{ fontSize: '22px', fontWeight: 700, margin: 0, color: 'var(--text, #0f172a)' }}>
-                Notifications Center
-              </h1>
-              <p style={{ fontSize: '13px', color: 'var(--text-sec, #475569)', margin: '4px 0 0' }}>
-                Real-time alerts, security triggers, and workflow updates
-              </p>
-            </div>
-
-            {unreadCount > 0 && activeTab !== 'settings' && (
-              <button
-                onClick={markAllRead}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  padding: '8px 14px',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  color: 'var(--primary, #2563eb)',
-                  background: 'var(--primary-lt, rgba(37,99,235,0.08))',
-                  border: 'none',
-                  borderRadius: '10px',
-                  cursor: 'pointer',
-                }}
-              >
-                <CheckCheck style={{ width: 16, height: 16 }} /> Mark all read ({unreadCount})
-              </button>
-            )}
-          </div>
-
-          {/* Navigation Tabs */}
-          <div style={{ display: 'flex', gap: '8px', marginTop: '20px', borderTop: '1px solid var(--border, #e2e8f0)', paddingTop: '16px', overflowX: 'auto' }}>
-            {TABS.map((tab) => {
-              const isSelected = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  style={{
-                    padding: '6px 14px',
-                    fontSize: '12px',
-                    fontWeight: 600,
-                    borderRadius: '8px',
-                    border: 'none',
-                    cursor: 'pointer',
-                    transition: 'all 0.15s ease',
-                    background: isSelected ? 'var(--text, #0f172a)' : 'var(--surface-alt, #f1f5f9)',
-                    color: isSelected ? 'var(--surface, #ffffff)' : 'var(--text-sec, #475569)',
-                  }}
-                >
-                  {tab.label}
-                  {tab.id === 'unread' && unreadCount > 0 && (
-                    <span
-                      style={{
-                        marginLeft: '6px',
-                        padding: '1px 6px',
-                        borderRadius: '999px',
-                        background: isSelected ? 'rgba(255,255,255,0.2)' : 'var(--primary, #2563eb)',
-                        color: '#ffffff',
-                        fontSize: '10px',
-                      }}
-                    >
-                      {unreadCount}
-                    </span>
-                  )}
+          <div className="ntf-bar">
+            <div className="ws-seg" role="group" aria-label="Show">
+              {TABS.map((tab) => (
+                <button key={tab.id} type="button" onClick={() => { setActiveTab(tab.id); list.setPage(1); }} aria-pressed={activeTab === tab.id}>
+                  {tab.label}{tab.id === 'unread' && unreadCount > 0 && <em>{unreadCount}</em>}
                 </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Content Section */}
-        {activeTab === 'settings' ? (
-          <div
-            style={{
-              background: 'var(--surface, #ffffff)',
-              border: '1px solid var(--border, #e2e8f0)',
-              borderRadius: '18px',
-              padding: '24px',
-              boxShadow: 'var(--shadow-sm, 0 1px 3px rgba(0,0,0,0.06))',
-            }}
-          >
-            <div style={{ marginBottom: '20px' }}>
-              <h2 style={{ fontSize: '16px', fontWeight: 600, margin: 0, color: 'var(--text, #0f172a)' }}>
-                Notification Preferences
-              </h2>
-              <p style={{ fontSize: '13px', color: 'var(--text-sec, #475569)', margin: '4px 0 0' }}>
-                Control which notifications you receive in real-time and through desktop push alerts.
-              </p>
-            </div>
-
-            {prefsError && <LoadError compact error={prefsError} onRetry={reloadPrefs} what="your saved preferences" />}
-            <div style={{ display: 'grid', gap: '20px' }}>
-              {PREF_GROUPS.map((group) => (
-                <div
-                  key={group.category}
-                  style={{
-                    border: '1px solid var(--border, #e2e8f0)',
-                    borderRadius: '12px',
-                    padding: '16px',
-                  }}
-                >
-                  <h3 style={{ fontSize: '13px', fontWeight: 700, margin: '0 0 12px', color: 'var(--primary, #2563eb)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                    {group.category}
-                  </h3>
-                  <div style={{ display: 'grid', gap: '14px' }}>
-                    {group.items.map((item) => (
-                      <div
-                        key={item.id}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          gap: '16px',
-                        }}
-                      >
-                        <div>
-                          <p style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text, #0f172a)', margin: 0 }}>
-                            {item.label}
-                          </p>
-                          <p style={{ fontSize: '12px', color: 'var(--text-sec, #475569)', margin: '2px 0 0' }}>
-                            {item.desc}
-                          </p>
-                        </div>
-                        <input
-                          type="checkbox"
-                          checked={Boolean(prefs[item.id])}
-                          onChange={() => togglePref(item.id)}
-                          style={{
-                            width: '18px',
-                            height: '18px',
-                            cursor: 'pointer',
-                            accentColor: 'var(--primary, #2563eb)',
-                          }}
-                        />
-                      </div>
-                    ))}
-                  </div>
-                </div>
               ))}
             </div>
-
-            <div style={{ marginTop: '24px', display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <button
-                onClick={handleSavePreferences}
-                disabled={savingPrefs || prefsLoading || Boolean(prefsError)}
-                style={{
-                  padding: '8px 20px',
-                  background: 'var(--primary, #2563eb)',
-                  color: '#ffffff',
-                  border: 'none',
-                  borderRadius: '10px',
-                  fontSize: '13px',
-                  fontWeight: 600,
-                  cursor: savingPrefs ? 'default' : 'pointer',
-                  opacity: savingPrefs || prefsLoading || prefsError ? 0.6 : 1,
-                }}
-              >
-                {savingPrefs ? 'Saving...' : 'Save Preferences'}
-              </button>
-              {savedMessage && (
-                <span style={{ fontSize: '12px', color: 'var(--success, #10b981)', fontWeight: 600 }}>
-                  {savedMessage}
-                </span>
-              )}
-            </div>
-          </div>
-        ) : (
-          <div style={{ display: 'grid', gap: '10px' }}>
-            {loadError && notifications.length === 0 ? (
-              <LoadError error={loadError} onRetry={fetchNotifications} what="your notifications" />
-            ) : filtered.length === 0 ? (
-              <div
-                style={{
-                  background: 'var(--surface, #ffffff)',
-                  border: '1px solid var(--border, #e2e8f0)',
-                  borderRadius: '18px',
-                  padding: '48px 24px',
-                  textAlign: 'center',
-                  color: 'var(--text-muted, #94a3b8)',
-                }}
-              >
-                <Bell style={{ width: 36, height: 36, margin: '0 auto 12px', opacity: 0.3 }} />
-                <p style={{ fontSize: '14px', margin: 0, fontWeight: 500 }}>No notifications found in this view</p>
-              </div>
-            ) : (
-              filtered.map((item) => {
-                const isUnread = !item.is_read;
-                return (
-                  <div
-                    key={item.id}
-                    onClick={() => {
-                      if (isUnread) markRead(item.id);
-                      const target = getNotificationLink(item);
-                      if (target) navigate(target);
-                    }}
-                    style={{
-                      background: isUnread
-                        ? 'var(--primary-lt, rgba(37,99,235,0.06))'
-                        : 'var(--surface, #ffffff)',
-                      border: `1px solid ${isUnread ? 'rgba(37,99,235,0.3)' : 'var(--border, #e2e8f0)'}`,
-                      borderRadius: '14px',
-                      padding: '16px 20px',
-                      display: 'flex',
-                      alignItems: 'flex-start',
-                      justifyContent: 'space-between',
-                      gap: '16px',
-                      cursor: 'pointer',
-                      transition: 'all 0.15s ease',
-                      boxShadow: '0 1px 2px rgba(0,0,0,0.03)',
-                    }}
-                  >
-                    <div style={{ display: 'flex', gap: '14px', flex: 1, minWidth: 0 }}>
-                      <div style={{ marginTop: '2px', flexShrink: 0 }}>
-                        {item.type === 'Security' ? (
-                          <ShieldAlert style={{ width: 22, height: 22, color: '#f59e0b' }} />
-                        ) : item.type === 'Warning' ? (
-                          <AlertTriangle style={{ width: 22, height: 22, color: '#ef4444' }} />
-                        ) : item.type === 'Approval' ? (
-                          <CheckCircle2 style={{ width: 22, height: 22, color: '#10b981' }} />
-                        ) : (
-                          <Info style={{ width: 22, height: 22, color: 'var(--primary, #2563eb)' }} />
-                        )}
-                      </div>
-
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                          <h4
-                            style={{
-                              fontSize: '14px',
-                              fontWeight: isUnread ? 700 : 600,
-                              margin: 0,
-                              color: 'var(--text, #0f172a)',
-                            }}
-                          >
-                            {item.title}
-                          </h4>
-                          {isUnread && (
-                            <span
-                              style={{
-                                fontSize: '10px',
-                                fontWeight: 700,
-                                color: 'var(--primary, #2563eb)',
-                                background: 'var(--primary-lt, rgba(37,99,235,0.12))',
-                                padding: '1px 6px',
-                                borderRadius: '6px',
-                              }}
-                            >
-                              NEW
-                            </span>
-                          )}
-                        </div>
-
-                        <p
-                          style={{
-                            fontSize: '13px',
-                            color: 'var(--text-sec, #475569)',
-                            margin: '4px 0 0',
-                            lineHeight: 1.5,
-                          }}
-                        >
-                          {item.message}
-                        </p>
-
-                        <span
-                          style={{
-                            fontSize: '11px',
-                            color: 'var(--text-muted, #94a3b8)',
-                            marginTop: '8px',
-                            display: 'block',
-                          }}
-                        >
-                          {item.created_at ? new Date(item.created_at).toLocaleString() : 'Just now'}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          dismiss(item.id);
-                        }}
-                        title="Dismiss notification"
-                        style={{
-                          background: 'transparent',
-                          border: 'none',
-                          color: 'var(--text-muted, #94a3b8)',
-                          padding: '6px',
-                          borderRadius: '8px',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.color = '#ef4444';
-                          e.currentTarget.style.background = 'rgba(239, 68, 68, 0.08)';
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.color = 'var(--text-muted, #94a3b8)';
-                          e.currentTarget.style.background = 'transparent';
-                        }}
-                      >
-                        <Trash2 style={{ width: 16, height: 16 }} />
-                      </button>
-                    </div>
-                  </div>
-                );
-              })
+            {unreadCount > 0 && activeTab !== 'settings' && (
+              <button type="button" className="ws-text-btn" onClick={readAll}><CheckCheck size={16} /> Mark all read</button>
             )}
           </div>
-        )}
-          </div>
+
+          {activeTab !== 'settings' && (
+            <FilterPanel search={data.canFilter ? { value: list.search, onChange: list.setSearch, placeholder: 'Search notifications' } : undefined} filters={filters}
+              result={`${data.total} notification${data.total === 1 ? '' : 's'}`} onClear={list.clear} />
+          )}
+
+          {activeTab === 'settings' ? (
+            <div className="ws-box ntf-prefs">
+              {prefsError && <LoadError compact error={prefsError} onRetry={reloadPrefs} what="your saved preferences" />}
+              {PREF_GROUPS.map((group) => (
+                <section key={group.category}>
+                  <h3 className="ws-group-head">{group.category}</h3>
+                  {group.items.map((item) => (
+                    <label key={item.id} className="ntf-pref">
+                      <span><b>{item.label}</b><small>{item.desc}</small></span>
+                      <input type="checkbox" role="switch" className="ws-switch" checked={Boolean(prefs[item.id])} onChange={() => togglePref(item.id)} />
+                    </label>
+                  ))}
+                </section>
+              ))}
+              <div className="ntf-prefs-foot">
+                <button type="button" className="btn btn-primary btn-sm" onClick={handleSavePreferences} disabled={savingPrefs || prefsLoading || Boolean(prefsError)}>
+                  {savingPrefs ? 'Saving…' : 'Save preferences'}
+                </button>
+                <button type="button" className="btn btn-secondary btn-sm" onClick={handleTriggerTest} disabled={sendingTest}>
+                  <Sparkles size={14} /> {sendingTest ? 'Sending…' : 'Send a test'}
+                </button>
+                {savedMessage && <span className="ntf-saved" role="status">{savedMessage}</span>}
+              </div>
+            </div>
+          ) : loadError ? (
+            <LoadError error={loadError} onRetry={reload} what="your notifications" />
+          ) : loading && data.items.length === 0 ? (
+            <ListSkeleton rows={5} label="Loading notifications" />
+          ) : data.items.length === 0 ? (
+            <NoResults icon={Bell} list={list} title={activeTab === 'unread' ? "You're all caught up" : 'Nothing here yet'} text={activeTab === 'unread' ? 'Choose All to see your other notifications.' : 'New alerts show here.'} />
+          ) : (
+            <div className="ws-box">
+              <NotificationList items={items} onOpen={openItem} onRemove={remove} />
+              <Pagination page={list.page} pages={pages} total={data.total} pageSize={list.size} onPage={(n) => { list.setPage(n); window.scrollTo({ top: 0, behavior: 'smooth' }); }} sizes={[10, 20, 50]} onSize={list.setSize} disabled={loading} />
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -1,6 +1,16 @@
 import { useState, useRef } from 'react';
 import { ink } from '@/utils/accentTextColor';
 import DashSidebar from '@/layouts/sidebar/DashSidebar';
+import DashTopbar from '@/layouts/topbar/DashTopbar';
+import { Briefcase, Clock, FileText, IndianRupee, PlayCircle, Trash2 } from 'lucide-react';
+import ListSkeleton from '@/components/ui/ListSkeleton';
+import ListToolbar from '@/components/ui/ListToolbar';
+import NoResults from '@/components/ui/NoResults';
+import Pagination from '@/components/ui/Pagination';
+import useListView, { SORT_NEWEST, SORT_OLDEST, sortByText } from '@/hooks/useListView';
+import exportCsv from '@/utils/exportCsv';
+import StatTile from '@/components/ui/StatTile';
+import { askConfirm } from '@/utils/confirm';
 import { projectAPI } from '@/services/api';
 import useLoader from '@/hooks/useLoader';
 import LoadError from '@/components/feedback/LoadError';
@@ -232,7 +242,6 @@ function InvoiceModal({ project, onClose }) {
 
 export default function ProjectTrackerPage() {
   const [projects, setProjects]     = useState([]);
-  const [statusFilter, setFilter]   = useState('all');
   const [form, setForm]             = useState(null);
   const [invoice, setInvoice]       = useState(null);
   const [saving, setSaving]         = useState(false);
@@ -261,88 +270,65 @@ export default function ProjectTrackerPage() {
   };
 
   const remove = async (id) => {
-    if (!confirm('Delete this project?')) return;
+    if (!(await askConfirm({ title: 'Delete this project?', text: 'This cannot be undone.' }))) return;
     try { await projectAPI.delete(id); } catch (err) {
       if (!isGone(err)) { toast(saveErrorText(err, 'delete')); return; }
     }
     setProjects((prev) => prev.filter((x) => x.id !== id));
   };
 
-  const filtered = statusFilter === 'all' ? projects : projects.filter((p) => p.status === statusFilter);
+  const isDue = (p) => p.payment_status !== 'paid' && p.status !== 'cancelled';
+  const list = useListView(projects, {
+    text: (p) => `${p.name} ${p.client || ''} ${p.description || ''} ${(p.tech_stack || []).join(' ')}`,
+    filters: { status: (p, v) => p.status === v, payment: (p, v) => (v === 'due' ? isDue(p) : (p.payment_status || 'unpaid') === v) },
+    sorts: [SORT_NEWEST, SORT_OLDEST, sortByText('name'), { key: 'amount', label: 'Highest amount', compare: (a, b) => (Number(b.total_amount) || 0) - (Number(a.total_amount) || 0) }],
+  });
+  const download = () => exportCsv('projects', list.all, [['Name', (p) => p.name], ['Client', (p) => p.client], ['Status', (p) => p.status], ['Payment', (p) => p.payment_status], ['Amount', (p) => Number(p.total_amount) || 0], ['Tech', (p) => p.tech_stack], ['Added', (p) => p.created_at]]);
   const totalRevenue = projects.filter((p) => p.payment_status === 'paid').reduce((s, p) => s + (Number(p.total_amount) || 0), 0);
-  const pending = projects.filter((p) => p.payment_status !== 'paid').reduce((s, p) => s + (Number(p.total_amount) || 0), 0);
+  const pending = projects.filter(isDue).reduce((s, p) => s + (Number(p.total_amount) || 0), 0);
 
   return (
     <div className="dash-layout">
       <DashSidebar active="projects" />
       <div className="dash-main">
-        <header className="dash-topbar">
-          <div>
-            <div className="dash-topbar-title">Project Tracker</div>
-            <div style={{ fontSize: '.75rem', color: 'var(--text-muted)' }}>Track freelance & client projects</div>
-          </div>
-          <button className="btn btn-primary btn-sm" onClick={() => setForm({ ...EMPTY })}>+ Add Project</button>
-        </header>
+        <DashTopbar title="Project Tracker" subtitle="Freelance and client projects" add={{ label: 'Add Project', onClick: () => setForm({ ...EMPTY }) }} />
 
         <div className="dash-content">
-          {/* Revenue stats */}
-          <div className="dash-grid-4">
-            {[
-              { label: 'Total Projects', num: projects.length, color: '#3b82f6', prefix: '' },
-              { label: 'Active', num: projects.filter((p) => p.status === 'active').length, color: '#8b5cf6', prefix: '' },
-              { label: 'Revenue Earned', num: totalRevenue.toLocaleString('en-IN'), color: '#10b981', prefix: '₹' },
-              { label: 'Pending Payment', num: pending.toLocaleString('en-IN'), color: '#f59e0b', prefix: '₹' },
-            ].map((s) => (
-              <div key={s.label} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '1.125rem', textAlign: 'center' }}>
-                <div style={{ fontSize: '1.5rem', fontWeight: 900, color: ink(s.color) }}>{s.prefix}{s.num}</div>
-                <div style={{ fontSize: '.72rem', color: 'var(--text-muted)', fontWeight: 600, marginTop: '.2rem' }}>{s.label}</div>
-              </div>
-            ))}
+          <div className="ws-stats">
+            <StatTile unknown={Boolean(error)} icon={Briefcase} num={projects.length} label="Total projects" color="#3b82f6" active={!list.isFiltered} onClick={list.clear} />
+            <StatTile unknown={Boolean(error)} icon={PlayCircle} num={projects.filter((p) => p.status === 'active').length} label="Active" color="#8b5cf6" active={list.get('status') === 'active'} onClick={() => list.only('status', 'active')} />
+            <StatTile unknown={Boolean(error)} icon={IndianRupee} num={totalRevenue} prefix="₹" label="Earned" color="#10b981" active={list.get('payment') === 'paid'} onClick={() => list.only('payment', 'paid')} />
+            <StatTile unknown={Boolean(error)} icon={Clock} num={pending} prefix="₹" label="Pending" color="#f59e0b" active={list.get('payment') === 'due'} onClick={() => list.only('payment', 'due')} />
           </div>
 
-          {/* Status filter */}
-          <div className="filter-bar">
-            <div style={{ display: 'flex', gap: '.4rem', flexWrap: 'wrap' }}>
-              {['all', ...STATUSES].map((s) => (
-                <button key={s} onClick={() => setFilter(s)} style={{
-                  padding: '.4rem .875rem', borderRadius: 100, border: '1.5px solid',
-                  borderColor: statusFilter === s ? 'var(--primary)' : 'var(--border)',
-                  background: statusFilter === s ? 'var(--primary-lt)' : 'transparent',
-                  color: statusFilter === s ? 'var(--primary)' : 'var(--text-muted)',
-                  fontWeight: 700, fontSize: '.78rem', cursor: 'pointer', fontFamily: 'inherit',
-                }}>
-                  {s === 'all' ? 'All' : STATUS_META[s].label}
-                </button>
-              ))}
-            </div>
-          </div>
+          {!error && <ListToolbar list={list} placeholder="Search projects or clients" noun="project" onExport={download} filters={[
+            ['status', 'Status', 'Any status', STATUSES.map((v) => [v, STATUS_META[v].label])],
+            ['payment', 'Payment', 'Any payment', [['due', 'Not fully paid'], ...PAYMENT_STATUSES.map((v) => [v, PAY_META[v].label])]],
+          ]} />}
 
           {loading ? (
-            <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-muted)' }}>Loading…</div>
+            <ListSkeleton cards rows={3} label="Loading projects" />
           ) : error ? (
             <LoadError error={error} onRetry={reload} what="your projects" />
-          ) : filtered.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '4rem', color: 'var(--text-muted)' }}>
-              <div style={{ fontSize: '2.5rem', marginBottom: '.75rem' }}>💼</div>
-              <div style={{ fontWeight: 700, marginBottom: '.375rem' }}>No projects found</div>
-              <div style={{ fontSize: '.85rem' }}>Start tracking your freelance projects!</div>
-            </div>
+          ) : list.all.length === 0 ? (
+            <NoResults icon={Briefcase} list={list} title="No projects yet" text="Add a client project to follow its progress and payments." action={{ label: 'Add project', onClick: () => setForm({ ...EMPTY }) }} />
           ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(320px,1fr))', gap: '1rem' }}>
-              {filtered.map((proj) => {
+            <>
+            <div className="ws-card-grid">
+              {list.rows.map((proj) => {
                 const sm = STATUS_META[proj.status] || STATUS_META.planning;
                 const pm = PAY_META[proj.payment_status] || PAY_META.unpaid;
                 return (
                   <div key={proj.id} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: '1.25rem', display: 'flex', flexDirection: 'column', gap: '.75rem' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontWeight: 900, fontSize: '.975rem', marginBottom: '.2rem' }}>{proj.name}</div>
-                        {proj.client && <div style={{ fontSize: '.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>👤 {proj.client}</div>}
+                        <div className="ws-clamp" style={{ fontWeight: 800, fontSize: '.975rem', marginBottom: '.2rem' }}>{proj.name}</div>
+                        {proj.client && <div className="ws-cut" style={{ fontSize: '.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>👤 {proj.client}</div>}
                       </div>
                       <span style={{ background: sm.bg, color: ink(sm.color), borderRadius: 100, padding: '.2rem .65rem', fontSize: '.68rem', fontWeight: 800, flexShrink: 0, marginLeft: '.5rem' }}>{sm.label}</span>
                     </div>
 
-                    {proj.description && <div style={{ fontSize: '.78rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>{proj.description}</div>}
+                    {proj.description && <div className="ws-clamp" style={{ fontSize: '.78rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>{proj.description}</div>}
 
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '.5rem' }}>
                       {proj.total_amount && (
@@ -371,15 +357,17 @@ export default function ProjectTrackerPage() {
                       </div>
                     )}
 
-                    <div style={{ display: 'flex', gap: '.4rem', paddingTop: '.1rem' }}>
-                      <button className="btn btn-ghost btn-sm" style={{ flex: 1 }} onClick={() => setInvoice(proj)}>📄 Invoice</button>
+                    <div className="ws-card-foot">
+                      <button className="btn btn-ghost btn-sm" onClick={() => setInvoice(proj)}><FileText size={14} /> Invoice</button>
                       <button className="btn btn-ghost btn-sm" onClick={() => setForm({ ...proj, tech_stack: (proj.tech_stack || []).join(', '), rate: proj.rate || '', total_amount: proj.total_amount || '' })}>Edit</button>
-                      <button className="btn btn-ghost btn-sm" onClick={() => remove(proj.id)} style={{ color: 'var(--error)' }}>✕</button>
+                      <button className="btn btn-ghost btn-sm" onClick={() => remove(proj.id)} style={{ color: 'var(--error)' }} aria-label="Delete project"><Trash2 size={15} /></button>
                     </div>
                   </div>
                 );
               })}
             </div>
+            <Pagination page={list.page} pages={list.pages} total={list.all.length} pageSize={list.pageSize} onPage={list.setPage} sizes={list.sizes} onSize={list.setPageSize} />
+            </>
           )}
         </div>
       </div>

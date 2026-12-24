@@ -1,6 +1,16 @@
 import { useState } from 'react';
 import { ink } from '@/utils/accentTextColor';
 import DashSidebar from '@/layouts/sidebar/DashSidebar';
+import DashTopbar from '@/layouts/topbar/DashTopbar';
+import { CheckCircle2, ExternalLink, Library, PauseCircle, PlayCircle, Trash2 } from 'lucide-react';
+import ListSkeleton from '@/components/ui/ListSkeleton';
+import ListToolbar from '@/components/ui/ListToolbar';
+import NoResults from '@/components/ui/NoResults';
+import Pagination from '@/components/ui/Pagination';
+import useListView, { SORT_NEWEST, SORT_OLDEST, sortByText } from '@/hooks/useListView';
+import exportCsv from '@/utils/exportCsv';
+import StatTile from '@/components/ui/StatTile';
+import { askConfirm } from '@/utils/confirm';
 import { learningAPI } from '@/services/api';
 import useLoader from '@/hooks/useLoader';
 import LoadError from '@/components/feedback/LoadError';
@@ -8,6 +18,7 @@ import { toast } from '@/utils/toast';
 import { isGone, saveErrorText } from '@/utils/apiError';
 
 const TYPES = ['course', 'book', 'video', 'playlist', 'article', 'other'];
+const progress = (r) => (r.total_units > 0 ? r.completed_units / r.total_units : 0);
 const STATUSES = ['active', 'completed', 'paused'];
 const STATUS_META = {
   active:    { label: 'Active',    color: '#3b82f6', bg: 'rgba(59,130,246,.12)' },
@@ -92,8 +103,6 @@ function Modal({ form, setForm, onSave, onClose, saving }) {
 
 export default function LearningTrackerPage() {
   const [resources, setResources] = useState([]);
-  const [filter, setFilter]       = useState('all');
-  const [search, setSearch]       = useState('');
   const [form, setForm]           = useState(null);
   const [saving, setSaving]       = useState(false);
 
@@ -116,7 +125,7 @@ export default function LearningTrackerPage() {
   };
 
   const remove = async (id) => {
-    if (!confirm('Delete this resource?')) return;
+    if (!(await askConfirm({ title: 'Delete this resource?', text: 'Its progress is deleted too.' }))) return;
     try { await learningAPI.delete(id); } catch (err) {
       if (!isGone(err)) { toast(saveErrorText(err, 'delete')); return; }
     }
@@ -129,11 +138,12 @@ export default function LearningTrackerPage() {
     if (r) setResources((prev) => prev.map((x) => x.id === res.id ? r.data.resource : x));
   };
 
-  const filtered = resources.filter((r) => {
-    if (filter !== 'all' && r.status !== filter) return false;
-    if (search && !r.name.toLowerCase().includes(search.toLowerCase())) return false;
-    return true;
+  const list = useListView(resources, {
+    text: (r) => `${r.name} ${(r.tags || []).join(' ')}`,
+    filters: { status: (r, v) => r.status === v, type: (r, v) => r.type === v },
+    sorts: [SORT_NEWEST, SORT_OLDEST, sortByText('name'), { key: 'progress', label: 'Most progress', compare: (a, b) => progress(b) - progress(a) }],
   });
+  const download = () => exportCsv('learning', list.all, [['Name', (r) => r.name], ['Type', (r) => r.type], ['Status', (r) => r.status], ['Done', (r) => r.completed_units], ['Total', (r) => r.total_units], ['Added', (r) => r.created_at]]);
 
   const stats = {
     total: resources.length,
@@ -146,62 +156,32 @@ export default function LearningTrackerPage() {
     <div className="dash-layout">
       <DashSidebar active="learning" />
       <div className="dash-main">
-        <header className="dash-topbar">
-          <div>
-            <div className="dash-topbar-title">Learning Tracker</div>
-            <div style={{ fontSize: '.75rem', color: 'var(--text-muted)' }}>Track your courses, books, and playlists</div>
-          </div>
-          <button className="btn btn-primary btn-sm" onClick={() => setForm({ ...EMPTY })}>+ Add Resource</button>
-        </header>
+        <DashTopbar title="Learning Tracker" subtitle="Your courses, books and playlists" add={{ label: 'Add Resource', onClick: () => setForm({ ...EMPTY }) }} />
 
         <div className="dash-content">
-          {/* Stats */}
-          <div className="dash-grid-4">
-            {[
-              { label: 'Total', num: stats.total, color: '#3b82f6' },
-              { label: 'Active', num: stats.active, color: '#3b82f6' },
-              { label: 'Completed', num: stats.completed, color: '#10b981' },
-              { label: 'Paused', num: stats.paused, color: '#f59e0b' },
-            ].map((s) => (
-              <div key={s.label} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '1.125rem', textAlign: 'center' }}>
-                <div style={{ fontSize: '1.75rem', fontWeight: 900, color: ink(s.color) }}>{s.num}</div>
-                <div style={{ fontSize: '.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>{s.label}</div>
-              </div>
-            ))}
+          <div className="ws-stats">
+            <StatTile unknown={Boolean(error)} icon={Library} num={stats.total} label="Total" color="#3b82f6" active={!list.get('status')} onClick={() => list.set('status', '')} />
+            <StatTile unknown={Boolean(error)} icon={PlayCircle} num={stats.active} label="Active" color="#8b5cf6" active={list.get('status') === 'active'} onClick={() => list.set('status', 'active')} />
+            <StatTile unknown={Boolean(error)} icon={CheckCircle2} num={stats.completed} label="Completed" color="#10b981" active={list.get('status') === 'completed'} onClick={() => list.set('status', 'completed')} />
+            <StatTile unknown={Boolean(error)} icon={PauseCircle} num={stats.paused} label="Paused" color="#f59e0b" active={list.get('status') === 'paused'} onClick={() => list.set('status', 'paused')} />
           </div>
 
-          {/* Filters */}
-          <div className="filter-bar">
-            <input className="form-input" placeholder="Search resources..." value={search} onChange={(e) => setSearch(e.target.value)} style={{ maxWidth: 280 }} />
-            <div style={{ display: 'flex', gap: '.4rem' }}>
-              {['all', ...STATUSES].map((s) => (
-                <button key={s} onClick={() => setFilter(s)} style={{
-                  padding: '.4rem .875rem', borderRadius: 100, border: '1.5px solid',
-                  borderColor: filter === s ? 'var(--primary)' : 'var(--border)',
-                  background: filter === s ? 'var(--primary-lt)' : 'transparent',
-                  color: filter === s ? 'var(--primary)' : 'var(--text-muted)',
-                  fontWeight: 700, fontSize: '.78rem', cursor: 'pointer', fontFamily: 'inherit',
-                }}>
-                  {s === 'all' ? 'All' : STATUS_META[s].label}
-                </button>
-              ))}
-            </div>
-          </div>
+          {!error && <ListToolbar list={list} placeholder="Search resources" noun="resource" onExport={download} filters={[
+            ['status', 'Status', 'Any status', STATUSES.map((v) => [v, STATUS_META[v].label])],
+            ['type', 'Type', 'All types', TYPES.map((v) => [v, v[0].toUpperCase() + v.slice(1)])],
+          ]} />}
 
           {/* Grid */}
           {loading ? (
-            <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-muted)' }}>Loading…</div>
+            <ListSkeleton cards rows={3} label="Loading your learning list" />
           ) : error ? (
             <LoadError error={error} onRetry={reload} what="your learning list" />
-          ) : filtered.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '4rem', color: 'var(--text-muted)' }}>
-              <div style={{ fontSize: '2.5rem', marginBottom: '.75rem' }}>📚</div>
-              <div style={{ fontWeight: 700, marginBottom: '.375rem' }}>No resources found</div>
-              <div style={{ fontSize: '.85rem' }}>Add your first course, book, or playlist!</div>
-            </div>
+          ) : list.all.length === 0 ? (
+            <NoResults icon={Library} list={list} title="Nothing here yet" text="Add your first course, book or playlist." action={{ label: 'Add resource', onClick: () => setForm({ ...EMPTY }) }} />
           ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(300px,1fr))', gap: '1rem' }}>
-              {filtered.map((res) => {
+            <>
+            <div className="ws-card-grid">
+              {list.rows.map((res) => {
                 const pct = res.total_units > 0 ? Math.min(100, Math.round((res.completed_units / res.total_units) * 100)) : 0;
                 const sm = STATUS_META[res.status] || STATUS_META.active;
                 return (
@@ -215,7 +195,7 @@ export default function LearningTrackerPage() {
                       <div style={{ display: 'flex', gap: '.5rem', alignItems: 'flex-start', flex: 1, minWidth: 0 }}>
                         <span style={{ fontSize: '1.4rem', flexShrink: 0 }}>{TYPE_ICON[res.type] || '🔗'}</span>
                         <div style={{ minWidth: 0 }}>
-                          <div style={{ fontWeight: 800, fontSize: '.925rem', marginBottom: '.15rem', wordBreak: 'break-word' }}>{res.name}</div>
+                          <div className="ws-clamp" style={{ fontWeight: 800, fontSize: '.925rem', marginBottom: '.15rem' }}>{res.name}</div>
                           <div style={{ fontSize: '.72rem', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'capitalize' }}>{res.type}</div>
                         </div>
                       </div>
@@ -242,7 +222,7 @@ export default function LearningTrackerPage() {
                       <button onClick={() => quickProgress(res, 1)} style={{ width: 28, height: 28, borderRadius: 7, border: '1.5px solid var(--border)', background: 'var(--primary-lt)', cursor: 'pointer', fontSize: '.9rem', fontWeight: 700, color: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>+</button>
                     </div>
 
-                    {res.notes && <div style={{ fontSize: '.78rem', color: 'var(--text-muted)', lineHeight: 1.5, background: 'var(--surface-alt)', borderRadius: 8, padding: '.5rem .75rem' }}>{res.notes}</div>}
+                    {res.notes && <div style={{ fontSize: '.78rem', color: 'var(--text-muted)', lineHeight: 1.5, background: 'var(--surface-alt)', borderRadius: 8, padding: '.5rem .75rem' }}><div className="ws-clamp">{res.notes}</div></div>}
 
                     {res.tags?.length > 0 && (
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '.3rem' }}>
@@ -250,15 +230,17 @@ export default function LearningTrackerPage() {
                       </div>
                     )}
 
-                    <div style={{ display: 'flex', gap: '.5rem', paddingTop: '.25rem' }}>
-                      {res.url && <a href={res.url} target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm" style={{ flex: 1, textAlign: 'center' }}>Open ↗</a>}
+                    <div className="ws-card-foot">
+                      {res.url && <a href={res.url} target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm"><ExternalLink size={14} /> Open</a>}
                       <button className="btn btn-ghost btn-sm" onClick={() => setForm({ ...res, tags: (res.tags || []).join(', ') })}>Edit</button>
-                      <button className="btn btn-ghost btn-sm" onClick={() => remove(res.id)} style={{ color: 'var(--error)' }}>Delete</button>
+                      <button className="btn btn-ghost btn-sm" onClick={() => remove(res.id)} style={{ color: 'var(--error)' }} aria-label="Delete resource"><Trash2 size={15} /></button>
                     </div>
                   </div>
                 );
               })}
             </div>
+            <Pagination page={list.page} pages={list.pages} total={list.all.length} pageSize={list.pageSize} onPage={list.setPage} sizes={list.sizes} onSize={list.setPageSize} />
+            </>
           )}
         </div>
       </div>

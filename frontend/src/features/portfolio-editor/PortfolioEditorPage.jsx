@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import DashSidebar from '@/layouts/sidebar/DashSidebar';
+import DashTopbar from '@/layouts/topbar/DashTopbar';
 import { portfolioAPI } from '@/services/api';
 import useLoader from '@/hooks/useLoader';
 import LoadError from '@/components/feedback/LoadError';
@@ -63,7 +64,7 @@ export default function PortfolioEditorPage() {
     <div className="dash-layout">
       <DashSidebar active="portfolio-editor" />
       <div className="dash-main">
-        <header className="dash-topbar"><div className="dash-topbar-title">Portfolio Editor</div></header>
+        <DashTopbar title="Portfolio Editor" />
         <div className="load-error-page"><LoadError error={loadError} onRetry={reload} what="your saved portfolio" /></div>
       </div>
     </div>
@@ -73,6 +74,7 @@ export default function PortfolioEditorPage() {
     <div className="dash-layout">
       <DashSidebar active="portfolio-editor" />
       <div className="dash-main">
+        <DashTopbar title="Portfolio Editor" />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 1, color: 'var(--text-muted)' }}>
           Loading portfolio data…
         </div>
@@ -84,23 +86,18 @@ export default function PortfolioEditorPage() {
     <div className="dash-layout">
       <DashSidebar active="portfolio-editor" />
       <div className="dash-main">
-        <header className="dash-topbar">
-          <div className="dash-topbar-title">Portfolio Editor</div>
-          <div className="dash-topbar-right">
-            <a href="/" target="_blank" rel="noreferrer" aria-label="Preview portfolio" className="btn btn-outline btn-sm">
-              <EyeIcon /> <span className="dash-hide-sm">Preview</span>
-            </a>
-            <button className="btn btn-primary btn-sm" onClick={handleSave} disabled={saving}>
-              {saving ? 'Saving…' : saved ? '✓ Saved!' : <><SaveIcon /> Save All</>}
-            </button>
-          </div>
-        </header>
+        <DashTopbar wide title="Portfolio Editor" subtitle="Changes go live when you save">
+          <a href="/" target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm"><EyeIcon /> Preview</a>
+          <button className="btn btn-primary btn-sm" onClick={handleSave} disabled={saving}>
+            {saving ? 'Saving…' : saved ? '✓ Saved!' : <><SaveIcon /> Save All</>}
+          </button>
+        </DashTopbar>
 
         <div className="dash-content">
           {error && <div className="alert alert-error" style={{ marginBottom: '1rem' }}>{error}</div>}
           {saved && <div className="alert alert-success" style={{ marginBottom: '1rem' }}>✓ Portfolio saved and live at your domain!</div>}
 
-          <div style={{ display: 'flex', gap: '.25rem', borderBottom: '1px solid var(--border)', marginBottom: '1.5rem', overflowX: 'auto' }}>
+          <div className="ws-tabs">
             {TABS.map((t, i) => (
               <button key={t} onClick={() => setTab(i)}
                 style={{

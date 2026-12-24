@@ -1,16 +1,21 @@
 import { useState } from 'react';
 import DashSidebar from '@/layouts/sidebar/DashSidebar';
+import DashTopbar from '@/layouts/topbar/DashTopbar';
+import { CheckCircle2, HelpCircle, Hourglass } from 'lucide-react';
+import ListSkeleton from '@/components/ui/ListSkeleton';
+import ListToolbar from '@/components/ui/ListToolbar';
+import NoResults from '@/components/ui/NoResults';
+import Pagination from '@/components/ui/Pagination';
+import useListView, { SORT_NEWEST, SORT_OLDEST } from '@/hooks/useListView';
+import exportCsv from '@/utils/exportCsv';
+import StatTile from '@/components/ui/StatTile';
+import { askConfirm } from '@/utils/confirm';
 import { interviewAPI } from '@/services/api';
 import useLoader from '@/hooks/useLoader';
 import LoadError from '@/components/feedback/LoadError';
 import { toast } from '@/utils/toast';
 import { isGone, saveErrorText } from '@/utils/apiError';
 
-const PlusIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-  </svg>
-);
 const XIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
     <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
@@ -167,9 +172,6 @@ function IQCard({ q, onToggle, onEdit, onDelete }) {
 
 export default function InterviewPrepPage() {
   const [questions, setQuestions] = useState([]);
-  const [search, setSearch] = useState('');
-  const [category, setCategory] = useState('All');
-  const [difficulty, setDifficulty] = useState('All');
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState(null);
 
@@ -178,12 +180,17 @@ export default function InterviewPrepPage() {
     (res) => setQuestions(res.data.questions || [])
   );
 
-  const filtered = questions.filter((q) => {
-    const matchSearch = !search || q.question.toLowerCase().includes(search.toLowerCase());
-    const matchCat = category === 'All' || q.category === category;
-    const matchDiff = difficulty === 'All' || q.difficulty === difficulty;
-    return matchSearch && matchCat && matchDiff;
+  const list = useListView(questions, {
+    text: (q) => `${q.question} ${q.answer || ''}`,
+    filters: {
+      category: (q, v) => (q.category || 'General') === v,
+      difficulty: (q, v) => q.difficulty === v,
+      show: (q, v) => (v === 'mastered' ? q.is_mastered : v === 'remaining' ? !q.is_mastered : !q.answer?.trim()),
+    },
+    sorts: [SORT_NEWEST, SORT_OLDEST],
   });
+  const categories = [...new Set([...CATEGORIES.filter((c) => c !== 'All'), ...questions.map((q) => q.category || 'General')])];
+  const download = () => exportCsv('interview-questions', list.all, [['Question', (q) => q.question], ['Answer', (q) => q.answer], ['Category', (q) => q.category], ['Level', (q) => q.difficulty], ['Mastered', (q) => (q.is_mastered ? 'Yes' : 'No')]]);
 
   const handleToggle = async (q) => {
     try { await interviewAPI.update(q.id, { is_mastered: !q.is_mastered }); } catch (err) {
@@ -194,7 +201,7 @@ export default function InterviewPrepPage() {
   };
 
   const handleDelete = async (q) => {
-    if (!window.confirm('Delete this question?')) return;
+    if (!(await askConfirm({ title: 'Delete this question?', text: 'This cannot be undone.' }))) return;
     try { await interviewAPI.delete(q.id); } catch (err) {
       if (!isGone(err)) { toast(saveErrorText(err, 'delete')); return; }
     }
@@ -207,71 +214,31 @@ export default function InterviewPrepPage() {
     <div className="dash-layout">
       <DashSidebar active="interview" />
       <div className="dash-main">
-        <header className="dash-topbar">
-          <div className="dash-topbar-title">Interview Prep</div>
-          <div className="dash-topbar-right">
-            <button className="btn btn-primary btn-sm" onClick={() => setShowModal(true)}>
-              <PlusIcon /> Add Question
-            </button>
-          </div>
-        </header>
+        <DashTopbar title="Interview Prep" subtitle="Practise questions and track what you know" add={{ label: 'Add Question', onClick: () => setShowModal(true) }} />
 
         <div className="dash-content">
-          {/* stats strip */}
-          <div style={{ display: 'flex', gap: '1rem', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
-            {[
-              { label: 'Total Questions', val: questions.length, color: 'var(--primary)' },
-              { label: 'Mastered', val: mastered, color: 'var(--success)' },
-              { label: 'Remaining', val: questions.length - mastered, color: 'var(--warn)' },
-            ].map((s) => (
-              <div key={s.label} style={{
-                background: 'var(--surface)', border: '1px solid var(--border)',
-                borderRadius: 'var(--radius-sm)', padding: '.75rem 1.25rem',
-                display: 'flex', alignItems: 'center', gap: '.75rem',
-              }}>
-                <span style={{ fontSize: '1.5rem', fontWeight: 900, color: s.color }}>{s.val}</span>
-                <span style={{ fontSize: '.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>{s.label}</span>
-              </div>
-            ))}
+          <div className="ws-stats is-3">
+            <StatTile unknown={Boolean(error)} icon={HelpCircle} num={questions.length} label="Questions" color="#3b82f6" active={!list.get('show')} onClick={() => list.set('show', '')} />
+            <StatTile unknown={Boolean(error)} icon={CheckCircle2} num={mastered} label="Mastered" color="#10b981" active={list.get('show') === 'mastered'} onClick={() => list.set('show', 'mastered')} />
+            <StatTile unknown={Boolean(error)} icon={Hourglass} num={questions.length - mastered} label="Remaining" color="#f59e0b" active={list.get('show') === 'remaining'} onClick={() => list.set('show', 'remaining')} />
           </div>
 
-          <div className="filter-bar">
-            <input className="form-input" placeholder="Search questions…"
-              value={search} onChange={(e) => setSearch(e.target.value)} style={{ maxWidth: 260 }} />
-            <select className="filter-select" value={category} aria-label="Category" onChange={(e) => setCategory(e.target.value)}>
-              {CATEGORIES.map((c) => <option key={c} value={c}>{c === 'All' ? 'All categories' : c}</option>)}
-            </select>
-            <select className="filter-select" value={difficulty} aria-label="Difficulty" onChange={(e) => setDifficulty(e.target.value)}>
-              {DIFFICULTIES.map((d) => <option key={d} value={d}>{d === 'All' ? 'All levels' : d}</option>)}
-            </select>
-            <span style={{ fontSize: '.8rem', color: 'var(--text-muted)' }}>{filtered.length} question{filtered.length !== 1 ? 's' : ''}</span>
-          </div>
+          {!error && <ListToolbar list={list} placeholder="Search questions" noun="question" onExport={download} filters={[
+            ['category', 'Category', 'All categories', categories.map((c) => [c, c])],
+            ['difficulty', 'Level', 'All levels', DIFFICULTIES.filter((d) => d !== 'All').map((d) => [d, d])],
+            ['show', 'Progress', 'Any progress', [['mastered', 'Mastered'], ['remaining', 'Remaining'], ['unanswered', 'Without an answer']]],
+          ]} />}
 
           {loading ? (
-            <div style={{ textAlign: 'center', padding: '4rem', color: 'var(--text-muted)' }}>Loading…</div>
+            <ListSkeleton rows={5} label="Loading questions" />
           ) : error ? (
             <LoadError error={error} onRetry={load} what="your interview questions" />
-          ) : filtered.length === 0 ? (
-            <div style={{
-              textAlign: 'center', padding: '4rem', color: 'var(--text-muted)',
-              border: '2px dashed var(--border)', borderRadius: 'var(--radius-lg)',
-            }}>
-              <div style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>💡</div>
-              <div style={{ fontWeight: 700, marginBottom: '.5rem' }}>
-                {search || category !== 'All' || difficulty !== 'All' ? 'No questions match your filters' : 'No questions yet'}
-              </div>
-              <div style={{ fontSize: '.85rem', marginBottom: '1.5rem' }}>
-                {questions.length === 0 ? 'Start adding interview questions to prepare for your next role.' : 'Try adjusting your filters.'}
-              </div>
-              {questions.length === 0 && (
-                <button className="btn btn-primary btn-sm" onClick={() => setShowModal(true)}>
-                  <PlusIcon /> Add First Question
-                </button>
-              )}
-            </div>
+          ) : list.all.length === 0 ? (
+            <NoResults icon={HelpCircle} list={list} title="No questions yet" text="Add interview questions to prepare for your next role." action={{ label: 'Add question', onClick: () => setShowModal(true) }} />
           ) : (
+            <>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '.75rem' }}>
-              {filtered.map((q) => (
+              {list.rows.map((q) => (
                 <IQCard key={q.id} q={q}
                   onToggle={handleToggle}
                   onEdit={(item) => setEditing(item)}
@@ -279,6 +246,8 @@ export default function InterviewPrepPage() {
                 />
               ))}
             </div>
+            <Pagination page={list.page} pages={list.pages} total={list.all.length} pageSize={list.pageSize} onPage={list.setPage} sizes={list.sizes} onSize={list.setPageSize} />
+            </>
           )}
         </div>
       </div>

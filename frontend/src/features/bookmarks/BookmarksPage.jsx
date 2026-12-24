@@ -1,5 +1,14 @@
 import { useState } from 'react';
 import DashSidebar from '@/layouts/sidebar/DashSidebar';
+import DashTopbar from '@/layouts/topbar/DashTopbar';
+import { Bookmark, ExternalLink, Trash2 } from 'lucide-react';
+import ListSkeleton from '@/components/ui/ListSkeleton';
+import ListToolbar from '@/components/ui/ListToolbar';
+import NoResults from '@/components/ui/NoResults';
+import Pagination from '@/components/ui/Pagination';
+import useListView, { SORT_NEWEST, SORT_OLDEST, sortByText } from '@/hooks/useListView';
+import exportCsv from '@/utils/exportCsv';
+import { askConfirm } from '@/utils/confirm';
 import { bookmarkAPI } from '@/services/api';
 import useLoader from '@/hooks/useLoader';
 import LoadError from '@/components/feedback/LoadError';
@@ -63,16 +72,16 @@ function BookmarkCard({ bm, onEdit, onDelete }) {
           <div style={{ fontSize: '.72rem', color: 'var(--primary)', fontWeight: 600, marginTop: '.1rem' }}>{domain}</div>
         </div>
       </div>
-      {bm.description && <div style={{ fontSize: '.78rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>{bm.description}</div>}
+      {bm.description && <div className="ws-clamp" style={{ fontSize: '.78rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>{bm.description}</div>}
       {bm.tags?.length > 0 && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '.25rem' }}>
           {bm.tags.map((t) => <span key={t} className="note-tag">{t}</span>)}
         </div>
       )}
-      <div style={{ display: 'flex', gap: '.4rem', paddingTop: '.1rem' }}>
-        <a href={bm.url} target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm" style={{ flex: 1, textAlign: 'center' }}>Open ↗</a>
+      <div className="ws-card-foot">
+        <a href={bm.url} target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm"><ExternalLink size={14} /> Open</a>
         <button className="btn btn-ghost btn-sm" onClick={() => onEdit(bm)}>Edit</button>
-        <button className="btn btn-ghost btn-sm" onClick={() => onDelete(bm.id)} style={{ color: 'var(--error)' }}>✕</button>
+        <button className="btn btn-ghost btn-sm" onClick={() => onDelete(bm.id)} style={{ color: 'var(--error)' }} aria-label="Delete bookmark"><Trash2 size={15} /></button>
       </div>
     </div>
   );
@@ -80,13 +89,17 @@ function BookmarkCard({ bm, onEdit, onDelete }) {
 
 export default function BookmarksPage() {
   const [bookmarks, setBookmarks] = useState([]);
-  const [search, setSearch]       = useState('');
-  const [tagFilter, setTagFilter] = useState('');
   const [form, setForm]           = useState(null);
   const [saving, setSaving]       = useState(false);
 
   const { loading, error, reload } = useLoader(() => bookmarkAPI.getAll(), (r) => setBookmarks(r.data.bookmarks || []));
 
+  const list = useListView(bookmarks, {
+    text: (b) => `${b.title || ''} ${b.url || ''} ${b.description || ''} ${(b.tags || []).join(' ')}`,
+    filters: { tag: (b, tag) => (b.tags || []).includes(tag) },
+    sorts: [SORT_NEWEST, SORT_OLDEST, sortByText('title')],
+  });
+  const download = () => exportCsv('bookmarks', list.all, [['Title', (b) => b.title], ['Link', (b) => b.url], ['Description', (b) => b.description], ['Tags', (b) => b.tags], ['Saved', (b) => b.created_at]]);
   const allTags = [...new Set(bookmarks.flatMap((b) => b.tags || []))].sort();
 
   const save = async () => {
@@ -106,75 +119,40 @@ export default function BookmarksPage() {
   };
 
   const remove = async (id) => {
-    if (!confirm('Delete this bookmark?')) return;
+    if (!(await askConfirm({ title: 'Delete this bookmark?' }))) return;
     try { await bookmarkAPI.delete(id); } catch (err) {
       if (!isGone(err)) { toast(saveErrorText(err, 'delete')); return; }
     }
     setBookmarks((prev) => prev.filter((x) => x.id !== id));
   };
 
-  const filtered = bookmarks.filter((b) => {
-    const q = search.toLowerCase();
-    if (q && !b.title?.toLowerCase().includes(q) && !b.url?.toLowerCase().includes(q) && !b.description?.toLowerCase().includes(q)) return false;
-    if (tagFilter && !(b.tags || []).includes(tagFilter)) return false;
-    return true;
-  });
-
   return (
     <div className="dash-layout">
       <DashSidebar active="bookmarks" />
       <div className="dash-main">
-        <header className="dash-topbar">
-          <div>
-            <div className="dash-topbar-title">Bookmarks</div>
-            <div style={{ fontSize: '.75rem', color: 'var(--text-muted)' }}>{bookmarks.length} bookmarks saved</div>
-          </div>
-          <button className="btn btn-primary btn-sm" onClick={() => setForm({ ...EMPTY })}>+ Add Bookmark</button>
-        </header>
+        <DashTopbar title="Bookmarks" subtitle={`${bookmarks.length} bookmark${bookmarks.length === 1 ? '' : 's'} saved`} add={{ label: 'Add Bookmark', onClick: () => setForm({ ...EMPTY }) }} />
 
         <div className="dash-content">
-          {/* Filters */}
-          <div className="filter-bar" style={{ flexWrap: 'wrap' }}>
-            <input className="form-input" placeholder="Search bookmarks..." value={search} onChange={(e) => setSearch(e.target.value)} style={{ maxWidth: 280 }} />
-            {allTags.length > 0 && (
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '.4rem' }}>
-                <button onClick={() => setTagFilter('')} style={{
-                  padding: '.35rem .75rem', borderRadius: 100, border: '1.5px solid',
-                  borderColor: !tagFilter ? 'var(--primary)' : 'var(--border)',
-                  background: !tagFilter ? 'var(--primary-lt)' : 'transparent',
-                  color: !tagFilter ? 'var(--primary)' : 'var(--text-muted)',
-                  fontWeight: 700, fontSize: '.75rem', cursor: 'pointer', fontFamily: 'inherit',
-                }}>All</button>
-                {allTags.map((t) => (
-                  <button key={t} onClick={() => setTagFilter(tagFilter === t ? '' : t)} style={{
-                    padding: '.35rem .75rem', borderRadius: 100, border: '1.5px solid',
-                    borderColor: tagFilter === t ? 'var(--primary)' : 'var(--border)',
-                    background: tagFilter === t ? 'var(--primary-lt)' : 'transparent',
-                    color: tagFilter === t ? 'var(--primary)' : 'var(--text-muted)',
-                    fontWeight: 700, fontSize: '.75rem', cursor: 'pointer', fontFamily: 'inherit',
-                  }}>{t}</button>
-                ))}
-              </div>
-            )}
-          </div>
+          {!error && <ListToolbar list={list} placeholder="Search bookmarks" noun="bookmark" onExport={download} filters={[
+            ['tag', 'Tag', 'All tags', allTags.map((t) => [t, t])],
+          ]} />}
 
           {loading ? (
-            <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-muted)' }}>Loading…</div>
+            <ListSkeleton cards rows={6} label="Loading bookmarks" />
           ) : error ? (
             <LoadError error={error} onRetry={reload} what="your bookmarks" />
-          ) : filtered.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '4rem', color: 'var(--text-muted)' }}>
-              <div style={{ fontSize: '2.5rem', marginBottom: '.75rem' }}>🔖</div>
-              <div style={{ fontWeight: 700, marginBottom: '.375rem' }}>{search || tagFilter ? 'No bookmarks match' : 'No bookmarks yet'}</div>
-              <div style={{ fontSize: '.85rem' }}>{search || tagFilter ? 'Try a different search or tag' : 'Add your first bookmark!'}</div>
-            </div>
+          ) : list.all.length === 0 ? (
+            <NoResults icon={Bookmark} list={list} title="No bookmarks yet" text="Save links you want to find again." action={{ label: 'Add bookmark', onClick: () => setForm({ ...EMPTY }) }} />
           ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(280px,1fr))', gap: '1rem' }}>
-              {filtered.map((bm) => {
+            <>
+            <div className="ws-card-grid">
+              {list.rows.map((bm) => {
                 try { return <BookmarkCard key={bm.id} bm={bm} onEdit={(b) => setForm({ ...b, tags: (b.tags || []).join(', ') })} onDelete={remove} />; }
                 catch { return null; }
               })}
             </div>
+            <Pagination page={list.page} pages={list.pages} total={list.all.length} pageSize={list.pageSize} onPage={list.setPage} sizes={list.sizes} onSize={list.setPageSize} />
+            </>
           )}
         </div>
       </div>

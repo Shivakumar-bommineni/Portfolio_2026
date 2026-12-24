@@ -29,7 +29,8 @@ try {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const clickAction = event.notification.data?.click_action || '/notifications';
+  const link = event.notification.data?.click_action || '';
+  const clickAction = /^\/(?!\/)/.test(link) ? link : '/notifications'; // only pages of this site
 
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {

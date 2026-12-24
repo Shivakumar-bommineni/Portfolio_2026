@@ -2,6 +2,7 @@
 const { query } = require('../config/database');
 const { isMailConfigured, sendContactEmail } = require('../services/mailService');
 const { wrapAll } = require('../utils/asyncHandler');
+const { pageOf, sizeOf, searchOf, sinceOf } = require('../utils/listQuery');
 
 const PAGE_SIZE = 20;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -26,18 +27,26 @@ const deliverByEmail = async (msg) => {
   return { status, error };
 };
 
+/** ?page, ?size, ?filter=unread, ?since=days, ?search=text in the name, email or message. */
 const list = async (req, res) => {
-  const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
-  const [items, counts] = await Promise.all([
+  const page = pageOf(req.query);
+  const pageSize = sizeOf(req.query.size, PAGE_SIZE);
+  // All conditions are always in the query; one that is not used is simply true
+  const where = `WHERE (NOT $1::boolean OR NOT is_read)
+    AND ($2::text = '' OR name ILIKE $2 OR email ILIKE $2 OR message ILIKE $2)
+    AND ($3::int IS NULL OR created_at >= NOW() - $3::int * INTERVAL '1 day')`;
+  const match = [req.query.filter === 'unread', searchOf(req.query), sinceOf(req.query)];
+  const [items, found, counts] = await Promise.all([
     query(
       `SELECT id, name, email, message, is_read, email_status, email_error, created_at
-         FROM contact_messages ORDER BY created_at DESC LIMIT $1 OFFSET $2`,
-      [PAGE_SIZE, (page - 1) * PAGE_SIZE]
+         FROM contact_messages ${where} ORDER BY created_at DESC, id LIMIT $4 OFFSET $5`,
+      [...match, pageSize, (page - 1) * pageSize]
     ),
-    query('SELECT COUNT(*)::int AS total, COUNT(*) FILTER (WHERE NOT is_read)::int AS unread FROM contact_messages'),
+    query(`SELECT COUNT(*)::int AS total FROM contact_messages ${where}`, match),
+    query('SELECT COUNT(*)::int AS unread FROM contact_messages WHERE NOT is_read'),
   ]);
-  const { total, unread } = counts.rows[0];
-  res.json({ success: true, messages: items.rows, page, total, unread, totalPages: Math.max(Math.ceil(total / PAGE_SIZE), 1) });
+  const { total } = found.rows[0];
+  res.json({ success: true, messages: items.rows, page, pageSize, total, unread: counts.rows[0].unread, totalPages: Math.max(Math.ceil(total / pageSize), 1), canFilter: true });
 };
 
 const markRead = async (req, res) => {

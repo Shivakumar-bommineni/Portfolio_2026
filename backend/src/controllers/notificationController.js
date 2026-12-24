@@ -1,5 +1,6 @@
 const { pool } = require('../config/database');
 const { createAndSendNotification } = require('../services/notificationService');
+const { searchOf, sinceOf } = require('../utils/listQuery');
 
 // GET /api/notifications
 async function getNotifications(req, res) {
@@ -30,6 +31,17 @@ async function getNotifications(req, res) {
       conditions.push(`type = $${values.length}`);
     }
 
+    const search = searchOf(req.query);
+    if (search) {
+      values.push(search);
+      conditions.push(`(title ILIKE $${values.length} OR message ILIKE $${values.length})`);
+    }
+    const since = sinceOf(req.query);
+    if (since !== null) {
+      values.push(since);
+      conditions.push(`created_at >= NOW() - $${values.length}::int * INTERVAL '1 day'`);
+    }
+
     const whereClause = conditions.join(' AND ');
     const dataQuery = `
       SELECT * FROM notifications 
@@ -50,6 +62,7 @@ async function getNotifications(req, res) {
       total: countResult.rows[0].total,
       page: Number(page),
       pageSize: Number(pageSize),
+      canFilter: true,
     });
   } catch (error) {
     console.error('getNotifications error:', error);

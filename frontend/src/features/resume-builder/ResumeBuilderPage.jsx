@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import DashSidebar from '@/layouts/sidebar/DashSidebar';
+import DashTopbar from '@/layouts/topbar/DashTopbar';
+import { Download, RotateCcw } from 'lucide-react';
 import { resumeAPI } from '@/services/api';
 import useLoader from '@/hooks/useLoader';
 import LoadError from '@/components/feedback/LoadError';
@@ -175,7 +177,7 @@ export default function ResumeBuilderPage() {
     <div className="dash-layout">
       <DashSidebar active="resume" />
       <div className="dash-main">
-        <header className="dash-topbar"><div className="dash-topbar-title">Resume Builder</div></header>
+        <DashTopbar title="Resume Builder" />
         <div className="load-error-page"><LoadError error={loadError} onRetry={reload} what="your saved resume" /></div>
       </div>
     </div>
@@ -185,6 +187,7 @@ export default function ResumeBuilderPage() {
     <div className="dash-layout">
       <DashSidebar active="resume" />
       <div className="dash-main">
+        <DashTopbar title="Resume Builder" />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 1, color: 'var(--text-muted)' }}>
           Loading resume…
         </div>
@@ -224,33 +227,27 @@ export default function ResumeBuilderPage() {
   return (
     <div className="dash-layout">
       <DashSidebar active="resume" />
-      <div className="dash-main" style={{ display: 'flex', flexDirection: 'column', height: '100vh', minWidth: 0 }}>
-        <header className="dash-topbar dash-topbar-auto">
-          <div className="dash-topbar-title">Resume Builder</div>
-          <div className="dash-topbar-right dash-tools">
-            {error && <span role="alert" style={{ fontSize: '.8rem', color: 'var(--error)' }}>{error}</span>}
-            {saved && <span style={{ fontSize: '.8rem', color: 'var(--success)', fontWeight: 600 }}>✓ Saved</span>}
-            {!saved && dirty && <span style={{ fontSize: '.78rem', color: 'var(--warn)', fontWeight: 700 }}>● Unsaved changes</span>}
-            {confirmReset ? (
-              <span style={{ display: 'inline-flex', gap: '.35rem', alignItems: 'center', fontSize: '.78rem' }}>
-                Replace with default?
-                <button className="btn btn-outline btn-sm" onClick={doReset}>Yes, reset</button>
-                <button className="btn btn-outline btn-sm" onClick={() => setConfirmReset(false)}>Cancel</button>
-              </span>
-            ) : (
-              <button className="btn btn-outline btn-sm" onClick={() => setConfirmReset(true)} title="Load the default resume text">↺ Reset to default</button>
-            )}
-            <button className="btn btn-outline btn-sm" onClick={handleDownload} disabled={pdfBusy} title="Download a text-based PDF (same file visitors get from the portfolio, once saved)">
-              {pdfBusy ? 'Creating…' : '⬇ Download PDF'}
-            </button>
-            <button className="btn btn-outline btn-sm" onClick={handlePrint}>
-              <PrintIcon /> Print
-            </button>
-            <button className="btn btn-primary btn-sm" onClick={handleSave} disabled={saving}>
-              {saving ? 'Saving…' : <><SaveIcon /> Save</>}
-            </button>
-          </div>
-        </header>
+      <div className="dash-main" style={{ display: 'flex', flexDirection: 'column', height: '100dvh', minWidth: 0 }}>
+        <DashTopbar wide title="Resume Builder" subtitle={error ? <span role="alert" style={{ color: 'var(--error)' }}>{error}</span>
+          : saved ? <span style={{ color: 'var(--success)' }}>✓ Saved</span>
+          : dirty ? <span style={{ color: 'var(--warn)' }}>● Unsaved changes</span> : 'Edit and preview your resume'}>
+          {confirmReset ? (
+            <span className="ws-inline-ask">
+              Replace with default?
+              <button className="btn btn-secondary btn-sm" onClick={doReset}>Yes, reset</button>
+              <button className="btn btn-secondary btn-sm" onClick={() => setConfirmReset(false)}>Cancel</button>
+            </span>
+          ) : (
+            <>
+              <button className="btn btn-secondary btn-sm" onClick={() => setConfirmReset(true)} title="Load the default resume text"><RotateCcw size={14} /> Reset</button>
+              <button className="btn btn-secondary btn-sm" onClick={handleDownload} disabled={pdfBusy} title="Download a text-based PDF (same file visitors get from the portfolio, once saved)">
+                <Download size={14} /> {pdfBusy ? 'Creating…' : 'PDF'}
+              </button>
+              <button className="btn btn-secondary btn-sm" onClick={handlePrint}><PrintIcon /> Print</button>
+            </>
+          )}
+          <button className="btn btn-primary btn-sm" onClick={handleSave} disabled={saving}>{saving ? 'Saving…' : <><SaveIcon /> Save</>}</button>
+        </DashTopbar>
 
         {legacy && (
           <div role="status" style={{ display: 'flex', flexWrap: 'wrap', gap: '.6rem', alignItems: 'center', padding: '.6rem 1rem', background: 'var(--primary-lt)', borderBottom: '1px solid var(--border)', fontSize: '.8rem' }}>

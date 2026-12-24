@@ -1,16 +1,20 @@
 import { useState } from 'react';
+import { StickyNote } from 'lucide-react';
 import DashSidebar from '@/layouts/sidebar/DashSidebar';
+import DashTopbar from '@/layouts/topbar/DashTopbar';
+import ListSkeleton from '@/components/ui/ListSkeleton';
+import ListToolbar from '@/components/ui/ListToolbar';
+import NoResults from '@/components/ui/NoResults';
+import Pagination from '@/components/ui/Pagination';
+import useListView, { SORT_NEWEST, SORT_OLDEST, sortByText } from '@/hooks/useListView';
+import exportCsv from '@/utils/exportCsv';
+import { askConfirm } from '@/utils/confirm';
 import { notesAPI } from '@/services/api';
 import useLoader from '@/hooks/useLoader';
 import LoadError from '@/components/feedback/LoadError';
 import { toast } from '@/utils/toast';
 import { isGone, saveErrorText } from '@/utils/apiError';
 
-const PlusIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-  </svg>
-);
 const EditIcon = () => (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
     <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
@@ -100,7 +104,7 @@ function ViewModal({ note, onClose, onEdit, onDelete }) {
   const [deleting, setDeleting] = useState(false);
 
   const handleDelete = async () => {
-    if (!window.confirm('Delete this note? This cannot be undone.')) return;
+    if (!(await askConfirm({ title: 'Delete this note?', text: 'This cannot be undone.' }))) return;
     setDeleting(true);
     try {
       await notesAPI.delete(note.id);
@@ -157,72 +161,48 @@ function ViewModal({ note, onClose, onEdit, onDelete }) {
 
 export default function NotesPage() {
   const [notes, setNotes] = useState([]);
-  const [search, setSearch] = useState('');
   const [showNew, setShowNew] = useState(false);
   const [viewing, setViewing] = useState(null);
   const [editing, setEditing] = useState(null);
 
   const { loading, error, reload: load } = useLoader(
-    () => notesAPI.getAll({ search }),
-    (res) => setNotes(res.data.notes || []),
-    [search]
+    () => notesAPI.getAll(),
+    (res) => setNotes(res.data.notes || [])
   );
 
-  const filtered = notes.filter((n) =>
-    !search || n.title.toLowerCase().includes(search.toLowerCase()) || (n.tags || []).some((t) => t.toLowerCase().includes(search.toLowerCase()))
-  );
+  const list = useListView(notes, {
+    text: (n) => `${n.title} ${n.content || ''} ${(n.tags || []).join(' ')}`,
+    filters: { tag: (n, tag) => (n.tags || []).includes(tag) },
+    sorts: [SORT_NEWEST, SORT_OLDEST, sortByText('title', 'Title A–Z')],
+  });
+  const tags = [...new Set(notes.flatMap((n) => n.tags || []))].sort();
+  const download = () => exportCsv('notes', list.all, [['Title', (n) => n.title], ['Note', (n) => n.content], ['Tags', (n) => n.tags], ['Created', (n) => n.created_at]]);
 
   return (
     <div className="dash-layout">
       <DashSidebar active="notes" />
       <div className="dash-main">
-        <header className="dash-topbar">
-          <div className="dash-topbar-title">Notes</div>
-          <div className="dash-topbar-right">
-            <button className="btn btn-primary btn-sm" onClick={() => setShowNew(true)}>
-              <PlusIcon /> New Note
-            </button>
-          </div>
-        </header>
+        <DashTopbar title="Notes" subtitle="Snippets, ideas and drafts" add={{ label: 'New Note', onClick: () => setShowNew(true) }} />
 
         <div className="dash-content">
-          <div className="filter-bar">
-            <input className="form-input" placeholder="Search notes or tags…"
-              value={search} onChange={(e) => setSearch(e.target.value)} style={{ maxWidth: 300 }} />
-            <span style={{ fontSize: '.82rem', color: 'var(--text-muted)' }}>
-              {filtered.length} note{filtered.length !== 1 ? 's' : ''}
-            </span>
-          </div>
+          {!error && <ListToolbar list={list} placeholder="Search notes or tags" noun="note" onExport={download} filters={[
+            ['tag', 'Tag', 'All tags', tags.map((t) => [t, t])],
+          ]} />}
 
           {loading ? (
-            <div style={{ textAlign: 'center', padding: '4rem', color: 'var(--text-muted)' }}>Loading…</div>
+            <ListSkeleton cards rows={6} label="Loading notes" />
           ) : error ? (
             <LoadError error={error} onRetry={load} what="your notes" />
-          ) : filtered.length === 0 ? (
-            <div style={{
-              textAlign: 'center', padding: '4rem', color: 'var(--text-muted)',
-              border: '2px dashed var(--border)', borderRadius: 'var(--radius-lg)',
-            }}>
-              <div style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>📝</div>
-              <div style={{ fontWeight: 700, marginBottom: '.5rem' }}>
-                {search ? 'No notes match your search' : 'No notes yet'}
-              </div>
-              <div style={{ fontSize: '.85rem', marginBottom: '1.5rem' }}>
-                {search ? 'Try a different keyword.' : 'Create your first note to get started.'}
-              </div>
-              {!search && (
-                <button className="btn btn-primary btn-sm" onClick={() => setShowNew(true)}>
-                  <PlusIcon /> Create Note
-                </button>
-              )}
-            </div>
+          ) : list.all.length === 0 ? (
+            <NoResults icon={StickyNote} list={list} title="No notes yet" text="Create your first note to get started." action={{ label: 'Create note', onClick: () => setShowNew(true) }} />
           ) : (
+            <>
             <div className="notes-grid">
-              {filtered.map((note) => (
+              {list.rows.map((note) => (
                 <div key={note.id} className="note-card" onClick={() => setViewing(note)}>
-                  <div className="note-title">{note.title}</div>
+                  <div className="note-title ws-cut">{note.title}</div>
                   {note.content && (
-                    <div className="note-preview">{note.content.slice(0, 120)}{note.content.length > 120 ? '…' : ''}</div>
+                    <div className="note-preview ws-clamp is-3">{note.content.slice(0, 700)}</div>
                   )}
                   {note.tags?.length > 0 && (
                     <div className="note-tags">
@@ -233,6 +213,8 @@ export default function NotesPage() {
                 </div>
               ))}
             </div>
+            <Pagination page={list.page} pages={list.pages} total={list.all.length} pageSize={list.pageSize} onPage={list.setPage} sizes={list.sizes} onSize={list.setPageSize} />
+            </>
           )}
         </div>
       </div>

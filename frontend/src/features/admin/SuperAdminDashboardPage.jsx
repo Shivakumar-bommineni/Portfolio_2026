@@ -6,6 +6,7 @@ import useLoader from '@/hooks/useLoader';
 import LoadError from '@/components/feedback/LoadError';
 import { toast } from '@/utils/toast';
 import { saveErrorText } from '@/utils/apiError';
+import { askConfirm } from '@/utils/confirm';
 
 const TAB = { OVERVIEW: 'overview', ADMINS: 'admins', USERS: 'users', LOGS: 'logs' };
 
@@ -80,7 +81,7 @@ export default function SuperAdminDashboardPage() {
     loadAdmins();
   };
   const handleDeleteAdmin = async (id, name) => {
-    if (!window.confirm(`Delete admin "${name}"? This cannot be undone.`)) return;
+    if (!(await askConfirm({ title: `Delete admin "${name}"?`, text: 'This cannot be undone.' }))) return;
     try { await superAdminAPI.deleteAdmin(id); } catch (err) { toast(saveErrorText(err, 'delete the admin')); return; }
     loadAdmins();
   };

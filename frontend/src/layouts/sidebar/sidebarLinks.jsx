@@ -1,7 +1,10 @@
-/** The menu of the workspace sidebar. Add or remove a page here (its route is in routes/AppRoutes.jsx). */
+/**
+ * The menu of the workspace: the sidebar, and the bottom bar on phones. Add or remove a page here (its route is in routes/AppRoutes.jsx).
+ * tab: true shows the page as one of the four phone tabs, `short` is its label there; the other pages are under "More".
+ */
 export const NAV_ITEMS = [
   {
-    key: 'home', to: '/dashboard', label: 'Dashboard',
+    key: 'home', to: '/dashboard', label: 'Dashboard', short: 'Home', tab: true,
     icon: (
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
         <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
@@ -10,7 +13,7 @@ export const NAV_ITEMS = [
     ),
   },
   {
-    key: 'messages', to: '/messages', label: 'Messages', ownerOnly: true,
+    key: 'messages', to: '/messages', label: 'Messages', tab: true, ownerOnly: true,
     icon: (
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
         <rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22 6 12 13 2 6"/>
@@ -26,7 +29,7 @@ export const NAV_ITEMS = [
     ),
   },
   {
-    key: 'notes', to: '/notes', label: 'Notes',
+    key: 'notes', to: '/notes', label: 'Notes', tab: true,
     icon: (
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
         <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/>
@@ -71,7 +74,7 @@ export const NAV_ITEMS = [
     ),
   },
   {
-    key: 'todos', to: '/todos', label: 'Todo Board',
+    key: 'todos', to: '/todos', label: 'Todo Board', short: 'Todos', tab: true,
     icon: (
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
         <polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
@@ -104,6 +107,9 @@ export const NAV_ITEMS = [
     ),
   },
 ];
+
+/** The menu items this user may open. */
+export const visibleNavItems = (user) => NAV_ITEMS.filter((item) => !item.ownerOnly || user?.role === 'super_admin');
 
 /** "Quick Links" at the bottom of the menu. */
 export const DEV_LINKS = [

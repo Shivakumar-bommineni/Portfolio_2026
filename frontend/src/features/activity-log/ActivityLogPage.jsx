@@ -1,14 +1,37 @@
 import { useState } from 'react';
+import { History, KeyRound, LogIn, LogOut, Pencil, Plus, RefreshCw, ShieldAlert, Trash2 } from 'lucide-react';
 import DashSidebar from '@/layouts/sidebar/DashSidebar';
+import DashTopbar from '@/layouts/topbar/DashTopbar';
 import api from '@/services/httpClient';
 import useLoader from '@/hooks/useLoader';
+import useServerList, { PERIODS } from '@/hooks/useServerList';
+import useMediaQuery, { PHONE } from '@/hooks/useMediaQuery';
 import LoadError from '@/components/feedback/LoadError';
+import ListSkeleton from '@/components/ui/ListSkeleton';
+import NoResults from '@/components/ui/NoResults';
+import Pagination from '@/components/ui/Pagination';
+import FilterPanel from '@/components/ui/FilterPanel';
+import { fullDate, timeAgo } from '@/utils/timeAgo';
 
+const PAGE_SIZE = 25;
+const TYPES = [['alerts', 'Alerts'], ['signins', 'Sign-ins'], ['changes', 'Changes']]; // the server sorts them, see getAuditLogs
 const ALERTS = ['LOGIN_FAILED', 'ACCOUNT_LOCKED', 'LOGIN_BLOCKED_OTHER_DEVICE', 'CHANGE_PASSWORD_FAILED'];
 
 const label = (action) => {
   const text = action.replace(/_/g, ' ').toLowerCase();
   return text.charAt(0).toUpperCase() + text.slice(1);
+};
+
+/** Icon and colour of an activity. */
+const lookOf = (action) => {
+  if (ALERTS.includes(action)) return [ShieldAlert, '#ef4444'];
+  if (/PASSWORD/.test(action)) return [KeyRound, '#f59e0b'];
+  if (/LOGOUT|SIGN_OUT/.test(action)) return [LogOut, '#64748b'];
+  if (/LOGIN|SESSION/.test(action)) return [LogIn, '#10b981'];
+  if (/DELETE|REMOVE/.test(action)) return [Trash2, '#ef4444'];
+  if (/CREATE|ADD/.test(action)) return [Plus, '#3b82f6'];
+  if (/UPDATE|EDIT|SAVE/.test(action)) return [Pencil, '#8b5cf6'];
+  return [History, '#3b82f6'];
 };
 
 /** "…Windows NT 10.0…Chrome/…" → "Chrome on Windows"; names the app already made are kept. */
@@ -19,67 +42,95 @@ const device = (text = '') => {
   return `${browser} on ${os}`;
 };
 
-const cell = { padding: '.7rem 1rem', textAlign: 'left', whiteSpace: 'nowrap' };
+function Activity({ action }) {
+  const [Icon, tone] = lookOf(action);
+  return (
+    <span className="log-name">
+      <span className="ws-tile" style={{ '--tone': tone }} aria-hidden="true"><Icon size={16} /></span>
+      <b className={ALERTS.includes(action) ? 'is-alert' : ''}>{label(action)}</b>
+    </span>
+  );
+}
+
+function PhoneList({ logs }) {
+  return (
+    <ul className="log-list">
+      {logs.map((l) => (
+        <li key={l.id}>
+          <div className="log-top"><Activity action={l.action} /><time dateTime={l.created_at} title={fullDate(l.created_at)}>{timeAgo(l.created_at)}</time></div>
+          <div className="log-more">{l.actor_name || 'Unknown visitor'} · {device(l.details?.device)}</div>
+          <div className="log-more">{fullDate(l.created_at)}{l.ip_address && ` · IP ${l.ip_address}`}</div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Table({ logs }) {
+  return (
+    <div className="log-table">
+      <table>
+        <thead><tr>{['Activity', 'Who', 'Device', 'IP address', 'When'].map((h) => <th key={h}>{h}</th>)}</tr></thead>
+        <tbody>
+          {logs.map((l) => (
+            <tr key={l.id}>
+              <td><Activity action={l.action} /></td>
+              <td>{l.actor_name || 'Unknown visitor'}</td>
+              <td>{device(l.details?.device)}</td>
+              <td className="is-num">{l.ip_address || '—'}</td>
+              <td className="is-num">{fullDate(l.created_at)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
 
 export default function ActivityLogPage() {
-  const [page, setPage] = useState(1);
+  const phone = useMediaQuery(PHONE);
+  const list = useServerList(['type', 'since'], PAGE_SIZE);
   const [logs, setLogs] = useState([]);
-  const [totalPages, setTotalPages] = useState(1);
+  const [info, setInfo] = useState({ total: 0, totalPages: 1, canFilter: false });
   const { loading, error, reload } = useLoader(
-    () => api.get('/super-admin/audit-logs', { params: { page, limit: 25 } }),
-    (res) => { setLogs(res.data.logs || []); setTotalPages(res.data.totalPages || 1); },
-    [page],
+    () => api.get('/super-admin/audit-logs', { params: { ...list.query, limit: list.size } }),
+    (res) => { setLogs(res.data.logs || []); setInfo({ total: res.data.total || 0, totalPages: res.data.totalPages || 1, canFilter: Boolean(res.data.canFilter) }); },
+    [list.queryKey],
   );
+
+  const filters = [
+    { name: 'Kind', all: 'All activity', options: TYPES, value: list.get('type'), onChange: (v) => list.set('type', v) },
+    { name: 'Period', all: 'Any time', options: PERIODS, value: list.get('since'), onChange: (v) => list.set('since', v) },
+  ];
 
   return (
     <div className="dash-layout">
       <DashSidebar active="activity" />
       <div className="dash-main">
-        <header className="dash-topbar">
-          <div className="dash-topbar-title">Activity Log</div>
-          <div className="dash-topbar-right">
-            <button type="button" className="btn btn-secondary btn-sm" onClick={reload} disabled={loading}>Refresh</button>
-          </div>
-        </header>
+        <DashTopbar title="Activity Log" subtitle="Sign-ins and changes, kept for 90 days">
+          <button type="button" className="ws-icon-btn has-border" onClick={reload} disabled={loading} aria-label="Refresh activity" title="Refresh">
+            <RefreshCw size={17} className={loading ? 'ws-spin' : ''} />
+          </button>
+        </DashTopbar>
 
-        <div style={{ padding: '1.5rem' }}>
-          <p style={{ color: 'var(--text-muted)', fontSize: '.85rem', marginTop: 0 }}>
-            Sign-ins and changes on your account, kept for 90 days.
-          </p>
-          <div className="info-card" style={{ overflowX: 'auto' }}>
-            {loading && logs.length === 0 ? (
-              <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>Loading…</div>
-            ) : error ? (
-              <LoadError error={error} onRetry={reload} what="the activity log" />
-            ) : logs.length === 0 ? (
-              <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>No activity yet.</div>
-            ) : (
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '.85rem' }}>
-                <thead>
-                  <tr style={{ borderBottom: '2px solid var(--border)', color: 'var(--text-muted)' }}>
-                    {['When', 'Activity', 'Who', 'Device', 'IP address'].map((h) => <th key={h} style={cell}>{h}</th>)}
-                  </tr>
-                </thead>
-                <tbody>
-                  {logs.map((l) => (
-                    <tr key={l.id} style={{ borderBottom: '1px solid var(--border)' }}>
-                      <td style={cell}>{new Date(l.created_at).toLocaleString('en-IN')}</td>
-                      <td style={{ ...cell, fontWeight: 700, color: ALERTS.includes(l.action) ? 'var(--error)' : 'var(--text)' }}>{label(l.action)}</td>
-                      <td style={cell}>{l.actor_name || 'Unknown visitor'}</td>
-                      <td style={cell}>{device(l.details?.device)}</td>
-                      <td style={cell}>{l.ip_address || '—'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </div>
+        <div className="dash-content">
+          {info.canFilter && (
+            <FilterPanel search={{ value: list.search, onChange: list.setSearch, placeholder: 'Search activity, person, device or IP' }} filters={filters}
+              result={`${info.total.toLocaleString('en-IN')} entr${info.total === 1 ? 'y' : 'ies'}`} onClear={list.clear} />
+          )}
 
-          <div style={{ display: 'flex', gap: '.75rem', justifyContent: 'center', alignItems: 'center', marginTop: '1rem' }}>
-            <button type="button" className="btn btn-secondary btn-sm" disabled={page <= 1 || loading} onClick={() => setPage(page - 1)}>Newer</button>
-            <span style={{ fontSize: '.8rem', color: 'var(--text-muted)' }}>Page {page} of {totalPages}</span>
-            <button type="button" className="btn btn-secondary btn-sm" disabled={page >= totalPages || loading} onClick={() => setPage(page + 1)}>Older</button>
-          </div>
+          {loading && logs.length === 0 ? (
+            <ListSkeleton rows={6} label="Loading activity" />
+          ) : error ? (
+            <LoadError error={error} onRetry={reload} what="the activity log" />
+          ) : logs.length === 0 ? (
+            <NoResults icon={History} list={list} title="No activity yet" text="Sign-ins and changes on your account show here." />
+          ) : (
+            <div className="ws-box">
+              {phone ? <PhoneList logs={logs} /> : <Table logs={logs} />}
+              <Pagination page={list.page} pages={info.totalPages} total={info.total} pageSize={list.size} onPage={list.setPage} sizes={[25, 50, 100]} onSize={list.setSize} disabled={loading} />
+            </div>
+          )}
         </div>
       </div>
     </div>
