@@ -1,124 +1,108 @@
 import React from 'react';
+import { isChunkError } from '../utils/chunkError';
 
+const CSS = `
+.err-screen{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;background:var(--bg,#0a0f1e);color:var(--text,#f1f5f9);font-family:'Inter',system-ui,sans-serif}
+.err-card{width:100%;max-width:480px;padding:clamp(24px,6vw,40px);text-align:center;background:var(--surface,#111827);border:1px solid var(--border,#1f2937);border-radius:20px;box-shadow:0 24px 60px rgba(2,6,23,.25)}
+.err-icon{width:60px;height:60px;margin:0 auto 20px;display:grid;place-items:center;border-radius:18px;color:#fff;background:linear-gradient(135deg,#2563eb,#7c3aed)}
+.err-card h1{margin:0 0 10px;font-size:1.35rem;font-weight:800;letter-spacing:-.02em;color:inherit}
+.err-card p{margin:0 0 24px;font-size:.95rem;line-height:1.6;color:var(--text-sec,#cbd5e1)}
+.err-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.err-actions button{flex:1 1 150px;min-height:44px;padding:10px 18px;border-radius:12px;font:inherit;font-size:.9rem;font-weight:700;cursor:pointer;color:var(--text,#f1f5f9);background:transparent;border:1px solid var(--border,#334155)}
+.err-actions .is-main{color:#fff;border-color:transparent;background:linear-gradient(135deg,#2563eb,#7c3aed)}
+.err-actions button:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
+.err-dev{margin-top:20px;text-align:left;font-size:.75rem;color:var(--text-muted,#94a3b8)}
+.err-dev pre{max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.err-section{max-width:640px;margin:32px auto;padding:20px 24px;text-align:center;font-size:.9rem;color:var(--text-sec,#cbd5e1);border:1px dashed var(--border,#334155);border-radius:14px}
+`;
+
+// Things saved in the browser that could make the portfolio fail again on every visit.
+const forgetSavedView = () => {
+  try {
+    localStorage.removeItem('portfolio_mode');
+    localStorage.removeItem('pf_public_config');
+  } catch { /* storage blocked */ }
+};
+
+/**
+ * Catches a crash while drawing the page, so one broken part never leaves a blank site.
+ *   level="page" (default)  full friendly screen
+ *   level="section"         a small note in place of the section
+ *   fallback                own replacement; use {null} for decoration that can simply disappear
+ *   resetKey                when it changes (e.g. the route) the boundary tries again
+ * Works outside the router and theme, so it uses no hooks and has colour fallbacks.
+ */
 export default class ErrorBoundary extends React.Component {
-  constructor(props) {
-    super(props);
-    this.state = { hasError: false, error: null, errorInfo: null };
-  }
+  state = { error: null, stack: '' };
 
   static getDerivedStateFromError(error) {
-    return { hasError: true, error };
+    return { error: error || new Error('Unknown error') };
   }
 
-  componentDidCatch(error, errorInfo) {
-    console.error("ErrorBoundary caught an error:", error, errorInfo);
-    this.setState({ error, errorInfo });
+  componentDidCatch(error, info) {
+    console.error('Something failed while drawing the page:', error, info?.componentStack);
+    this.setState({ stack: info?.componentStack || '' });
+    this.props.onError?.(error);
   }
+
+  componentDidUpdate(prev) {
+    if (this.state.error && prev.resetKey !== this.props.resetKey) this.reset();
+  }
+
+  reset = () => this.setState({ error: null, stack: '' });
+
+  goHome = () => {
+    forgetSavedView();
+    window.location.assign('/');
+  };
 
   render() {
-    if (this.state.hasError) {
+    const { error, stack } = this.state;
+    const { children, fallback, level = 'page' } = this.props;
+    if (!error) return children;
+    if (fallback !== undefined) return typeof fallback === 'function' ? fallback(this.reset) : fallback;
+    if (level === 'section') {
       return (
-        <div style={{
-          minHeight: '100vh',
-          background: '#0a0a14',
-          color: '#ffffff',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: '24px',
-          fontFamily: "'JetBrains Mono', monospace",
-        }}>
-          <div style={{
-            maxWidth: '750px',
-            width: '100%',
-            background: 'rgba(20, 15, 30, 0.95)',
-            border: '1px solid #ff2e5b',
-            borderRadius: '12px',
-            padding: '32px',
-            boxShadow: '0 0 40px rgba(255, 46, 91, 0.4)',
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
-              <span style={{ fontSize: '1.5rem', color: '#ff2e5b' }}>⚠️</span>
-              <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#ff2e5b', margin: 0 }}>
-                CRITICAL APPLICATION ERROR
-              </h2>
-            </div>
-            
-            <p style={{ color: '#94a3b8', fontSize: '0.85rem', marginBottom: '16px', lineHeight: 1.6 }}>
-              A runtime exception occurred in the component hierarchy. Error details:
-            </p>
-
-            <pre style={{
-              background: 'rgba(255, 46, 91, 0.08)',
-              border: '1px solid rgba(255, 46, 91, 0.25)',
-              padding: '16px',
-              borderRadius: '8px',
-              color: '#ff4d76',
-              fontSize: '0.82rem',
-              overflowX: 'auto',
-              whiteSpace: 'pre-wrap',
-              marginBottom: '16px',
-            }}>
-              {this.state.error?.toString()}
-            </pre>
-
-            {this.state.errorInfo?.componentStack && (
-              <pre style={{
-                background: 'rgba(0, 0, 0, 0.5)',
-                padding: '14px',
-                borderRadius: '8px',
-                color: '#64748b',
-                fontSize: '0.72rem',
-                overflowX: 'auto',
-                whiteSpace: 'pre-wrap',
-                maxHeight: '200px',
-                marginBottom: '20px',
-              }}>
-                {this.state.errorInfo.componentStack}
-              </pre>
-            )}
-
-            <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-              <button
-                onClick={() => {
-                  localStorage.removeItem('portfolio_mode');
-                  window.location.href = '/';
-                }}
-                style={{
-                  background: 'linear-gradient(135deg, #ff2e5b, #b51239)',
-                  color: '#ffffff',
-                  border: 'none',
-                  padding: '10px 20px',
-                  borderRadius: '6px',
-                  fontWeight: 700,
-                  fontSize: '0.82rem',
-                  cursor: 'pointer',
-                  letterSpacing: '0.5px',
-                }}
-              >
-                Reset to Classic Mode
-              </button>
-
-              <button
-                onClick={() => window.location.reload()}
-                style={{
-                  background: 'rgba(255, 255, 255, 0.08)',
-                  color: '#ffffff',
-                  border: '1px solid rgba(255, 255, 255, 0.2)',
-                  padding: '10px 20px',
-                  borderRadius: '6px',
-                  fontWeight: 600,
-                  fontSize: '0.82rem',
-                  cursor: 'pointer',
-                }}
-              >
-                Reload Page
-              </button>
-            </div>
-          </div>
-        </div>
+        <>
+          <style>{CSS}</style>
+          <div className="err-section" role="alert">This section couldn't be shown. Reload the page to try again.</div>
+        </>
       );
     }
-    return this.props.children;
+
+    const updated = isChunkError(error);
+    return (
+      <div className="err-screen" role="alert">
+        <style>{CSS}</style>
+        <div className="err-card">
+          <div className="err-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              {updated
+                ? <path d="M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6" />
+                : <path d="M12 8v5M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />}
+            </svg>
+          </div>
+          <h1>{updated ? "This page couldn't finish loading" : 'Something went wrong on this page'}</h1>
+          <p>
+            {updated
+              ? 'The site was probably just updated, or your connection dropped. Reload to get the latest version.'
+              : 'The rest of the site still works. Try again, or go back to the home page.'}
+          </p>
+          <div className="err-actions">
+            {updated
+              ? <button type="button" className="is-main" onClick={() => window.location.reload()}>Reload page</button>
+              : <button type="button" className="is-main" onClick={this.reset}>Try again</button>}
+            {!updated && <button type="button" onClick={() => window.location.reload()}>Reload page</button>}
+            <button type="button" onClick={this.goHome}>Go to home page</button>
+          </div>
+          {import.meta.env.DEV && (
+            <details className="err-dev">
+              <summary>Details (development only)</summary>
+              <pre>{String(error)}{stack}</pre>
+            </details>
+          )}
+        </div>
+      </div>
+    );
   }
 }

@@ -23,6 +23,7 @@ const contactRoutes  = require('./routes/contact');
 const notificationRoutes = require('./routes/notifications');
 const { initSocket } = require('./services/socketService');
 const { errorHandler } = require('./middleware/errorHandler');
+const { activityLog } = require('./middleware/activityLog');
 
 const app = express();
 const server = http.createServer(app);
@@ -92,6 +93,8 @@ app.use('/api/chat', express.json({ limit: '50kb' }));
 app.use(express.json({ limit: '10kb' }));
 app.use(express.urlencoded({ extended: false, limit: '10kb' }));
 app.use(cookieParser(process.env.COOKIE_SECRET));
+
+app.use(activityLog);
 
 app.use('/api/auth', authRoutes);
 app.use('/api/super-admin', superAdminRoutes);

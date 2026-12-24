@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { DashSidebar } from '../Dashboard';
 import { resumeAPI } from '../../services/api';
+import useLoader from '../../hooks/useLoader';
+import LoadError from '../../components/ui/LoadError';
+import { saveErrorText } from '../../utils/apiError';
 import { DEFAULT_RESUME } from './config/defaultResume';
 import { normalizeResume, isLegacyResume } from './config/normalize';
 import { SaveIcon, PrintIcon } from './components/ResumeIcons';
@@ -32,7 +35,6 @@ function useIsNarrow(px = 1180) {
 
 export default function ResumeBuilder() {
   const [resume, setResume] = useState(() => normalizeResume(null));
-  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
@@ -47,9 +49,8 @@ export default function ResumeBuilder() {
   const narrow = useIsNarrow();
 
   /* load saved resume; old-layout data is NOT silently used or overwritten */
-  useEffect(() => {
-    resumeAPI.get()
-      .then((res) => {
+  const { loading, error: loadError, reload } = useLoader(() => resumeAPI.get(), (res) => {
+        if (!('data' in res.data)) throw new Error('Unexpected answer');
         const raw = res.data.data;
         if (raw && isLegacyResume(raw)) {
           setLegacy(raw);
@@ -61,14 +62,13 @@ export default function ResumeBuilder() {
           setResume(n);
           setSavedJson(JSON.stringify(n));
         }
-      })
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, []);
+  });
+  const ready = !loading && !loadError; // until the saved resume is loaded, saving would replace it with the default
 
   const dirty = useMemo(() => JSON.stringify(resume) !== savedJson, [resume, savedJson]);
 
   const handleSave = useCallback(async () => {
+    if (!ready) return;
     setSaving(true);
     setError('');
     setSaved(false);
@@ -79,11 +79,11 @@ export default function ResumeBuilder() {
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     } catch (e) {
-      setError(e?.response?.status === 413 ? 'Resume is too large to save.' : 'Failed to save resume.');
+      setError(e?.response?.status === 413 ? 'Resume is too large to save.' : saveErrorText(e, 'save the resume'));
     } finally {
       setSaving(false);
     }
-  }, [resume]);
+  }, [resume, ready]);
 
   /* Ctrl/Cmd+S */
   useEffect(() => {
@@ -107,7 +107,7 @@ export default function ResumeBuilder() {
 
   /* fit A4 sheet to the available width + measure its height */
   useEffect(() => {
-    if (loading) return undefined;
+    if (!ready) return undefined;
     const stage = stageRef.current;
     const sheet = previewRef.current;
     if (!stage || !sheet) return undefined;
@@ -119,7 +119,7 @@ export default function ResumeBuilder() {
     fit();
     measure();
     return () => ro.disconnect();
-  }, [loading, narrow, tab]);
+  }, [ready, narrow, tab]);
 
   const pages = Math.max(1, Math.ceil((sheetH - 4) / SHEET_H));
 
@@ -171,6 +171,16 @@ export default function ResumeBuilder() {
     setConfirmReset(false);
   };
 
+  if (loadError) return (
+    <div className="dash-layout">
+      <DashSidebar active="resume" />
+      <div className="dash-main">
+        <header className="dash-topbar"><div className="dash-topbar-title">Resume Builder</div></header>
+        <div className="load-error-page"><LoadError error={loadError} onRetry={reload} what="your saved resume" /></div>
+      </div>
+    </div>
+  );
+
   if (loading) return (
     <div className="dash-layout">
       <DashSidebar active="resume" />
@@ -215,9 +225,9 @@ export default function ResumeBuilder() {
     <div className="dash-layout">
       <DashSidebar active="resume" />
       <div className="dash-main" style={{ display: 'flex', flexDirection: 'column', height: '100vh', minWidth: 0 }}>
-        <header className="dash-topbar" style={{ flexWrap: 'wrap', gap: '.5rem', height: 'auto', minHeight: 56 }}>
-          <div className="dash-topbar-title">📄 Resume Builder</div>
-          <div className="dash-topbar-right" style={{ flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+        <header className="dash-topbar dash-topbar-auto">
+          <div className="dash-topbar-title">Resume Builder</div>
+          <div className="dash-topbar-right dash-tools">
             {error && <span role="alert" style={{ fontSize: '.8rem', color: 'var(--error)' }}>{error}</span>}
             {saved && <span style={{ fontSize: '.8rem', color: 'var(--success)', fontWeight: 600 }}>✓ Saved</span>}
             {!saved && dirty && <span style={{ fontSize: '.78rem', color: 'var(--warn)', fontWeight: 700 }}>● Unsaved changes</span>}

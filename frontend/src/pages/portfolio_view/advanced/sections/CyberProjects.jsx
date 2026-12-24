@@ -1,6 +1,10 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
+const isUrl = (u) => /^https?:\/\//.test(u || "");
+// a bare profile link is not a repository
+const isRepo = (u) => /^https?:\/\/(www\.)?github\.com\/[^/]+\/[^/?#]+/.test(u || "");
+
 export default function CyberProjects({ projects }) {
   const [activeFilter, setActiveFilter] = useState("ALL");
   const [activeDeckIndex, setActiveDeckIndex] = useState(0);
@@ -297,7 +301,7 @@ export default function CyberProjects({ projects }) {
                   style={{
                     background: "rgba(59, 130, 246, 0.12)",
                     border: "1px solid rgba(59, 130, 246, 0.3)",
-                    color: "#fca5a5",
+                    color: "#93c5fd",
                     padding: "3px 10px",
                     borderRadius: "6px",
                     fontSize: "0.72rem",
@@ -336,27 +340,21 @@ export default function CyberProjects({ projects }) {
                   fontWeight: 700,
                 }}
               >
-                VIEW SOURCE CODE ↗
+                {isRepo(currentDeckProject.github) ? "VIEW SOURCE CODE ↗" : "GITHUB PROFILE ↗"}
               </a>
 
-              <a
-                href={currentDeckProject.live && currentDeckProject.live !== "#" ? currentDeckProject.live : "#"}
-                target="_blank"
-                rel="noreferrer"
-                className="cyber-btn-primary"
-                style={{
-                  flex: "1 1 180px",
-                  textAlign: "center",
-                  padding: "11px 16px",
-                  borderRadius: "8px",
-                  fontSize: "0.82rem",
-                  fontFamily: "'JetBrains Mono', monospace",
-                  textDecoration: "none",
-                  fontWeight: 800,
-                }}
-              >
-                LAUNCH PREVIEW ↗
-              </a>
+              {isUrl(currentDeckProject.live) ? (
+                <a
+                  href={currentDeckProject.live}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="cyber-btn-primary cy-deck-btn"
+                >
+                  LAUNCH PREVIEW ↗
+                </a>
+              ) : (
+                <span className="cy-deck-btn cy-deck-private">🔒 PRIVATE CLIENT PROJECT</span>
+              )}
             </div>
           </motion.div>
         </AnimatePresence>
@@ -385,7 +383,7 @@ export default function CyberProjects({ projects }) {
         </div>
 
         {/* Filter Badges */}
-        <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+        <div className="cy-filters" style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
           {filterCategories.map((cat) => (
             <button
               key={cat}
@@ -510,7 +508,7 @@ export default function CyberProjects({ projects }) {
                     key={t}
                     style={{
                       background: "rgba(59, 130, 246, 0.08)",
-                      color: "#fca5a5",
+                      color: "#93c5fd",
                       padding: "2px 6px",
                       borderRadius: "4px",
                       fontSize: "0.68rem",

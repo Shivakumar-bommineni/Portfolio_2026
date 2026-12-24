@@ -1,4 +1,5 @@
-import React, { useEffect, useState, lazy, Suspense } from "react";
+import useDockAutoHide from "./enhance/useDockAutoHide";
+import React, { useEffect, useState, Suspense } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTheme } from "../../context/ThemeContext";
@@ -6,10 +7,12 @@ import { useAuth } from "../../context/AuthContext";
 import { portfolioAPI } from "../../services/api";
 import PortfolioChat from "../../components/portfolio_chat";
 import ErrorBoundary from "../../components/ErrorBoundary";
+import { lazyPage } from "../../utils/chunkError";
+import { toast } from "../../utils/toast";
 
 // Config & Helpers
 import { DEFAULT_CONFIG } from "./config/defaultConfig";
-import { merge, scrollTo } from "./config/helpers";
+import { buildConfig, cacheConfig, readCachedConfig, scrollTo } from "./config/helpers";
 
 // Normal Mode Styles & Sections (Intact & Undisturbed)
 import PortfolioStyles from "./styles/PortfolioStyles";
@@ -23,7 +26,7 @@ import ContactSection from "./sections/ContactSection";
 import Footer from "./sections/Footer";
 
 // Advanced Spotlight / Cyber Mode
-const AdvancedPortfolioView = lazy(() => import("./advanced"));
+const AdvancedPortfolioView = lazyPage(() => import("./advanced"));
 
 // Visual enhancement layer (classic mode)
 import EnhanceStyles from "./enhance/EnhanceStyles";
@@ -38,13 +41,28 @@ import useSecretLogin from "./enhance/useSecretLogin";
 
 export { DEFAULT_CONFIG };
 
+/** One broken section must not take the page with it; decoration (quiet) simply disappears. */
+const Safe = ({ quiet, children }) => (
+  <ErrorBoundary level="section" {...(quiet ? { fallback: null } : {})}>{children}</ErrorBoundary>
+);
+
+/** The 3D view failed (old device, blocked WebGL, lost connection): continue in the classic view. */
+function BackToClassic({ onSwitch }) {
+  useEffect(() => {
+    toast("The 3D view couldn't load here, so this is the classic view.", "info");
+    onSwitch();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return null;
+}
+
 export default function PortfolioView() {
   const { theme = "dark", toggle } = useTheme() || {};
   const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [cfg, setCfg] = useState(DEFAULT_CONFIG);
+  const [cfg, setCfg] = useState(() => buildConfig(DEFAULT_CONFIG, readCachedConfig()));
   const [navScrolled, setNavScrolled] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -67,6 +85,8 @@ export default function PortfolioView() {
     localStorage.setItem("portfolio_mode", newMode);
   };
 
+  useDockAutoHide();
+
   useEffect(() => {
     if (location.pathname === "/advanced") {
       setMode("advanced");
@@ -82,32 +102,45 @@ export default function PortfolioView() {
   useEffect(() => {
     window.scrollTo(0, 0);
     document.title = "Shivakumar Bommineni · Full Stack Developer";
-    portfolioAPI
+    // On failure the last loaded (or built-in) content stays, and it loads again when the server is back.
+    const loadConfig = () => portfolioAPI
       .getPublic()
       .then((res) => {
-        if (res.data.config) setCfg(merge(DEFAULT_CONFIG, res.data.config));
+        if (!res.data.config) return;
+        setCfg(buildConfig(DEFAULT_CONFIG, res.data.config));
+        cacheConfig(res.data.config);
       })
-      .catch(() => {});
+      .catch(() => window.addEventListener("app:backend-up", loadConfig, { once: true }));
+    loadConfig();
 
     const onScroll = () => {
       setNavScrolled(window.scrollY > 20);
       setShowScrollTop(window.scrollY > 420);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("app:backend-up", loadConfig);
+    };
   }, []);
 
   useEffect(() => {
-    if (mode === "normal" && cfg.theme?.primary) {
-      document.documentElement.style.setProperty("--primary", cfg.theme.primary);
-      document.documentElement.style.setProperty("--primary-dk", cfg.theme.primary);
-      document.documentElement.style.setProperty("--accent", cfg.theme.accent || "#7c3aed");
-      document.documentElement.style.setProperty(
-        "--grad",
-        `linear-gradient(135deg, ${cfg.theme.primary}, ${cfg.theme.accent || "#7c3aed"})`
-      );
-    }
-  }, [cfg.theme, mode]);
+    if (mode !== "normal" || !cfg.theme?.primary) return undefined;
+    const { primary } = cfg.theme;
+    const accent = cfg.theme.accent || "#7c3aed";
+    // Text uses --primary, so nudge it toward the theme ink to stay readable; buttons use --grad (full colour).
+    const ink = (c) => (theme === "dark" ? `color-mix(in srgb, ${c} 52%, #bfdbfe)` : `color-mix(in srgb, ${c} 86%, #0f172a)`);
+    const vars = {
+      "--primary": ink(primary),
+      "--primary-dk": primary,
+      "--accent": ink(accent),
+      "--grad": `linear-gradient(135deg, ${primary}, ${accent})`,
+    };
+    const root = document.documentElement.style;
+    Object.entries(vars).forEach(([k, v]) => root.setProperty(k, v));
+    // Hand the colours back so they don't leak into the login page / dashboard.
+    return () => Object.keys(vars).forEach((k) => root.removeProperty(k));
+  }, [cfg.theme, mode, theme]);
 
   const { hero, about, skills, experience, projects, contact } = cfg;
 
@@ -119,7 +152,7 @@ export default function PortfolioView() {
   // ── ADVANCED SPOTLIGHT / CYBER MODE ──
   if (mode === "advanced") {
     return (
-      <ErrorBoundary>
+      <ErrorBoundary fallback={() => <BackToClassic onSwitch={() => handleSetMode("normal")} />}>
         <Suspense fallback={<div className="full-loader"><div className="spinner" /></div>}>
         <AdvancedPortfolioView
           cfg={cfg}
@@ -161,27 +194,27 @@ export default function PortfolioView() {
           scrollTo={scrollTo}
         />
 
-      <TechMarquee skills={skills} />
+      <Safe quiet><TechMarquee skills={skills} /></Safe>
 
-      <RecruiterSnapshot hero={hero} skills={skills} experience={experience} projects={projects} contact={contact} />
+      <Safe quiet><RecruiterSnapshot hero={hero} skills={skills} experience={experience} projects={projects} contact={contact} /></Safe>
 
-      <AboutSection about={about} hero={hero} skills={skills} contact={contact} />
+      <Safe><AboutSection about={about} hero={hero} skills={skills} contact={contact} /></Safe>
 
-      <SkillsSection skills={skills} />
+      <Safe><SkillsSection skills={skills} /></Safe>
 
-      <StackArchitecture skills={skills} />
+      <Safe quiet><StackArchitecture skills={skills} /></Safe>
 
-      <ExperienceSection experience={experience} />
+      <Safe><ExperienceSection experience={experience} /></Safe>
 
-      <ProjectsSection projects={projects} />
+      <Safe><ProjectsSection projects={projects} /></Safe>
 
-      <ProjectFlow projects={projects} />
+      <Safe quiet><ProjectFlow projects={projects} /></Safe>
 
-      <ContactSection contact={contact} hero={hero} />
+      <Safe><ContactSection contact={contact} hero={hero} /></Safe>
 
       <Footer hero={hero} contact={contact} scrollTo={scrollTo} />
 
-      <PortfolioChat />
+      <Safe quiet><PortfolioChat /></Safe>
 
 
       {/* Floating Scroll to Top button for Normal Mode */}
@@ -197,38 +230,27 @@ export default function PortfolioView() {
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
             title="Scroll to Top"
             aria-label="Scroll to top"
+            className="pf-top-btn"
             style={{
-              position: "fixed",
-              bottom: "calc(clamp(1.5rem, 3vw, 2rem) + 54px)",
-              right: "clamp(1rem, 3vw, 2rem)",
               zIndex: 299,
               background: theme === "dark" ? "rgba(15, 23, 42, 0.92)" : "rgba(255, 255, 255, 0.92)",
               backdropFilter: "blur(12px)",
               WebkitBackdropFilter: "blur(12px)",
               border: theme === "dark" ? "1px solid rgba(148, 163, 184, 0.25)" : "1px solid rgba(0, 0, 0, 0.12)",
-              borderRadius: "8px",
-              padding: "7px 14px",
-              color: theme === "dark" ? "#38bdf8" : "#2563eb",
-              fontFamily: "'JetBrains Mono', monospace",
-              fontSize: "0.78rem",
-              fontWeight: 800,
-              letterSpacing: "1px",
-              display: "flex",
-              alignItems: "center",
-              gap: "6px",
+              color: "var(--primary)",
               cursor: "pointer",
               boxShadow: "0 8px 24px rgba(0, 0, 0, 0.25)",
               outline: "none",
             }}
           >
-            <span style={{ fontSize: "0.7rem" }}>▲</span>
-            <span>TOP</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
           </motion.button>
         )}
       </AnimatePresence>
 
       {/* Floating pill to switch to Advanced 3D Mode */}
       <div
+        className="pf-mode-pill"
         style={{
           position: "fixed",
           bottom: "clamp(12px, 3vw, 24px)",
@@ -249,6 +271,7 @@ export default function PortfolioView() {
         }}
       >
         <span
+          className="pf-mode-now"
           style={{
             fontSize: "0.72rem",
             fontWeight: 600,

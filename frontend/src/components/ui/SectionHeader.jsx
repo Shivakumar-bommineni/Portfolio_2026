@@ -4,7 +4,7 @@ import React from "react";
  * SectionHeader
  * Standardized portfolio section heading with tag, title, and subtitle.
  */
-export default function SectionHeader({ tag, title, subtitle, align = "left" }) {
+export default function SectionHeader({ tag, title, subtitle, align = "center" }) {
   return (
     <div className="sec-head" style={{ textAlign: align }}>
       {tag && <div className="sec-tag">{tag}</div>}

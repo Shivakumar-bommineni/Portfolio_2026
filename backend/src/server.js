@@ -22,6 +22,7 @@ async function pruneStaleDatabaseRecords() {
     const resTokens = await pool.query(
       `DELETE FROM refresh_tokens WHERE expires_at < NOW()`
     );
+    await pool.query(`DELETE FROM audit_logs WHERE created_at < NOW() - INTERVAL '90 days'`);
     if (resSessions.rowCount > 0 || resOtps.rowCount > 0 || resTokens.rowCount > 0) {
       console.log(`🧹 DB Cleanup: purged ${resSessions.rowCount} stale sessions, ${resOtps.rowCount} expired OTPs, ${resTokens.rowCount} expired tokens.`);
     }
@@ -69,7 +70,7 @@ async function bootstrap() {
     console.log('───────────────────────────────────────────────────');
     console.log(`✅ Server + Socket.IO Live on port: ${PORT}`);
     console.log(`🌐 Health check endpoint: http://localhost:${PORT}/health`);
-    console.log(`🔐 MDM Session Enforcement: Active (Max 3 devices)`);
+    console.log(`🔐 MDM Session Enforcement: Active (one device at a time)`);
     console.log(`🔔 Notifications Engine: Active (Socket.IO + FCM)`);
     console.log('───────────────────────────────────────────────────');
   });

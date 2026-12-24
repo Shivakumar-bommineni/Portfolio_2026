@@ -1,7 +1,11 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { superAdminAPI } from '../services/api';
+import useLoader from '../hooks/useLoader';
+import LoadError from '../components/ui/LoadError';
+import { toast } from '../utils/toast';
+import { saveErrorText } from '../utils/apiError';
 
 const TAB = { OVERVIEW: 'overview', ADMINS: 'admins', USERS: 'users', LOGS: 'logs' };
 
@@ -13,7 +17,7 @@ const Topbar = ({ user, onLogout }) => (
           <rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>
         </svg>
       </div>
-      ShivaKumar<span style={{ color: '#7c3aed' }}>_B</span>
+      <div className="topbar-brand">ShivaKumar<span style={{ color: '#7c3aed' }}>_B</span></div>
       <span style={{ background: '#7c3aed', color: 'white', fontSize: '.65rem', fontWeight: 700, padding: '.15rem .5rem', borderRadius: '100px', marginLeft: '.5rem' }}>
         SUPER ADMIN
       </span>
@@ -27,7 +31,7 @@ const Topbar = ({ user, onLogout }) => (
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
         </svg>
-        Logout
+        <span className="dash-hide-sm">Logout</span>
       </button>
     </div>
   </nav>
@@ -56,7 +60,6 @@ export default function SuperAdminDashboard() {
   const [admins, setAdmins] = useState([]);
   const [users, setUsers] = useState([]);
   const [logs, setLogs] = useState([]);
-  const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
   const [showCreateAdmin, setShowCreateAdmin] = useState(false);
   const [createForm, setCreateForm] = useState({ phone: '', fullName: '', email: '' });
@@ -65,50 +68,24 @@ export default function SuperAdminDashboard() {
 
   const handleLogout = async () => { await logout(); navigate('/login'); };
 
-  const loadStats = useCallback(async () => {
-    const res = await superAdminAPI.getStats();
-    setStats(res.data.stats);
-  }, []);
-
-  const loadAdmins = useCallback(async () => {
-    setLoading(true);
-    const res = await superAdminAPI.getAdmins();
-    setAdmins(res.data.admins);
-    setLoading(false);
-  }, []);
-
-  const loadUsers = useCallback(async () => {
-    setLoading(true);
-    const res = await superAdminAPI.getUsers({ search });
-    setUsers(res.data.users);
-    setLoading(false);
-  }, [search]);
-
-  const loadLogs = useCallback(async () => {
-    setLoading(true);
-    const res = await superAdminAPI.getAuditLogs();
-    setLogs(res.data.logs);
-    setLoading(false);
-  }, []);
-
-  useEffect(() => { loadStats(); }, [loadStats]);
-  useEffect(() => {
-    if (tab === TAB.ADMINS) loadAdmins();
-    if (tab === TAB.USERS) loadUsers();
-    if (tab === TAB.LOGS) loadLogs();
-  }, [tab, loadAdmins, loadUsers, loadLogs]);
+  const { error: statsError, reload: loadStats } = useLoader(() => superAdminAPI.getStats(), (res) => setStats(res.data.stats));
+  const adminList = useLoader(() => superAdminAPI.getAdmins(), (res) => setAdmins(res.data.admins || []), [], { enabled: tab === TAB.ADMINS });
+  const userList = useLoader(() => superAdminAPI.getUsers({ search }), (res) => setUsers(res.data.users || []), [search], { enabled: tab === TAB.USERS });
+  const logList = useLoader(() => superAdminAPI.getAuditLogs(), (res) => setLogs(res.data.logs || []), [], { enabled: tab === TAB.LOGS });
+  const loadAdmins = adminList.reload;
+  const loadUsers = userList.reload;
 
   const handleToggleAdmin = async (id) => {
-    await superAdminAPI.toggleAdmin(id);
+    try { await superAdminAPI.toggleAdmin(id); } catch (err) { toast(saveErrorText(err, 'update the admin')); return; }
     loadAdmins();
   };
   const handleDeleteAdmin = async (id, name) => {
     if (!window.confirm(`Delete admin "${name}"? This cannot be undone.`)) return;
-    await superAdminAPI.deleteAdmin(id);
+    try { await superAdminAPI.deleteAdmin(id); } catch (err) { toast(saveErrorText(err, 'delete the admin')); return; }
     loadAdmins();
   };
   const handleToggleUser = async (id) => {
-    await superAdminAPI.toggleUser(id);
+    try { await superAdminAPI.toggleUser(id); } catch (err) { toast(saveErrorText(err, 'update the user')); return; }
     loadUsers();
   };
 
@@ -121,7 +98,7 @@ export default function SuperAdminDashboard() {
       setCreateForm({ phone: '', fullName: '', email: '' });
       loadAdmins();
     } catch (err) {
-      setCreateMsg({ type: 'error', text: err.response?.data?.message || 'Failed to create admin' });
+      setCreateMsg({ type: 'error', text: saveErrorText(err, 'create the admin') });
     } finally { setCreateLoading(false); }
   };
 
@@ -137,7 +114,7 @@ export default function SuperAdminDashboard() {
       <Topbar user={user} onLogout={handleLogout} />
 
       {/* Tab Bar */}
-      <div style={{ background: 'white', borderBottom: '1px solid var(--border)', padding: '0 2rem', display: 'flex', gap: '0' }}>
+      <div className="admin-tabs" style={{ background: 'var(--surface)', borderBottom: '1px solid var(--border)', padding: '0 2rem', display: 'flex', gap: '0' }}>
         {tabs.map((t) => (
           <button key={t.key} onClick={() => setTab(t.key)}
             style={{
@@ -169,6 +146,8 @@ export default function SuperAdminDashboard() {
                   <StatCard label="Active Users"      value={stats.activeUsers}      sub="Currently active"            color="var(--success)" />
                   <StatCard label="New This Week"     value={stats.newUsersThisWeek} sub="Registrations in 7 days"    color="#f59e0b" />
                 </>
+              ) : statsError ? (
+                <div style={{ gridColumn: '1/-1' }}><LoadError compact error={statsError} onRetry={loadStats} what="the numbers" /></div>
               ) : (
                 <div style={{ gridColumn: '1/-1', padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>Loading stats…</div>
               )}
@@ -231,8 +210,10 @@ export default function SuperAdminDashboard() {
             )}
 
             <div className="info-card">
-              {loading ? (
+              {adminList.loading ? (
                 <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>Loading…</div>
+              ) : adminList.error ? (
+                <LoadError error={adminList.error} onRetry={adminList.reload} what="the admins" />
               ) : admins.length === 0 ? (
                 <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>No admins yet. Create one above.</div>
               ) : (
@@ -254,10 +235,10 @@ export default function SuperAdminDashboard() {
                         <td style={{ padding: '.75rem 1rem', color: 'var(--text-muted)' }}>{new Date(a.createdAt).toLocaleDateString('en-IN')}</td>
                         <td style={{ padding: '.75rem 1rem' }}>
                           <div style={{ display: 'flex', gap: '.5rem' }}>
-                            <button onClick={() => handleToggleAdmin(a.id)} style={{ padding: '.3rem .75rem', border: '1.5px solid var(--border)', borderRadius: '6px', background: 'white', cursor: 'pointer', fontSize: '.75rem', fontWeight: 600 }}>
+                            <button onClick={() => handleToggleAdmin(a.id)} style={{ padding: '.3rem .75rem', border: '1.5px solid var(--border)', borderRadius: '6px', background: 'var(--surface-alt)', color: 'var(--text)', cursor: 'pointer', fontSize: '.75rem', fontWeight: 600 }}>
                               {a.isActive ? 'Deactivate' : 'Activate'}
                             </button>
-                            <button onClick={() => handleDeleteAdmin(a.id, a.fullName)} style={{ padding: '.3rem .75rem', border: '1.5px solid #fecaca', borderRadius: '6px', background: '#fff5f5', color: '#dc2626', cursor: 'pointer', fontSize: '.75rem', fontWeight: 600 }}>
+                            <button onClick={() => handleDeleteAdmin(a.id, a.fullName)} style={{ padding: '.3rem .75rem', border: '1.5px solid #fecaca', borderRadius: '6px', background: 'rgba(239,68,68,.1)', color: 'var(--error)', cursor: 'pointer', fontSize: '.75rem', fontWeight: 600 }}>
                               Delete
                             </button>
                           </div>
@@ -281,8 +262,10 @@ export default function SuperAdminDashboard() {
                 value={search} onChange={(e) => setSearch(e.target.value)} />
             </div>
             <div className="info-card">
-              {loading ? (
+              {userList.loading ? (
                 <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>Loading…</div>
+              ) : userList.error ? (
+                <LoadError error={userList.error} onRetry={userList.reload} what="the users" />
               ) : users.length === 0 ? (
                 <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>No users found.</div>
               ) : (
@@ -304,7 +287,7 @@ export default function SuperAdminDashboard() {
                         <td style={{ padding: '.75rem 1rem' }}><Badge active={u.isActive} /></td>
                         <td style={{ padding: '.75rem 1rem', color: 'var(--text-muted)' }}>{new Date(u.createdAt).toLocaleDateString('en-IN')}</td>
                         <td style={{ padding: '.75rem 1rem' }}>
-                          <button onClick={() => handleToggleUser(u.id)} style={{ padding: '.3rem .75rem', border: '1.5px solid var(--border)', borderRadius: '6px', background: 'white', cursor: 'pointer', fontSize: '.75rem', fontWeight: 600 }}>
+                          <button onClick={() => handleToggleUser(u.id)} style={{ padding: '.3rem .75rem', border: '1.5px solid var(--border)', borderRadius: '6px', background: 'var(--surface-alt)', color: 'var(--text)', cursor: 'pointer', fontSize: '.75rem', fontWeight: 600 }}>
                             {u.isActive ? 'Deactivate' : 'Activate'}
                           </button>
                         </td>
@@ -322,8 +305,10 @@ export default function SuperAdminDashboard() {
           <>
             <div className="section-title">Audit Logs</div>
             <div className="info-card">
-              {loading ? (
+              {logList.loading ? (
                 <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>Loading…</div>
+              ) : logList.error ? (
+                <LoadError error={logList.error} onRetry={logList.reload} what="the audit log" />
               ) : logs.length === 0 ? (
                 <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>No logs yet.</div>
               ) : (

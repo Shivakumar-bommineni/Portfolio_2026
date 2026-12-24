@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { errorText } from '../utils/apiError';
 import { authAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { roleHome } from '../components/RoleRoute';
@@ -158,7 +159,7 @@ export default function Login() {
           sessions: err.response.data.activeSessions || [],
         });
       } else {
-        fail((err.response?.data?.message || 'Login failed. Please try again.').replace(/phone( number)?/gi, 'email'));
+        fail(errorText(err, 'Login failed. Please try again.').replace(/phone( number)?/gi, 'email'));
       }
     } finally {
       setLoading(false);
@@ -238,13 +239,13 @@ export default function Login() {
               display: 'inline-flex', alignItems: 'center', gap: '.4rem',
               padding: '.25rem .6rem', borderRadius: '20px',
               background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.25)',
-              fontSize: '.68rem', fontWeight: 700, color: '#10b981',
+              fontSize: '.68rem', fontWeight: 700, color: 'var(--success)',
             }}>
               <span style={{
                 width: 6, height: 6, borderRadius: '50%', background: '#10b981',
                 animation: 'pulseGlow 2s infinite',
               }} />
-              MDM Active (3 Devices)
+              MDM Active<span className="dash-hide-sm">(1 Device)</span>
             </div>
           </div>
 
@@ -303,9 +304,6 @@ export default function Login() {
                 <label style={{ fontSize: '.78rem', fontWeight: 700, color: 'var(--text-sec)' }}>
                   Password
                 </label>
-                <Link to="/forgot-password" style={{ fontSize: '.75rem', color: 'var(--primary)', fontWeight: 600 }}>
-                  Forgot password?
-                </Link>
               </div>
               <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
                 <input

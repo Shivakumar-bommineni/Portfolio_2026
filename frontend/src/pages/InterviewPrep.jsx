@@ -1,6 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { DashSidebar } from './Dashboard';
 import { interviewAPI } from '../services/api';
+import useLoader from '../hooks/useLoader';
+import LoadError from '../components/ui/LoadError';
+import { toast } from '../utils/toast';
+import { isGone, saveErrorText } from '../utils/apiError';
 
 const PlusIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -54,8 +58,8 @@ function IQModal({ q, onClose, onSave }) {
         await interviewAPI.create(form);
       }
       onSave();
-    } catch {
-      setErr('Failed to save. Please try again.');
+    } catch (err) {
+      setErr(saveErrorText(err, 'save'));
     } finally {
       setSaving(false);
     }
@@ -163,23 +167,16 @@ function IQCard({ q, onToggle, onEdit, onDelete }) {
 
 export default function InterviewPrep() {
   const [questions, setQuestions] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
   const [difficulty, setDifficulty] = useState('All');
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState(null);
 
-  const load = async () => {
-    setLoading(true);
-    try {
-      const res = await interviewAPI.getAll();
-      setQuestions(res.data.questions || []);
-    } catch { /* fail */ }
-    setLoading(false);
-  };
-
-  useEffect(() => { load(); }, []);
+  const { loading, error, reload: load } = useLoader(
+    () => interviewAPI.getAll(),
+    (res) => setQuestions(res.data.questions || [])
+  );
 
   const filtered = questions.filter((q) => {
     const matchSearch = !search || q.question.toLowerCase().includes(search.toLowerCase());
@@ -189,13 +186,18 @@ export default function InterviewPrep() {
   });
 
   const handleToggle = async (q) => {
-    await interviewAPI.update(q.id, { is_mastered: !q.is_mastered });
+    try { await interviewAPI.update(q.id, { is_mastered: !q.is_mastered }); } catch (err) {
+      toast(saveErrorText(err, 'update'));
+      return;
+    }
     setQuestions((qs) => qs.map((x) => x.id === q.id ? { ...x, is_mastered: !x.is_mastered } : x));
   };
 
   const handleDelete = async (q) => {
     if (!window.confirm('Delete this question?')) return;
-    await interviewAPI.delete(q.id);
+    try { await interviewAPI.delete(q.id); } catch (err) {
+      if (!isGone(err)) { toast(saveErrorText(err, 'delete')); return; }
+    }
     setQuestions((qs) => qs.filter((x) => x.id !== q.id));
   };
 
@@ -206,7 +208,7 @@ export default function InterviewPrep() {
       <DashSidebar active="interview" />
       <div className="dash-main">
         <header className="dash-topbar">
-          <div className="dash-topbar-title">💡 Interview Prep</div>
+          <div className="dash-topbar-title">Interview Prep</div>
           <div className="dash-topbar-right">
             <button className="btn btn-primary btn-sm" onClick={() => setShowModal(true)}>
               <PlusIcon /> Add Question
@@ -236,17 +238,19 @@ export default function InterviewPrep() {
           <div className="filter-bar">
             <input className="form-input" placeholder="Search questions…"
               value={search} onChange={(e) => setSearch(e.target.value)} style={{ maxWidth: 260 }} />
-            <select className="filter-select" value={category} onChange={(e) => setCategory(e.target.value)}>
-              {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+            <select className="filter-select" value={category} aria-label="Category" onChange={(e) => setCategory(e.target.value)}>
+              {CATEGORIES.map((c) => <option key={c} value={c}>{c === 'All' ? 'All categories' : c}</option>)}
             </select>
-            <select className="filter-select" value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
-              {DIFFICULTIES.map((d) => <option key={d}>{d}</option>)}
+            <select className="filter-select" value={difficulty} aria-label="Difficulty" onChange={(e) => setDifficulty(e.target.value)}>
+              {DIFFICULTIES.map((d) => <option key={d} value={d}>{d === 'All' ? 'All levels' : d}</option>)}
             </select>
             <span style={{ fontSize: '.8rem', color: 'var(--text-muted)' }}>{filtered.length} question{filtered.length !== 1 ? 's' : ''}</span>
           </div>
 
           {loading ? (
             <div style={{ textAlign: 'center', padding: '4rem', color: 'var(--text-muted)' }}>Loading…</div>
+          ) : error ? (
+            <LoadError error={error} onRetry={load} what="your interview questions" />
           ) : filtered.length === 0 ? (
             <div style={{
               textAlign: 'center', padding: '4rem', color: 'var(--text-muted)',

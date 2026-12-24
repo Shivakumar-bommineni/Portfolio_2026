@@ -1,6 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { DashSidebar } from '../Dashboard';
 import { portfolioAPI } from '../../services/api';
+import useLoader from '../../hooks/useLoader';
+import LoadError from '../../components/ui/LoadError';
+import { saveErrorText } from '../../utils/apiError';
 import { DEFAULT_CONFIG } from '../portfolio_view/config/defaultConfig';
 import { TABS } from './constants';
 import { SaveIcon, EyeIcon } from './components/EditorIcons';
@@ -17,14 +20,14 @@ import AppearanceTab from './tabs/AppearanceTab';
 export default function PortfolioEditor() {
   const [tab, setTab] = useState(0);
   const [config, setConfig] = useState(null);
-  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    portfolioAPI.get()
-      .then((res) => {
+  // If the saved portfolio can't be loaded, the editor stays closed: opening it with the
+  // built-in defaults would let "Save All" replace the real portfolio.
+  const { loading, error: loadError, reload } = useLoader(() => portfolioAPI.get(), (res) => {
+        if (!('config' in res.data)) throw new Error('Unexpected answer');
         const merged = res.data.config
           ? {
               ...DEFAULT_CONFIG,
@@ -36,12 +39,10 @@ export default function PortfolioEditor() {
             }
           : JSON.parse(JSON.stringify(DEFAULT_CONFIG));
         setConfig(merged);
-      })
-      .catch(() => setConfig(JSON.parse(JSON.stringify(DEFAULT_CONFIG))))
-      .finally(() => setLoading(false));
-  }, []);
+  });
 
   const handleSave = async () => {
+    if (!config) return;
     setSaving(true);
     setError('');
     setSaved(false);
@@ -49,8 +50,8 @@ export default function PortfolioEditor() {
       await portfolioAPI.save(config);
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
-    } catch {
-      setError('Failed to save. Please try again.');
+    } catch (err) {
+      setError(saveErrorText(err, 'save the portfolio'));
     } finally {
       setSaving(false);
     }
@@ -58,7 +59,17 @@ export default function PortfolioEditor() {
 
   const update = (section) => (val) => setConfig((c) => ({ ...c, [section]: val }));
 
-  if (loading) return (
+  if (loadError) return (
+    <div className="dash-layout">
+      <DashSidebar active="portfolio-editor" />
+      <div className="dash-main">
+        <header className="dash-topbar"><div className="dash-topbar-title">Portfolio Editor</div></header>
+        <div className="load-error-page"><LoadError error={loadError} onRetry={reload} what="your saved portfolio" /></div>
+      </div>
+    </div>
+  );
+
+  if (loading || !config) return (
     <div className="dash-layout">
       <DashSidebar active="portfolio-editor" />
       <div className="dash-main">
@@ -74,10 +85,10 @@ export default function PortfolioEditor() {
       <DashSidebar active="portfolio-editor" />
       <div className="dash-main">
         <header className="dash-topbar">
-          <div className="dash-topbar-title">🎨 Portfolio Editor</div>
+          <div className="dash-topbar-title">Portfolio Editor</div>
           <div className="dash-topbar-right">
-            <a href="/" target="_blank" rel="noreferrer" className="btn btn-outline btn-sm">
-              <EyeIcon /> Preview
+            <a href="/" target="_blank" rel="noreferrer" aria-label="Preview portfolio" className="btn btn-outline btn-sm">
+              <EyeIcon /> <span className="dash-hide-sm">Preview</span>
             </a>
             <button className="btn btn-primary btn-sm" onClick={handleSave} disabled={saving}>
               {saving ? 'Saving…' : saved ? '✓ Saved!' : <><SaveIcon /> Save All</>}

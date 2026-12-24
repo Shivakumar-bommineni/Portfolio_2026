@@ -1,8 +1,12 @@
-import React from "react";
+import React, { useRef } from "react";
+import useTimelineProgress from "../../enhance/useTimelineProgress";
 import { motion } from "framer-motion";
 
 export default function CyberExperience({ experience }) {
   const experiences = experience || [];
+  const wrapRef = useRef(null);
+  const fillRef = useRef(null);
+  useTimelineProgress(wrapRef, fillRef, experiences.length);
 
   return (
     <section
@@ -48,6 +52,8 @@ export default function CyberExperience({ experience }) {
 
       {/* Cyber Timeline */}
       <div
+        ref={wrapRef}
+        className="cy-tl"
         style={{
           display: "flex",
           flexDirection: "column",
@@ -55,6 +61,8 @@ export default function CyberExperience({ experience }) {
           position: "relative",
         }}
       >
+        <span className="cy-tl-rail" aria-hidden="true" />
+        <span className="cy-tl-fill" ref={fillRef} aria-hidden="true" />
         {experiences.map((exp, idx) => (
           <motion.div
             key={idx}
@@ -63,7 +71,7 @@ export default function CyberExperience({ experience }) {
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: idx * 0.1 }}
             whileHover={{ y: -4, borderColor: "rgba(59, 130, 246, 0.65)" }}
-            className="cyber-glass cyber-corner-box"
+            className="cyber-glass cyber-corner-box timeline-item"
             style={{
               borderRadius: "14px",
               padding: "clamp(20px, 4vw, 28px)",
@@ -72,6 +80,7 @@ export default function CyberExperience({ experience }) {
               transition: "box-shadow 0.25s",
             }}
           >
+            <span className="timeline-node cy-tl-node" aria-hidden="true" />
             {/* Top Bar with Pulsing Beacon Node */}
             <div
               style={{
@@ -86,6 +95,7 @@ export default function CyberExperience({ experience }) {
               <div>
                 <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                   <motion.span
+                    className="cy-beacon"
                     animate={{ scale: [1, 1.3, 1], opacity: [0.7, 1, 0.7] }}
                     transition={{ duration: 2, repeat: Infinity }}
                     style={{
@@ -106,10 +116,11 @@ export default function CyberExperience({ experience }) {
                     }}
                   >
                     {exp.role}{" "}
-                    <span style={{ color: "#3b82f6" }}>@ {exp.company}</span>
+                    <span className="cy-company" style={{ color: "#3b82f6" }}>@ {exp.company}</span>
                   </h3>
                 </div>
                 <div
+                  className="cy-loc"
                   style={{
                     fontSize: "0.8rem",
                     color: "#94a3b8",

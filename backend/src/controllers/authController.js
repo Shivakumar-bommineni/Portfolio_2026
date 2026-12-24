@@ -12,15 +12,17 @@ const {
 } = require('../utils/jwtHelper');
 const { generateOTP, hashOTP, verifyOTP } = require('../utils/otpGenerator');
 const { sendOTPSMS } = require('../utils/smsService');
-const { getIO } = require('../services/socketService');
 const { createAndSendNotification } = require('../services/notificationService');
+const { openSession, endSessions, getSessionState } = require('../services/sessionService');
+const { auditLog } = require('../middleware/roles');
+const { verifyAccessToken } = require('../utils/jwtHelper');
 
 const MAX_LOGIN_ATTEMPTS = 5;
 const LOCK_DURATION_MS = 30 * 60 * 1000;    // 30 minutes
 const OTP_EXPIRY_MS = 5 * 60 * 1000;         // 5 minutes
 const MAX_OTP_ATTEMPTS = 3;
 const REFRESH_EXPIRY_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
-const MAX_ACTIVE_SESSIONS = 3;
+const MAX_ACTIVE_SESSIONS = 1;
 
 function resolveClientLocationAndIp(req, clientProvidedLocation) {
   // req.ip honours 'trust proxy' (1 hop) and cannot be spoofed via a client-supplied X-Forwarded-For
@@ -45,7 +47,23 @@ function resolveClientLocationAndIp(req, clientProvidedLocation) {
   }
 
   return { ipAddress, location };
-}               // MDM Active Session Limit
+}
+
+/** Device details for a new session, cut to the column sizes. */
+function sessionDetails(req, { deviceId, deviceInfo, location }) {
+  const fallbackId = crypto.createHash('md5').update(`${req.ip}_${req.headers['user-agent']}`).digest('hex');
+  const { ipAddress, location: place } = resolveClientLocationAndIp(req, location);
+  return {
+    deviceId: String(deviceId || fallbackId).slice(0, 255),
+    deviceInfo: String(deviceInfo || req.headers['user-agent'] || 'Web Browser').slice(0, 255),
+    location: String(place).slice(0, 255),
+    ipAddress: String(ipAddress).slice(0, 50),
+  };
+}
+
+/** Activity log entry for sign-in events, where req.user is not set yet. */
+const logAuth = (req, user, action, details = null) =>
+  auditLog(req, action, user?.id || null, 'session', details, user ? { userId: user.id, role: user.role } : null);
 
 const hashToken = (token) => crypto.createHash('sha256').update(token).digest('hex');
 
@@ -151,19 +169,9 @@ const register = async (req, res) => {
 
     const newUser = result.rows[0];
 
-    // Create initial session for registration
-    const deviceId = req.body.deviceId || crypto.randomUUID();
-    const deviceInfo = req.body.deviceInfo || req.headers['user-agent'] || 'Web Browser';
-    const { ipAddress, location } = resolveClientLocationAndIp(req, req.body.location);
-
-    const sessionResult = await query(
-      `INSERT INTO user_sessions (user_id, device_id, device_info, location, ip_address, is_active, is_revoked)
-       VALUES ($1, $2, $3, $4, $5, TRUE, FALSE)
-       RETURNING *`,
-      [newUser.id, deviceId, deviceInfo, location, ipAddress]
-    );
-
-    const userData = await issueTokens(res, newUser, sessionResult.rows[0]);
+    const { session } = await openSession({ userId: newUser.id, ...sessionDetails(req, req.body) });
+    await logAuth(req, newUser, 'REGISTER');
+    const userData = await issueTokens(res, newUser, session);
     res.status(201).json({ success: true, message: 'Registration successful', user: userData });
   } catch (err) {
     console.error('register:', err);
@@ -185,6 +193,7 @@ const login = async (req, res) => {
       [identifier]
     );
     if (!result.rows.length) {
+      await logAuth(req, null, 'LOGIN_FAILED', { reason: 'unknown account' });
       return res.status(401).json({ success: false, message: 'Invalid email or password' });
     }
 
@@ -196,12 +205,14 @@ const login = async (req, res) => {
     }
 
     if (!(await bcrypt.compare(password, user.password_hash))) {
-      const attempts = user.failed_login_attempts + 1;
+      // locked_until still set here means the lock has expired, so start counting again
+      const attempts = (user.locked_until ? 0 : user.failed_login_attempts) + 1;
       const isLocked = attempts >= MAX_LOGIN_ATTEMPTS;
       await query(
         'UPDATE users SET failed_login_attempts=$1, locked_until=$2 WHERE id=$3',
         [attempts, isLocked ? new Date(Date.now() + LOCK_DURATION_MS) : null, user.id]
       );
+      await logAuth(req, user, isLocked ? 'ACCOUNT_LOCKED' : 'LOGIN_FAILED', { reason: 'wrong password' });
       const msg = isLocked
         ? 'Account locked for 30 minutes due to repeated failed attempts.'
         : `Invalid email or password. ${MAX_LOGIN_ATTEMPTS - attempts} attempt(s) remaining.`;
@@ -213,79 +224,39 @@ const login = async (req, res) => {
       [user.id]
     );
 
-    // ── MDM / Session Limit Enforcement (Max 3 Devices) ───────────
-    const incomingDeviceId = deviceId || crypto.createHash('md5').update(`${req.ip}_${req.headers['user-agent']}`).digest('hex');
-    const clientDeviceInfo = deviceInfo || req.headers['user-agent'] || 'Web Browser';
-    const { ipAddress, location: clientLocation } = resolveClientLocationAndIp(req, location);
+    // ── One device at a time ──────────────────────────────────────
+    const details = sessionDetails(req, { deviceId, deviceInfo, location });
+    const { session, blocked } = await openSession({ userId: user.id, ...details });
 
-    // Query active unrevoked sessions
-    const { rows: activeSessions } = await query(
-      `SELECT * FROM user_sessions 
-       WHERE user_id = $1 AND is_active = TRUE AND is_revoked = FALSE 
-       ORDER BY last_active DESC`,
-      [user.id]
-    );
-
-    // Check if current device already has an active session
-    const existingSession = activeSessions.find((s) => s.device_id === incomingDeviceId);
-
-    if (existingSession) {
-      // Refresh current device session
-      await query(
-        `UPDATE user_sessions 
-         SET last_active = NOW(), location = $1, ip_address = $2, device_info = $3
-         WHERE id = $4`,
-        [clientLocation, ipAddress, clientDeviceInfo, existingSession.id]
-      );
-      const userData = await issueTokens(res, user, existingSession);
-      return res.json({ success: true, message: 'Login successful', user: userData });
-    }
-
-    // New device: check if max session limit is reached
-    if (activeSessions.length >= MAX_ACTIVE_SESSIONS) {
-      const sessionSelectionToken = generateSessionSelectionToken({
-        userId: user.id,
-        phone: user.phone,
-      });
-
-      const formattedSessions = activeSessions.map((s) => ({
-        sessionId: s.id,
-        deviceId: s.device_id,
-        deviceInfo: s.device_info || 'Unknown Device',
-        location: s.location || 'Unknown Location',
-        ipAddress: s.ip_address || '127.0.0.1',
-        loginTime: s.created_at,
-        lastActive: s.last_active,
-      }));
-
+    if (blocked) {
+      await logAuth(req, user, 'LOGIN_BLOCKED_OTHER_DEVICE', { device: details.deviceInfo });
       return res.status(409).json({
         success: false,
         requiresSessionSelection: true,
-        message: 'Active session limit reached (maximum 3 devices). Select a device session to terminate and replace.',
-        sessionSelectionToken,
-        activeSessions: formattedSessions,
+        message: 'You are already signed in on another device. Log it out to continue here.',
+        sessionSelectionToken: generateSessionSelectionToken({ userId: user.id, phone: user.phone }),
+        // device_id is left out on purpose: knowing it would let someone pose as that device
+        activeSessions: blocked.map((s) => ({
+          sessionId: s.id,
+          deviceInfo: s.device_info || 'Unknown Device',
+          location: s.location || 'Unknown Location',
+          ipAddress: s.ip_address || '127.0.0.1',
+          loginTime: s.created_at,
+          lastActive: s.last_active,
+        })),
       });
     }
 
-    // Active session count is < 3: create new session
-    const { rows: newSessionRows } = await query(
-      `INSERT INTO user_sessions (user_id, device_id, device_info, location, ip_address, is_active, is_revoked)
-       VALUES ($1, $2, $3, $4, $5, TRUE, FALSE)
-       RETURNING *`,
-      [user.id, incomingDeviceId, clientDeviceInfo, clientLocation, ipAddress]
-    );
-    const newSession = newSessionRows[0];
-
-    // Send security notification about new device login
     createAndSendNotification({
       userId: user.id,
-      title: 'Security Alert: New Device Login',
-      message: `New login from ${clientDeviceInfo} (${clientLocation}). Active devices: ${activeSessions.length + 1}/${MAX_ACTIVE_SESSIONS}.`,
+      title: 'Security Alert: New Login',
+      message: `New login from ${details.deviceInfo} (${details.location}).`,
       type: 'Security',
-      metadata: { deviceId: incomingDeviceId, sessionId: newSession.id },
+      metadata: { sessionId: session.id },
     }).catch(() => {});
 
-    const userData = await issueTokens(res, user, newSession);
+    await logAuth(req, user, 'LOGIN_SUCCESS', { device: details.deviceInfo });
+    const userData = await issueTokens(res, user, session);
     return res.json({ success: true, message: 'Login successful', user: userData });
   } catch (err) {
     console.error('login:', err);
@@ -314,57 +285,26 @@ const forceLogoutAndLogin = async (req, res) => {
     }
     const user = userResult.rows[0];
 
-    // Find session to revoke
-    const { rows: revokeTarget } = await query(
-      'SELECT * FROM user_sessions WHERE id = $1 AND user_id = $2',
-      [sessionIdToRevoke, user.id]
-    );
-
-    if (!revokeTarget.length) {
-      return res.status(404).json({ success: false, message: 'Target session not found' });
-    }
-    const oldSession = revokeTarget[0];
-
-    // 1. Mark old session as revoked
-    await query(
-      'UPDATE user_sessions SET is_active = FALSE, is_revoked = TRUE, revoked_at = NOW() WHERE id = $1',
-      [sessionIdToRevoke]
-    );
-
-    // 2. Real-time remote termination on displaced device via Socket.io
-    try {
-      const io = getIO();
-      io.to(`session:${sessionIdToRevoke}`).emit('ForceLogout', {
-        reason: 'Another device logged in and replaced this session.',
-        displacedBy: deviceInfo || 'Another Device',
-      });
-    } catch (e) {
-      console.warn('Socket emit ForceLogout failed:', e.message);
+    const details = sessionDetails(req, { deviceId, deviceInfo, location });
+    const { session, stale, replaced } = await openSession({
+      userId: user.id, ...details, replaceId: String(sessionIdToRevoke),
+    });
+    if (stale) {
+      return res.status(409).json({ success: false, message: 'That device session has changed. Please sign in again.' });
     }
 
-    // 3. Send security notification
-    createAndSendNotification({
-      userId: user.id,
-      title: 'Security Alert: Device Displaced',
-      message: `Session for "${oldSession.device_info || 'Device'}" was terminated because a new device logged in.`,
-      type: 'Security',
-      metadata: { revokedSessionId: sessionIdToRevoke },
-    }).catch(() => {});
+    if (replaced) {
+      createAndSendNotification({
+        userId: user.id,
+        title: 'Security Alert: Device Logged Out',
+        message: `Your other device was logged out because ${details.deviceInfo} signed in.`,
+        type: 'Security',
+        metadata: { revokedSessionId: sessionIdToRevoke },
+      }).catch(() => {});
+    }
 
-    // 4. Create new session for this incoming device
-    const incomingDeviceId = deviceId || crypto.createHash('md5').update(`${req.ip}_${req.headers['user-agent']}`).digest('hex');
-    const clientDeviceInfo = deviceInfo || req.headers['user-agent'] || 'Web Browser';
-    const { ipAddress, location: clientLocation } = resolveClientLocationAndIp(req, location);
-
-    const { rows: newSessionRows } = await query(
-      `INSERT INTO user_sessions (user_id, device_id, device_info, location, ip_address, is_active, is_revoked)
-       VALUES ($1, $2, $3, $4, $5, TRUE, FALSE)
-       RETURNING *`,
-      [user.id, incomingDeviceId, clientDeviceInfo, clientLocation, ipAddress]
-    );
-    const newSession = newSessionRows[0];
-
-    const userData = await issueTokens(res, user, newSession);
+    await logAuth(req, user, 'DEVICE_REPLACED', { device: details.deviceInfo });
+    const userData = await issueTokens(res, user, session);
     res.json({
       success: true,
       message: 'Session replaced and login successful',
@@ -421,20 +361,8 @@ const revokeSession = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Session not found' });
     }
 
-    await query(
-      'UPDATE user_sessions SET is_active = FALSE, is_revoked = TRUE, revoked_at = NOW() WHERE id = $1',
-      [sessionId]
-    );
-
-    // Emit real-time ForceLogout
-    try {
-      const io = getIO();
-      io.to(`session:${sessionId}`).emit('ForceLogout', {
-        reason: 'Session was manually revoked from your account settings.',
-      });
-    } catch (e) {
-      // ignore
-    }
+    await endSessions({ userId, sessionId, reason: 'Session was manually revoked from your account settings.' });
+    await auditLog(req, 'SESSION_REVOKED', sessionId, 'session');
 
     res.json({ success: true, message: 'Session revoked successfully' });
   } catch (err) {
@@ -443,7 +371,16 @@ const revokeSession = async (req, res) => {
   }
 };
 
+// Single-owner app: SMS password reset is off by default (the phone number is public on the resume).
+// Set ALLOW_PASSWORD_RESET=true only if you really need it.
+const resetEnabled = () => process.env.ALLOW_PASSWORD_RESET === 'true';
+const resetDisabled = (res) => res.status(403).json({
+  success: false,
+  message: 'Password reset is disabled for this private workspace. Contact the owner.',
+});
+
 const sendForgotPasswordOTP = async (req, res) => {
+  if (!resetEnabled()) return resetDisabled(res);
   try {
     const { phone } = req.body;
     const userResult = await query('SELECT id FROM users WHERE phone=$1 AND is_active=TRUE', [phone]);
@@ -469,6 +406,7 @@ const sendForgotPasswordOTP = async (req, res) => {
 };
 
 const resetPassword = async (req, res) => {
+  if (!resetEnabled()) return resetDisabled(res);
   try {
     const { phone, otp, newPassword } = req.body;
 
@@ -504,10 +442,8 @@ const resetPassword = async (req, res) => {
       'UPDATE users SET password_hash=$1, failed_login_attempts=0, locked_until=NULL, updated_at=NOW() WHERE id=$2',
       [await bcrypt.hash(newPassword, 12), userId]
     );
-    await query('DELETE FROM refresh_tokens WHERE user_id=$1', [userId]);
-
-    // Revoke all existing sessions on password reset
-    await query('UPDATE user_sessions SET is_active=FALSE, is_revoked=TRUE, revoked_at=NOW() WHERE user_id=$1', [userId]);
+    await endSessions({ userId, reason: 'Your password was reset. Please sign in again.' });
+    await auditLog(req, 'PASSWORD_RESET', userId, 'user', null, { userId });
 
     clearCookies(res);
     res.json({ success: true, message: 'Password reset successful. Please log in.' });
@@ -530,24 +466,17 @@ const refreshToken = async (req, res) => {
       return res.status(401).json({ success: false, message: 'Invalid refresh token' });
     }
 
-    // Check MDM session status
-    let session = null;
-    if (decoded.sessionId) {
-      const sessionResult = await query(
-        'SELECT * FROM user_sessions WHERE id = $1',
-        [decoded.sessionId]
-      );
-      if (!sessionResult.rows.length || !sessionResult.rows[0].is_active || sessionResult.rows[0].is_revoked) {
-        clearCookies(res);
-        return res.status(401).json({
-          success: false,
-          error: 'SESSION-REVOKED',
-          code: 'SESSION-REVOKED',
-          message: 'Your session was terminated from another device.',
-        });
-      }
-      session = sessionResult.rows[0];
+    // The session must still be the active one
+    if (!(await getSessionState(decoded.sessionId, decoded.userId))) {
+      clearCookies(res);
+      return res.status(401).json({
+        success: false,
+        error: 'SESSION-REVOKED',
+        code: 'SESSION-REVOKED',
+        message: 'Your session was terminated from another device.',
+      });
     }
+    const session = { id: decoded.sessionId };
 
     const stored = await query(
       'SELECT * FROM refresh_tokens WHERE user_id=$1 AND token_hash=$2 AND expires_at>NOW()',
@@ -562,33 +491,44 @@ const refreshToken = async (req, res) => {
     const userResult = await query('SELECT * FROM users WHERE id=$1 AND is_active=TRUE', [decoded.userId]);
     if (!userResult.rows.length) return res.status(401).json({ success: false, message: 'User not found' });
 
-    await query('DELETE FROM refresh_tokens WHERE id=$1', [stored.rows[0].id]);
+    // Keep the old token for a few seconds: two tabs (or two requests) can refresh at the same moment
+    await query("UPDATE refresh_tokens SET expires_at = LEAST(expires_at, NOW() + INTERVAL '30 seconds') WHERE id=$1", [stored.rows[0].id]);
     const userData = await issueTokens(res, userResult.rows[0], session);
     res.json({ success: true, user: userData });
   } catch (err) {
+    // Invalid or revoked sessions are answered above; this is a server problem, so keep the cookies.
     console.error('refreshToken:', err);
-    clearCookies(res);
-    res.status(401).json({ success: false, message: 'Session expired' });
+    res.status(503).json({ success: false, message: 'Service temporarily unavailable. Please try again.' });
   }
 };
 
 const logout = async (req, res) => {
-  try {
-    const token = req.cookies.refresh_token || req.cookies.cp_refresh_token;
-    if (token) {
-      await query('DELETE FROM refresh_tokens WHERE token_hash=$1', [hashToken(token)]);
-    }
+  const refresh = req.cookies.refresh_token || req.cookies.cp_refresh_token;
+  const header = req.headers.authorization;
+  const access = header?.startsWith('Bearer ') ? header.slice(7) : req.cookies.access_token || req.cookies.cp_access_token;
 
-    // Revoke current session in database
-    if (req.user?.sessionId) {
-      await query(
-        'UPDATE user_sessions SET is_active=FALSE, is_revoked=TRUE, revoked_at=NOW() WHERE id=$1',
-        [req.user.sessionId]
-      );
+  let claims = null;
+  for (const [token, verify] of [[refresh, verifyRefreshToken], [access, verifyAccessToken]]) {
+    if (claims || !token) continue;
+    try {
+      const decoded = verify(token);
+      if (!decoded.purpose && decoded.sessionId) claims = decoded;
+    } catch {
+      // expired or invalid: try the other token
     }
-  } finally {
-    clearCookies(res);
+  }
+
+  clearCookies(res);
+  try {
+    if (refresh) await query('DELETE FROM refresh_tokens WHERE token_hash=$1', [hashToken(refresh)]);
+    if (claims) {
+      const ended = await endSessions({ userId: claims.userId, sessionId: claims.sessionId });
+      if (ended) await logAuth(req, { id: claims.userId, role: claims.role }, 'LOGOUT');
+    }
     res.json({ success: true, message: 'Logged out successfully' });
+  } catch (err) {
+    console.error('logout:', err);
+    res.status(503).json({ success: false, message: 'Could not end the session on the server. Please try again.' });
   }
 };
 
@@ -637,6 +577,7 @@ const changePassword = async (req, res) => {
 
     const isMatch = await bcrypt.compare(currentPassword, user.password_hash);
     if (!isMatch) {
+      await auditLog(req, 'CHANGE_PASSWORD_FAILED', userId, 'user');
       return res.status(400).json({ success: false, message: 'Current password is incorrect.' });
     }
 
@@ -646,6 +587,13 @@ const changePassword = async (req, res) => {
 
     const newHash = await bcrypt.hash(newPassword, 12);
     await query('UPDATE users SET password_hash = $1, updated_at = NOW() WHERE id = $2', [newHash, userId]);
+
+    await endSessions({
+      userId,
+      exceptSessionId: req.user.sessionId,
+      reason: 'Your password was changed. Please sign in again.',
+    });
+    await auditLog(req, 'CHANGE_PASSWORD', userId, 'user');
 
     // Send in-app security notification
     try {

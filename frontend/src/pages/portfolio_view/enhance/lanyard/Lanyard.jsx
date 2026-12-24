@@ -764,8 +764,9 @@ const Lanyard = ({
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-    } catch {
-      return undefined;
+    } catch (err) {
+      // No WebGL on this device: HangingBadge's error boundary shows a picture of the card instead.
+      throw err instanceof Error ? err : new Error('WebGL is not available');
     }
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -934,7 +935,12 @@ const Lanyard = ({
       if (viewHeight * aspect < minimumWidth) viewHeight = minimumWidth / aspect;
       const viewWidth = viewHeight * aspect;
       camera.aspect = aspect;
-      camera.position.set(0, 0, viewHeight / 2 / Math.tan((FOV * Math.PI) / 360));
+      const distance = viewHeight / 2 / Math.tan((FOV * Math.PI) / 360);
+      camera.position.set(0, 0, distance);
+      // Keep the depth range tight: a small (docked) card is far away, and with a wide range the
+      // printed face z-fights with the white card body right behind it.
+      camera.near = distance * 0.2;
+      camera.far = distance * 3;
       camera.lookAt(0, 0, 0);
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld();

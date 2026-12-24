@@ -1,5 +1,8 @@
-import { lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { Suspense } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { lazyPage } from './utils/chunkError';
+import ErrorBoundary from './components/ErrorBoundary';
+import SystemStatus from './components/SystemStatus';
 import { AuthProvider } from './context/AuthContext';
 import { NotificationProvider } from './context/NotificationContext';
 import { SocketProvider } from './context/SocketProvider';
@@ -9,22 +12,28 @@ import ProtectedRoute from './components/ProtectedRoute';
 import RoleRoute from './components/RoleRoute';
 import GuestRoute from './components/GuestRoute';
 import Portfolio from './pages/portfolio_view';
-const Login = lazy(() => import('./pages/Login'));
-const Register = lazy(() => import('./pages/Register'));
-const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
-const Dashboard = lazy(() => import('./pages/Dashboard'));
-const Notes = lazy(() => import('./pages/Notes'));
-const InterviewPrep = lazy(() => import('./pages/InterviewPrep'));
-const ResumeBuilder = lazy(() => import('./pages/resume_builder'));
-const PortfolioEditor = lazy(() => import('./pages/portfolio_editor'));
-const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
-const SuperAdminDashboard = lazy(() => import('./pages/SuperAdminDashboard'));
-const LearningTracker = lazy(() => import('./pages/LearningTracker'));
-const TodoBoard = lazy(() => import('./pages/TodoBoard'));
-const BookmarkManager = lazy(() => import('./pages/BookmarkManager'));
-const ProjectTracker = lazy(() => import('./pages/ProjectTracker'));
-const NotificationsPage = lazy(() => import('./pages/NotificationsPage'));
+const Login = lazyPage(() => import('./pages/Login'));
+const Register = lazyPage(() => import('./pages/Register'));
+const Dashboard = lazyPage(() => import('./pages/Dashboard'));
+const Notes = lazyPage(() => import('./pages/Notes'));
+const InterviewPrep = lazyPage(() => import('./pages/InterviewPrep'));
+const ResumeBuilder = lazyPage(() => import('./pages/resume_builder'));
+const PortfolioEditor = lazyPage(() => import('./pages/portfolio_editor'));
+const AdminDashboard = lazyPage(() => import('./pages/AdminDashboard'));
+const SuperAdminDashboard = lazyPage(() => import('./pages/SuperAdminDashboard'));
+const LearningTracker = lazyPage(() => import('./pages/LearningTracker'));
+const TodoBoard = lazyPage(() => import('./pages/TodoBoard'));
+const BookmarkManager = lazyPage(() => import('./pages/BookmarkManager'));
+const ProjectTracker = lazyPage(() => import('./pages/ProjectTracker'));
+const NotificationsPage = lazyPage(() => import('./pages/NotificationsPage'));
+const ActivityLog = lazyPage(() => import('./pages/ActivityLog'));
 import PwaInstallPrompt from './components/PwaInstallPrompt';
+
+/** A crash on one page stays on that page; going to another page clears it. */
+function PageBoundary({ children }) {
+  const { pathname } = useLocation();
+  return <ErrorBoundary resetKey={pathname}>{children}</ErrorBoundary>;
+}
 
 export default function App() {
   return (
@@ -32,9 +41,13 @@ export default function App() {
       <NotificationProvider>
         <SocketProvider>
           <BrowserRouter>
+            <SystemStatus />
             <ForceLogoutListener />
-            <NotificationToast />
-            <PwaInstallPrompt />
+            <ErrorBoundary fallback={null}>
+              <NotificationToast />
+              <PwaInstallPrompt />
+            </ErrorBoundary>
+            <PageBoundary>
             <Suspense fallback={<div className="full-loader"><div className="spinner" /></div>}>
             <Routes>
               {/* Public portfolio */}
@@ -42,7 +55,7 @@ export default function App() {
               <Route path="/advanced"       element={<Portfolio />} />
               <Route path="/login"          element={<GuestRoute><Login /></GuestRoute>} />
               <Route path="/register"       element={<Navigate to="/" replace />} />
-              <Route path="/forgot-password" element={<GuestRoute><ForgotPassword /></GuestRoute>} />
+              <Route path="/forgot-password" element={<Navigate to="/login" replace />} />
 
               {/* Private — any authenticated user */}
               <Route path="/dashboard" element={
@@ -77,6 +90,9 @@ export default function App() {
               } />
 
               {/* Role-gated */}
+              <Route path="/activity" element={
+                <RoleRoute roles={['super_admin']}><ActivityLog /></RoleRoute>
+              } />
               <Route path="/admin" element={
                 <RoleRoute roles={['admin', 'super_admin']}><AdminDashboard /></RoleRoute>
               } />
@@ -87,6 +103,7 @@ export default function App() {
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
             </Suspense>
+            </PageBoundary>
           </BrowserRouter>
         </SocketProvider>
       </NotificationProvider>

@@ -23,4 +23,11 @@ const refreshLimiter = rateLimit({
   message: makeMsg('Too many token refresh requests.'),
 });
 
-module.exports = { otpLimiter, loginLimiter, refreshLimiter };
+const resetLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  keyGenerator: (req) => `${req.ip}|${req.body?.phone || ''}`,
+  message: makeMsg('Too many reset attempts. Please try again later.'),
+});
+
+module.exports = { resetLimiter, otpLimiter, loginLimiter, refreshLimiter };

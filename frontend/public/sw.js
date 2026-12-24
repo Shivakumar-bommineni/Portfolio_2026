@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shiv-pwa-v2';
+const CACHE_NAME = 'shiv-pwa-v3';
 const OFFLINE_URL = '/';
 
 const PRECACHE_ASSETS = [
@@ -57,7 +57,9 @@ self.addEventListener('fetch', (event) => {
     caches.match(req).then((cached) => {
       const fetchPromise = fetch(req)
         .then((networkRes) => {
-          if (networkRes.ok && req.url.startsWith(self.location.origin)) {
+          // A web page returned for a script/style means the file is gone after a deployment: never keep that.
+          const isPage = (networkRes.headers.get('content-type') || '').includes('text/html');
+          if (networkRes.ok && !isPage && req.url.startsWith(self.location.origin)) {
             const copy = networkRes.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
           }

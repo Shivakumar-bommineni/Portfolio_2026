@@ -1,5 +1,8 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
+import { contactAPI } from "../../../../services/api";
+import { errorText } from "../../../../utils/apiError";
+import EmailInstead from "../../components/EmailInstead";
 
 export default function CyberContact({ contact, hero, leftMotion = {}, rightMotion = {} }) {
   const [formData, setFormData] = useState({
@@ -10,16 +13,23 @@ export default function CyberContact({ contact, hero, leftMotion = {}, rightMoti
   });
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [errMsg, setErrMsg] = useState("");
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (loading) return;
     setLoading(true);
-
-    setTimeout(() => {
-      setLoading(false);
+    setErrMsg("");
+    try {
+      const { name, email, scope, message } = formData;
+      await contactAPI.send({ name, email, message: `Scope: ${scope}\n\n${message}` });
       setSubmitted(true);
       setFormData({ name: "", email: "", scope: "Full-Stack Web Application", message: "" });
-    }, 1200);
+    } catch (err) {
+      setErrMsg(errorText(err, "The message could not be sent. Please try again."));
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -344,7 +354,7 @@ export default function CyberContact({ contact, hero, leftMotion = {}, rightMoti
                 <input
                   type="text"
                   required
-                  placeholder="Tony Stark"
+                  placeholder="Your name"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   style={{
@@ -380,7 +390,7 @@ export default function CyberContact({ contact, hero, leftMotion = {}, rightMoti
                 <input
                   type="email"
                   required
-                  placeholder="tony@starkindustries.com"
+                  placeholder="you@company.com"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   style={{
@@ -473,6 +483,13 @@ export default function CyberContact({ contact, hero, leftMotion = {}, rightMoti
                   }}
                 />
               </div>
+
+              {errMsg && (
+                <div role="alert" style={{ padding: "10px 14px", borderRadius: "8px", fontSize: "0.82rem", lineHeight: 1.5, color: "#fecaca", background: "rgba(239, 68, 68, 0.12)", border: "1px solid rgba(239, 68, 68, 0.4)" }}>
+                  <div>{errMsg}</div>
+                  <EmailInstead email={contact?.email} name={formData.name} message={formData.message} />
+                </div>
+              )}
 
               <motion.button
                 type="submit"

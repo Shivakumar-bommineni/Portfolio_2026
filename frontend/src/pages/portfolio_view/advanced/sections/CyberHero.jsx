@@ -99,6 +99,7 @@ export default function CyberHero({ hero, contact, scrollTo }) {
       >
         {/* Left Column: Typography, Eyebrow & Dual CTAs */}
         <motion.div
+          className="cy-hero-copy"
           style={{
             x: leftX,
             y: leftY,
@@ -108,6 +109,7 @@ export default function CyberHero({ hero, contact, scrollTo }) {
         >
           {/* Eyebrow badge */}
           <div
+            className="cy-eyebrow"
             style={{
               display: "inline-flex",
               alignItems: "center",
@@ -169,7 +171,7 @@ export default function CyberHero({ hero, contact, scrollTo }) {
               marginBottom: "16px",
             }}
           >
-            FULL-STACK DEVELOPER //{" "}
+            FULL-STACK DEVELOPER <span className="cy-role-sep">//</span>{" "}
             <span style={{ color: "#3b82f6" }}>AI & REALTIME BUILDER</span>
           </div>
 
@@ -189,6 +191,7 @@ export default function CyberHero({ hero, contact, scrollTo }) {
 
           {/* Action Buttons */}
           <div
+            className="cy-hero-actions"
             style={{
               display: "flex",
               flexWrap: "wrap",
@@ -252,7 +255,7 @@ export default function CyberHero({ hero, contact, scrollTo }) {
           </div>
 
           {/* Quick Tech Badges */}
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+          <div className="cy-hero-tech" style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
             {["React.js", "Node.js", "Next.js", "TypeScript", "PostgreSQL", "Socket.io"].map(
               (tech) => (
                 <span

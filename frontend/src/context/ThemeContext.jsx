@@ -50,7 +50,7 @@ export function ThemeProvider({ children }) {
           clipPath: clipPath,
         },
         {
-          duration: 900,
+          duration: 600,
           easing: 'cubic-bezier(0.4, 0, 0.15, 1)',
           pseudoElement: '::view-transition-new(root)',
         }

@@ -1,6 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { ink } from '../utils/ink';
 import { DashSidebar } from './Dashboard';
 import { learningAPI } from '../services/api';
+import useLoader from '../hooks/useLoader';
+import LoadError from '../components/ui/LoadError';
+import { toast } from '../utils/toast';
+import { isGone, saveErrorText } from '../utils/apiError';
 
 const TYPES = ['course', 'book', 'video', 'playlist', 'article', 'other'];
 const STATUSES = ['active', 'completed', 'paused'];
@@ -91,14 +96,8 @@ export default function LearningTracker() {
   const [search, setSearch]       = useState('');
   const [form, setForm]           = useState(null);
   const [saving, setSaving]       = useState(false);
-  const [loading, setLoading]     = useState(true);
 
-  useEffect(() => {
-    learningAPI.getAll()
-      .then((r) => setResources(r.data.resources || []))
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, []);
+  const { loading, error, reload } = useLoader(() => learningAPI.getAll(), (r) => setResources(r.data.resources || []));
 
   const save = async () => {
     if (!form.name.trim()) return;
@@ -113,18 +112,20 @@ export default function LearningTracker() {
         setResources((prev) => [r.data.resource, ...prev]);
       }
       setForm(null);
-    } catch { /* ignore */ } finally { setSaving(false); }
+    } catch (err) { toast(saveErrorText(err, 'save')); } finally { setSaving(false); }
   };
 
   const remove = async (id) => {
     if (!confirm('Delete this resource?')) return;
-    await learningAPI.delete(id).catch(() => {});
+    try { await learningAPI.delete(id); } catch (err) {
+      if (!isGone(err)) { toast(saveErrorText(err, 'delete')); return; }
+    }
     setResources((prev) => prev.filter((x) => x.id !== id));
   };
 
   const quickProgress = async (res, delta) => {
     const newCompleted = Math.max(0, Math.min(res.total_units || 999, (res.completed_units || 0) + delta));
-    const r = await learningAPI.update(res.id, { ...res, completed_units: newCompleted }).catch(() => null);
+    const r = await learningAPI.update(res.id, { ...res, completed_units: newCompleted }).catch((err) => { toast(saveErrorText(err, 'update')); return null; });
     if (r) setResources((prev) => prev.map((x) => x.id === res.id ? r.data.resource : x));
   };
 
@@ -155,7 +156,7 @@ export default function LearningTracker() {
 
         <div className="dash-content">
           {/* Stats */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: '1rem', marginBottom: '1.5rem' }}>
+          <div className="dash-grid-4">
             {[
               { label: 'Total', num: stats.total, color: '#3b82f6' },
               { label: 'Active', num: stats.active, color: '#3b82f6' },
@@ -163,7 +164,7 @@ export default function LearningTracker() {
               { label: 'Paused', num: stats.paused, color: '#f59e0b' },
             ].map((s) => (
               <div key={s.label} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '1.125rem', textAlign: 'center' }}>
-                <div style={{ fontSize: '1.75rem', fontWeight: 900, color: s.color }}>{s.num}</div>
+                <div style={{ fontSize: '1.75rem', fontWeight: 900, color: ink(s.color) }}>{s.num}</div>
                 <div style={{ fontSize: '.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>{s.label}</div>
               </div>
             ))}
@@ -190,6 +191,8 @@ export default function LearningTracker() {
           {/* Grid */}
           {loading ? (
             <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-muted)' }}>Loading…</div>
+          ) : error ? (
+            <LoadError error={error} onRetry={reload} what="your learning list" />
           ) : filtered.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '4rem', color: 'var(--text-muted)' }}>
               <div style={{ fontSize: '2.5rem', marginBottom: '.75rem' }}>📚</div>
@@ -216,7 +219,7 @@ export default function LearningTracker() {
                           <div style={{ fontSize: '.72rem', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'capitalize' }}>{res.type}</div>
                         </div>
                       </div>
-                      <span style={{ background: sm.bg, color: sm.color, borderRadius: 100, padding: '.2rem .6rem', fontSize: '.68rem', fontWeight: 800, flexShrink: 0, marginLeft: '.5rem' }}>
+                      <span style={{ background: sm.bg, color: ink(sm.color), borderRadius: 100, padding: '.2rem .6rem', fontSize: '.68rem', fontWeight: 800, flexShrink: 0, marginLeft: '.5rem' }}>
                         {sm.label}
                       </span>
                     </div>
@@ -225,7 +228,7 @@ export default function LearningTracker() {
                     <div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '.72rem', fontWeight: 700, marginBottom: '.3rem' }}>
                         <span style={{ color: 'var(--text-muted)' }}>{res.completed_units} / {res.total_units || '?'} {res.type === 'book' ? 'pages' : 'lessons'}</span>
-                        <span style={{ color: sm.color }}>{res.total_units > 0 ? `${pct}%` : '—'}</span>
+                        <span style={{ color: ink(sm.color) }}>{res.total_units > 0 ? `${pct}%` : '—'}</span>
                       </div>
                       <div style={{ height: 6, background: 'var(--surface-alt)', borderRadius: 3, overflow: 'hidden' }}>
                         <div style={{ height: '100%', width: `${pct}%`, background: `linear-gradient(90deg,${sm.color},${sm.color}aa)`, borderRadius: 3, transition: 'width .3s' }} />

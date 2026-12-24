@@ -3,7 +3,7 @@ const { body } = require('express-validator');
 const router = express.Router();
 const { validate } = require('../middleware/validate');
 const { authenticate } = require('../middleware/auth');
-const { otpLimiter, loginLimiter, refreshLimiter } = require('../middleware/rateLimiter');
+const { resetLimiter, otpLimiter, loginLimiter, refreshLimiter } = require('../middleware/rateLimiter');
 const ctrl = require('../controllers/authController');
 
 const phoneRule = body('phone')
@@ -56,6 +56,7 @@ router.delete('/sessions/:sessionId', authenticate, ctrl.revokeSession);
 router.post('/forgot-password/send-otp', otpLimiter, [phoneRule], validate, ctrl.sendForgotPasswordOTP);
 
 router.post('/forgot-password/reset',
+  resetLimiter,
   [phoneRule, otpRule,
     body('newPassword')
       .isLength({ min: 8, max: 128 })
@@ -67,7 +68,8 @@ router.post('/forgot-password/reset',
 );
 
 router.post('/refresh', refreshLimiter, ctrl.refreshToken);
-router.post('/logout', authenticate, ctrl.logout);
+// No authenticate here: logout must work after the access token has expired
+router.post('/logout', ctrl.logout);
 router.get('/me', authenticate, ctrl.getMe);
 router.put('/change-password',
   authenticate,

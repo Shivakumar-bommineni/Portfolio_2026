@@ -71,7 +71,7 @@ export default function PwaInstallPrompt() {
       aria-label="Install App"
       style={{
         position: 'fixed',
-        bottom: '1.25rem',
+        bottom: '4.75rem', // sits above the Ask AI button
         right: '1.25rem',
         zIndex: 9999,
         maxWidth: '380px',

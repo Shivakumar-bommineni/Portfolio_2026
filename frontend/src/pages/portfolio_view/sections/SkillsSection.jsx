@@ -1,4 +1,5 @@
 import React from "react";
+import { ink } from '../../../utils/ink';
 import { SKILL_CATS, CAT_COLORS, LEVEL_PCT } from "../config/defaultConfig";
 import { SectionHeader, SkillCard } from "../../../components/ui";
 
@@ -38,7 +39,7 @@ export default function SkillsSection({ skills }) {
                   style={{
                     fontSize: ".8rem",
                     fontWeight: 900,
-                    color: col.color,
+                    color: ink(col.color),
                     letterSpacing: ".1em",
                     textTransform: "uppercase",
                   }}
@@ -66,7 +67,14 @@ export default function SkillsSection({ skills }) {
                   }}
                 />
               </div>
-              <div className="pf-skills-subgrid">
+              <div
+                className="pf-skills-subgrid"
+                style={{
+                  // even rows for any number of skills: 6 → 3×2, 4 → 4×1, 2 → 2×1
+                  "--cols": catSkills.length % 4 === 0 || catSkills.length > 6 ? 4 : Math.min(3, catSkills.length),
+                  "--cols-t": catSkills.length % 3 === 0 ? 3 : 2,
+                }}
+              >
                 {catSkills.map((s) => (
                   <SkillCard
                     key={s.name}

@@ -5,19 +5,20 @@ const requireRole = (...roles) => (req, res, next) => {
   next();
 };
 
-const auditLog = async (req, action, targetId = null, targetType = null, details = null) => {
+const auditLog = async (req, action, targetId = null, targetType = null, details = null, actor = req.user) => {
+  req.activityLogged = true; // the generic activity logger skips this request
   try {
     const { query } = require('../config/database');
     await query(
       `INSERT INTO audit_logs (actor_id, actor_role, action, target_id, target_type, details, ip_address)
        VALUES ($1, $2, $3, $4, $5, $6, $7)`,
       [
-        req.user?.userId || null,
-        req.user?.role || null,
+        actor?.userId || null,
+        actor?.role || null,
         action,
         targetId,
         targetType,
-        details ? JSON.stringify(details) : null,
+        JSON.stringify({ device: String(req.headers['user-agent'] || '').slice(0, 255), ...details }),
         req.ip,
       ]
     );

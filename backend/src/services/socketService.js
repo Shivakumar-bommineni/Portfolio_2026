@@ -1,5 +1,6 @@
 const { Server } = require('socket.io');
-const jwt = require('jsonwebtoken');
+const { verifyAccessToken } = require('../utils/jwtHelper');
+const { getSessionState } = require('./sessionService');
 
 let io = null;
 
@@ -49,10 +50,9 @@ function initSocket(httpServer) {
   });
 
   // JWT Authentication Middleware
-  io.use((socket, next) => {
+  io.use(async (socket, next) => {
     const rawAuth =
       socket.handshake.auth?.token ||
-      socket.handshake.query?.token ||
       socket.handshake.headers?.authorization;
     let token = rawAuth;
     if (token && token.startsWith('Bearer ')) {
@@ -70,25 +70,11 @@ function initSocket(httpServer) {
     }
 
     try {
-      let decoded = null;
-      try {
-        decoded = jwt.verify(token, process.env.JWT_ACCESS_SECRET, {
-          issuer: 'securepay',
-          audience: 'securepay-client',
-        });
-      } catch (err) {
-        decoded = jwt.verify(token, process.env.JWT_ACCESS_SECRET || process.env.JWT_SECRET);
-      }
+      const decoded = verifyAccessToken(token);
+      const state = decoded.purpose ? null : await getSessionState(decoded.sessionId, decoded.userId);
+      if (!state) return next(new Error('Invalid or expired token'));
 
-      socket.user = {
-        ...decoded,
-        id: decoded.id || decoded.userId,
-      };
-
-      if (!socket.user.id) {
-        return next(new Error('Invalid token payload: missing user identifier'));
-      }
-
+      socket.user = { ...decoded, id: decoded.userId, role: state.role };
       return next();
     } catch (err) {
       return next(new Error('Invalid or expired token'));

@@ -1,4 +1,5 @@
 import React from "react";
+import { ink } from '../../utils/ink';
 import { EdgeBeam, ShimmerBar } from "../animations";
 
 /**
@@ -70,7 +71,7 @@ export default function SkillCard({ skill, colors, percent = 70 }) {
               fontWeight: 800,
               letterSpacing: ".04em",
               textTransform: "uppercase",
-              color: colors.color,
+              color: ink(colors.color),
               background: colors.bg,
               border: `1px solid ${colors.border}`,
               padding: ".2rem .5rem",
@@ -115,7 +116,7 @@ export default function SkillCard({ skill, colors, percent = 70 }) {
               fontSize: ".72rem",
               fontWeight: 800,
               fontVariantNumeric: "tabular-nums",
-              color: colors.color,
+              color: ink(colors.color),
             }}
           >
             {percent}%

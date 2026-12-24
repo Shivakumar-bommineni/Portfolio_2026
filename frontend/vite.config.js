@@ -19,6 +19,15 @@ export default defineConfig(({ mode }) => {
           secure: target.startsWith('https'),
           // Cookies from the live API are host-only + Secure; make them usable on http://localhost
           cookieDomainRewrite: '',
+          // The live API only accepts http://localhost:5173 / 5174, so any other local port would have every
+          // POST/PUT refused. Only our own localhost pages are mapped; other origins are passed on as they are.
+          configure: (proxy) => {
+            proxy.on('proxyReq', (proxyReq, req) => {
+              if (/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(req.headers.origin || '')) {
+                proxyReq.setHeader('origin', 'http://localhost:5174');
+              }
+            });
+          },
         },
       },
     },

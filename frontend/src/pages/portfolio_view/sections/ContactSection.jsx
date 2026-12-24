@@ -180,7 +180,7 @@ export default function ContactSection({ contact, hero }) {
             >
               Send a message ✉️
             </div>
-            <ContactForm />
+            <ContactForm email={contact?.email} />
           </div>
         </div>
       </div>

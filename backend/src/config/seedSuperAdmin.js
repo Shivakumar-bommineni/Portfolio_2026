@@ -11,7 +11,8 @@ const { pool, query } = require('./database');
  * from environment variables only — never hardcode them in source.
  *   SUPER_ADMIN_EMAIL, SUPER_ADMIN_PASSWORD (required in production)
  *   SUPER_ADMIN_PHONE, SUPER_ADMIN_NAME     (optional)
- * Running it again re-syncs the owner's email/password from env (use this to rotate).
+ * The password is used when the account is created. To overwrite it later from env,
+ * set SUPER_ADMIN_RESET_PASSWORD=true for one start, then remove it.
  */
 const seed = async (closePool = false) => {
   const email = (process.env.SUPER_ADMIN_EMAIL || '').trim().toLowerCase();
@@ -31,13 +32,22 @@ const seed = async (closePool = false) => {
     );
 
     if (existing.rows.length > 0) {
-      const same = await bcrypt.compare(password, existing.rows[0].password_hash);
-      const hash = same ? existing.rows[0].password_hash : await bcrypt.hash(password, 12);
+      const reset = process.env.SUPER_ADMIN_RESET_PASSWORD === 'true' &&
+        !(await bcrypt.compare(password, existing.rows[0].password_hash));
+      const hash = reset ? await bcrypt.hash(password, 12) : existing.rows[0].password_hash;
       await query(
         `UPDATE users SET role = 'super_admin', email = $1, password_hash = $2, is_active = TRUE,
            failed_login_attempts = 0, locked_until = NULL, updated_at = NOW() WHERE id = $3`,
         [email, hash, existing.rows[0].id]
       );
+      if (reset) {
+        await query(
+          `UPDATE user_sessions SET is_active = FALSE, is_revoked = TRUE, revoked_at = NOW() WHERE user_id = $1`,
+          [existing.rows[0].id]
+        );
+        await query('DELETE FROM refresh_tokens WHERE user_id = $1', [existing.rows[0].id]);
+        console.log('ℹ️  Owner password reset from environment. Remove SUPER_ADMIN_RESET_PASSWORD now.');
+      }
       console.log('ℹ️  Owner account verified / synced from environment.');
       return;
     }

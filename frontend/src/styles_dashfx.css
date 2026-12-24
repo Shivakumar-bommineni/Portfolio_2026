@@ -118,7 +118,6 @@
   html[data-dash-collapsed] .dash-nav-item { width: 46px; height: 42px; padding: 0; justify-content: center; }
   html[data-dash-collapsed] .dash-nav-item:hover:not(.active) { transform: none; }
   html[data-dash-collapsed] .dash-nav-icon { width: 30px; height: 30px; }
-  html[data-dash-collapsed] .dash-nav > div + .dash-nav-item, html[data-dash-collapsed] .dash-nav-item + .dash-nav-item { }
   html[data-dash-collapsed] .dash-foot-row { flex-direction: column !important; padding: .6rem 0 !important; }
   html[data-dash-collapsed] .dash-foot-out { flex: none; width: 38px; padding: 0; }
 }

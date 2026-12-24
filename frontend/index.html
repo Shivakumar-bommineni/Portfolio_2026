@@ -29,7 +29,20 @@
     />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Replaced as soon as the app starts; only becomes visible if it doesn't. -->
+      <style>
+        .boot-help { min-height: 100vh; display: grid; place-content: center; gap: 14px; padding: 24px; text-align: center; font: 500 16px/1.6 system-ui, sans-serif; color: #334155; background: #f8fafc; opacity: 0; visibility: hidden; animation: bootHelp 0s 10s forwards; }
+        .boot-help button { justify-self: center; padding: 11px 22px; border: 0; border-radius: 12px; font: inherit; font-weight: 700; color: #fff; background: #2563eb; cursor: pointer; }
+        @keyframes bootHelp { to { opacity: 1; visibility: visible; } }
+        @media (prefers-color-scheme: dark) { .boot-help { color: #cbd5e1; background: #0a0f1e; } }
+      </style>
+      <div class="boot-help">
+        <div>This is taking longer than usual.<br />Check your connection, then reload the page.</div>
+        <button type="button" onclick="location.reload()">Reload page</button>
+      </div>
+    </div>
+    <noscript>This site needs JavaScript. Please turn it on and reload the page.</noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

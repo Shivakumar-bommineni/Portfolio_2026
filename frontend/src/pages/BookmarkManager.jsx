@@ -1,6 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { DashSidebar } from './Dashboard';
 import { bookmarkAPI } from '../services/api';
+import useLoader from '../hooks/useLoader';
+import LoadError from '../components/ui/LoadError';
+import { toast } from '../utils/toast';
+import { isGone, saveErrorText } from '../utils/apiError';
 
 const EMPTY = { url: '', title: '', description: '', tags: '' };
 
@@ -80,14 +84,8 @@ export default function BookmarkManager() {
   const [tagFilter, setTagFilter] = useState('');
   const [form, setForm]           = useState(null);
   const [saving, setSaving]       = useState(false);
-  const [loading, setLoading]     = useState(true);
 
-  useEffect(() => {
-    bookmarkAPI.getAll()
-      .then((r) => setBookmarks(r.data.bookmarks || []))
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, []);
+  const { loading, error, reload } = useLoader(() => bookmarkAPI.getAll(), (r) => setBookmarks(r.data.bookmarks || []));
 
   const allTags = [...new Set(bookmarks.flatMap((b) => b.tags || []))].sort();
 
@@ -104,12 +102,14 @@ export default function BookmarkManager() {
         setBookmarks((prev) => [r.data.bookmark, ...prev]);
       }
       setForm(null);
-    } catch { /* ignore */ } finally { setSaving(false); }
+    } catch (err) { toast(saveErrorText(err, 'save')); } finally { setSaving(false); }
   };
 
   const remove = async (id) => {
     if (!confirm('Delete this bookmark?')) return;
-    await bookmarkAPI.delete(id).catch(() => {});
+    try { await bookmarkAPI.delete(id); } catch (err) {
+      if (!isGone(err)) { toast(saveErrorText(err, 'delete')); return; }
+    }
     setBookmarks((prev) => prev.filter((x) => x.id !== id));
   };
 
@@ -126,7 +126,7 @@ export default function BookmarkManager() {
       <div className="dash-main">
         <header className="dash-topbar">
           <div>
-            <div className="dash-topbar-title">Bookmark Manager</div>
+            <div className="dash-topbar-title">Bookmarks</div>
             <div style={{ fontSize: '.75rem', color: 'var(--text-muted)' }}>{bookmarks.length} bookmarks saved</div>
           </div>
           <button className="btn btn-primary btn-sm" onClick={() => setForm({ ...EMPTY })}>+ Add Bookmark</button>
@@ -160,6 +160,8 @@ export default function BookmarkManager() {
 
           {loading ? (
             <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-muted)' }}>Loading…</div>
+          ) : error ? (
+            <LoadError error={error} onRetry={reload} what="your bookmarks" />
           ) : filtered.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '4rem', color: 'var(--text-muted)' }}>
               <div style={{ fontSize: '2.5rem', marginBottom: '.75rem' }}>🔖</div>

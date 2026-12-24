@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
-import { authAPI } from '../services/api';
+import { authAPI, isSessionRejected } from '../services/api';
 import { cookie } from '../utils/cookies';
 import {
   TAB_ID, channel, broadcast,
@@ -13,6 +13,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => readAuth());
   const [isBootstrapping, setIsBootstrapping] = useState(() => !readAuth() && !!cookie.get('session_hint'));
   const loggingOutRef = useRef(false);
+  const [bootRun, setBootRun] = useState(0); // +1 = check the session again (server came back)
 
   // Clean up legacy tab contention keys
   try {
@@ -34,6 +35,7 @@ export function AuthProvider({ children }) {
     }
 
     let cancelled = false;
+    const checkAgain = () => setBootRun((n) => n + 1);
 
     (async () => {
       try {
@@ -64,6 +66,14 @@ export function AuthProvider({ children }) {
         setUser(fetchedUser);
         writeAuth(fetchedUser);
       } catch (err) {
+        if (cancelled) return;
+        const userGone = err?.response?.status === 404 && typeof err.response.data === 'object';
+        if (!isSessionRejected(err) && !userGone) {
+          // The server is down, not saying "no": keep the owner logged in and check again when it is back.
+          // The API still checks every request, so nothing private opens because of this.
+          window.addEventListener('app:backend-up', checkAgain, { once: true });
+          return;
+        }
         // Genuinely not logged in or session expired
         cookie.remove('session_hint');
         setToken(null);
@@ -78,8 +88,9 @@ export function AuthProvider({ children }) {
 
     return () => {
       cancelled = true;
+      window.removeEventListener('app:backend-up', checkAgain);
     };
-  }, []);
+  }, [bootRun]);
 
   // ── Cross-tab BroadcastChannel listener (Smooth multi-tab sync) ──────────
   useEffect(() => {

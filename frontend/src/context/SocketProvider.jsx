@@ -23,7 +23,6 @@ export function SocketProvider({ children }) {
     const token = user?.accessToken || user?.token;
     const socket = io(socketUrl, {
       auth: { token },
-      query: { token },
       withCredentials: true,
       transports: ['websocket', 'polling'],
     });

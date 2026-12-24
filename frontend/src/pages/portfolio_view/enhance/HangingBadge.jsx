@@ -1,8 +1,10 @@
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import ErrorBoundary from '../../../components/ErrorBoundary';
 
 // three.js is heavy — load it only when the badge is actually rendered (desktop widths).
-const Lanyard = lazy(() => import('./lanyard/Lanyard'));
+const loadLanyard = () => import('./lanyard/Lanyard');
+const Lanyard = lazy(loadLanyard);
 
 const W = 1024, H = 1440;
 
@@ -76,11 +78,11 @@ async function paintCards({ name, title, skills, accent, accent2, ink, location 
   return { front: fc.toDataURL('image/png'), back: bc.toDataURL('image/png'), strap: sc.toDataURL('image/png') };
 }
 
-function Hint({ contact, variant }) {
+function Hint({ contact, variant, hintRef }) {
   const link = { width: 40, height: 40, borderRadius: '50%', display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 13,
     textDecoration: 'none', color: 'inherit', border: '1px solid currentColor', opacity: .85, pointerEvents: 'auto', position: 'relative', zIndex: 70 };
   return (
-    <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, textAlign: 'center', pointerEvents: 'none', color: variant === 'cyber' ? '#9fe9f5' : 'var(--text-sec)' }}>
+    <div ref={hintRef} style={{ transition: 'opacity .25s, visibility .25s', position: 'absolute', left: 0, right: 0, bottom: 0, textAlign: 'center', pointerEvents: 'none', color: variant === 'cyber' ? '#9fe9f5' : 'var(--text-sec)' }}>
       <div style={{ fontFamily: 'ui-monospace, monospace', fontSize: 11, letterSpacing: '.18em', marginBottom: 10 }}>DRAG THE BADGE · TAP TO FLIP</div>
       <div style={{ display: 'flex', gap: 10, justifyContent: 'center' }}>
         {contact.linkedin && <a style={link} href={contact.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn">in</a>}
@@ -98,10 +100,12 @@ function Hint({ contact, variant }) {
 export default function HangingBadge({ hero = {}, skills = [], contact = {}, variant = 'classic', className = '', style }) {
   const [faces, setFaces] = useState(null);
   const [near, setNear] = useState(false);
+  const [broken, setBroken] = useState(false); // no WebGL, or the 3D code didn't load → plain picture of the card
   const [shown, setShown] = useState(false);
   const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 960px)').matches);
-  const [geo, setGeo] = useState({ anchor: 0.5, size: 0.5, strap: 0.5, top: 0.14 });
+  const [geo, setGeo] = useState({ anchor: 0.5, size: 0.5, strap: 0.5, top: 0.14, op: 1 });
   const ref = useRef(null);
+  const hintRef = useRef(null);
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 960px)');
@@ -109,6 +113,13 @@ export default function HangingBadge({ hero = {}, skills = [], contact = {}, var
     mq.addEventListener('change', on);
     return () => mq.removeEventListener('change', on);
   }, []);
+
+  // On desktop, fetch the 3D code once the page is idle so the badge is ready when About scrolls in.
+  useEffect(() => {
+    if (!wide || navigator.connection?.saveData) return undefined;
+    const t = setTimeout(() => { loadLanyard().catch(() => {}); }, 2500);
+    return () => clearTimeout(t);
+  }, [wide]);
 
   // Load three.js / paint the card only when the section is near the viewport.
   useEffect(() => {
@@ -127,7 +138,8 @@ export default function HangingBadge({ hero = {}, skills = [], contact = {}, var
     if (!wide) { setShown(false); return undefined; }
     const el = ref.current;
     if (!el) return undefined;
-    const cur = { anchor: 0.5, size: 0.5, strap: 0.5, top: 0.14 };
+    const cur = { anchor: 0.5, size: 0.5, strap: 0.5, top: 0.14, op: 1 };
+    const section = el.closest('section') || el;
     let raf = 0, isShown = false, first = true;
     // px layout: the holder sits just under the navbar; strap length and card size are in px,
     // converted to fractions of the viewport (what the Lanyard component expects).
@@ -135,19 +147,31 @@ export default function HangingBadge({ hero = {}, skills = [], contact = {}, var
     const target = () => {
       const r = el.getBoundingClientRect();
       const vw = window.innerWidth, vh = window.innerHeight;
-      const vis = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0)) / Math.max(1, r.height);
       const reached = r.top < vh * 0.55;
-      const big = vis > 0.35;
-      const holderY = big ? 92 : 84;                 // holder centre, below the 66px navbar
+      const bigCard = Math.max(220, Math.min(340, vh - 280));
+      const cardBottom = 92 + 120 + bigCard;
+      // Big only while the card still fits inside the About section, so it never covers the next heading.
+      const big = section.getBoundingClientRect().bottom > cardBottom + 70;
+      // Docked: sized to the empty margin beside the content. No margin → it retracts instead of covering text.
+      const gutter = vw - (el.parentElement?.parentElement || section).getBoundingClientRect().right;
+      const roomy = gutter >= 84;
+      const smallCard = Math.min(210, vh * 0.28, (Math.max(gutter, 84) - 30) / 0.72);
+      if (hintRef.current) {
+        const free = r.bottom > cardBottom + 60;
+        hintRef.current.style.opacity = free ? 1 : 0;
+        hintRef.current.style.visibility = free ? 'visible' : 'hidden';
+      }
+      const holderY = big ? 92 : roomy ? 84 : -smallCard - 160;                 // holder centre, below the 66px navbar
       const strapPx = big ? 120 : 50;                // visible strap length
-      const card = big ? Math.max(220, Math.min(340, vh - 280)) : Math.min(210, vh * 0.28);
+      const card = big ? bigCard : smallCard;
       const cardTop = frac(holderY + strapPx, vh);
       return {
         reached,
-        anchor: big ? (r.left + r.width / 2) / vw : Math.min(0.97, (vw - 105) / vw),
+        anchor: big ? (r.left + r.width / 2) / vw : (vw - Math.max(gutter, 84) / 2 + 3) / vw,
         size: card / vh,
         strap: Math.min(1, Math.max(0, (cardTop - 0.12) / 0.3)),
         top: frac(holderY, vh),
+        op: big || roomy ? 1 : 0,
       };
     };
     const tick = () => {
@@ -156,11 +180,11 @@ export default function HangingBadge({ hero = {}, skills = [], contact = {}, var
       if (t.reached !== isShown) { isShown = t.reached; setShown(isShown); if (isShown) Object.assign(cur, t); }
       if (first) { Object.assign(cur, t); first = false; }
       let moving = false;
-      ['anchor', 'size', 'strap', 'top'].forEach((k) => {
+      ['anchor', 'size', 'strap', 'top', 'op'].forEach((k) => {
         const d = t[k] - cur[k];
-        if (Math.abs(d) > 0.0007) { cur[k] += d * 0.1; moving = true; } else cur[k] = t[k];
+        if (Math.abs(d) > 0.0007) { cur[k] += d * 0.16; moving = true; } else cur[k] = t[k];
       });
-      setGeo({ anchor: cur.anchor, size: cur.size, strap: cur.strap, top: cur.top });
+      setGeo({ anchor: cur.anchor, size: cur.size, strap: cur.strap, top: cur.top, op: cur.op });
       if (moving) raf = requestAnimationFrame(tick);
     };
     const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
@@ -182,7 +206,7 @@ export default function HangingBadge({ hero = {}, skills = [], contact = {}, var
     const accent = variant === 'cyber' ? '#00e5ff' : '#6366f1';
     const accent2 = variant === 'cyber' ? '#8affff' : '#a5b4fc';
     const ink = variant === 'cyber' ? '#04141a' : '#ffffff';
-    paintCards({ name, title, skills: list, accent, accent2, ink, location: 'Hyderabad, IN' }).then((f) => { if (!dead) setFaces(f); });
+    paintCards({ name, title, skills: list, accent, accent2, ink, location: 'Hyderabad, IN' }).then((f) => { if (!dead) setFaces(f); }).catch(() => {});
     return () => { dead = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [near, key]);
@@ -194,6 +218,14 @@ export default function HangingBadge({ hero = {}, skills = [], contact = {}, var
     finish: variant === 'cyber' ? 'holographic' : 'glossy', cornerRadius: 0.35, breeze: 0, intro: false, damping: 0.4,
   };
 
+  if (broken) {
+    return (
+      <div className={className} style={{ display: 'grid', placeItems: 'center', padding: '1.5rem 0', ...style }}>
+        <img src={faces?.front} alt={`${name}, ${title}: ID card`} style={{ width: 'min(260px, 70vw)', borderRadius: 20, boxShadow: '0 20px 50px rgba(2,6,23,.35)' }} />
+      </div>
+    );
+  }
+
   // Desktop: an empty placeholder reserves the middle column of the About section; the card itself lives
   // in a fixed full-screen layer above the page (clicks pass through everywhere except on the card).
   if (wide) {
@@ -201,14 +233,16 @@ export default function HangingBadge({ hero = {}, skills = [], contact = {}, var
       <>
         <div ref={ref} className={`hb3d-slot ${className}`}
           style={{ position: 'relative', width: '100%', minHeight: 'min(580px, 72vh)', ...style }}>
-          <Hint contact={contact} variant={variant} />
+          <Hint contact={contact} variant={variant} hintRef={hintRef} />
         </div>
         {faces && shown && createPortal(
           <div className="hb3d-layer" aria-label="Draggable 3D ID badge: drag it, or click to flip"
-            style={{ position: 'fixed', inset: 0, zIndex: 60, pointerEvents: 'none' }}>
-            <Suspense fallback={null}>
-              <Lanyard {...common} overlay anchor={geo.anchor} size={geo.size} strapLength={geo.strap} anchorTop={geo.top} />
-            </Suspense>
+            style={{ position: 'fixed', inset: 0, zIndex: 60, pointerEvents: 'none', opacity: geo.op }}>
+            <ErrorBoundary fallback={null} onError={() => setBroken(true)}>
+              <Suspense fallback={null}>
+                <Lanyard {...common} overlay anchor={geo.anchor} size={geo.size} strapLength={geo.strap} anchorTop={geo.top} />
+              </Suspense>
+            </ErrorBoundary>
           </div>,
           document.body
         )}
@@ -221,9 +255,11 @@ export default function HangingBadge({ hero = {}, skills = [], contact = {}, var
     <div ref={ref} className={`hb3d ${className}`} aria-label="Draggable 3D ID badge: drag it, or click to flip"
       style={{ position: 'relative', left: '50%', transform: 'translateX(-50%)', width: 'min(520px, 100vw)', height: 'clamp(460px, 110vw, 600px)', ...style }}>
       {faces && (
-        <Suspense fallback={null}>
-          <Lanyard {...common} size={0.6} strapLength={0.38} style={{ touchAction: 'pan-y' }} />
-        </Suspense>
+        <ErrorBoundary fallback={null} onError={() => setBroken(true)}>
+          <Suspense fallback={null}>
+            <Lanyard {...common} size={0.6} strapLength={0.38} style={{ touchAction: 'pan-y' }} />
+          </Suspense>
+        </ErrorBoundary>
       )}
     </div>
   );

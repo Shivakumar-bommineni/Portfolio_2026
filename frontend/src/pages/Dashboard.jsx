@@ -1,9 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
+import { ink } from '../utils/ink';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { notesAPI, interviewAPI, portfolioAPI, authAPI } from '../services/api';
 import NotificationDropdown from '../components/NotificationDropdown';
+import useLoader from '../hooks/useLoader';
+import LoadError from '../components/ui/LoadError';
 import ActiveDevicesModal from '../components/ActiveDevicesModal';
 import { MetricCard as StatCard } from '../components/ui';
 
@@ -35,6 +38,14 @@ const NAV_ITEMS = [
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
         <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
         <rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+      </svg>
+    ),
+  },
+  {
+    key: 'activity', to: '/activity', label: 'Activity Log', ownerOnly: true,
+    icon: (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
       </svg>
     ),
   },
@@ -167,7 +178,6 @@ export function DashSidebar({ active, onOpenDevices }) {
             <line x1="3" y1="6" x2="21" y2="6" />
             <line x1="3" y1="18" x2="21" y2="18" />
           </svg>
-          <span>Menu</span>
         </button>
       </div>
 
@@ -237,7 +247,7 @@ export function DashSidebar({ active, onOpenDevices }) {
             title="Click to view active devices & login locations"
           >
             <span className="pulse-dot" style={{ background: '#10b981' }} />
-            <span>MDM Active · Max 3 Devices</span>
+            <span>MDM Active · 1 Device</span>
           </div>
         </div>
 
@@ -247,7 +257,7 @@ export function DashSidebar({ active, onOpenDevices }) {
             <span>Main Menu</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
           <div className={`dash-group${shut.main ? ' shut' : ''}`}><div className="dash-group-inner">
-          {NAV_ITEMS.map((item) => (
+          {NAV_ITEMS.filter((item) => !item.ownerOnly || user?.role === 'super_admin').map((item) => (
             <button
               key={item.key}
               title={item.label}
@@ -556,18 +566,15 @@ export default function Dashboard() {
     };
   }, [showProfile]);
 
-  useEffect(() => {
-    const load = async () => {
-      try {
-        const [nr, ir, pr] = await Promise.all([notesAPI.getAll(), interviewAPI.getAll(), portfolioAPI.get()]);
-        const notes = nr.data.notes || [];
-        const iq = ir.data.questions || [];
-        const projects = pr.data.config?.projects || pr.data.portfolio?.projects || [];
-        setStats({ notes: notes.length, total_iq: iq.length, mastered: iq.filter((q) => q.is_mastered).length, projects: projects.length });
-      } catch { /* silently fail */ }
-    };
-    load();
-  }, []);
+  const { error: statsError, reload: reloadStats } = useLoader(
+    () => Promise.all([notesAPI.getAll(), interviewAPI.getAll(), portfolioAPI.get()]),
+    ([nr, ir, pr]) => {
+      const notes = nr.data.notes || [];
+      const iq = ir.data.questions || [];
+      const projects = pr.data.config?.projects || pr.data.portfolio?.projects || [];
+      setStats({ notes: notes.length, total_iq: iq.length, mastered: iq.filter((q) => q.is_mastered).length, projects: projects.length });
+    }
+  );
 
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
@@ -603,25 +610,19 @@ export default function Dashboard() {
       <DashSidebar active="home" onOpenDevices={() => setShowDevices(true)} />
       <div className="dash-main">
         {/* Top bar */}
-        <header className="dash-topbar" style={{ padding: '0 2rem' }}>
+        <header className="dash-topbar dash-topbar-home">
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '.6rem', fontSize: '.9rem', fontWeight: 600, color: 'var(--text-muted)' }}>
-              <span style={{ cursor: 'pointer' }}>Workspace</span>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="9 18 15 12 9 6"/></svg>
+              <span className="dash-crumb">Workspace</span>
+              <svg className="dash-crumb" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="9 18 15 12 9 6"/></svg>
               <span style={{ color: 'var(--text)', fontWeight: 700 }}>Dashboard</span>
-            </div>
-
-            {/* Cloud & Database Live Badge */}
-            <div className="glass-pill glass-pill-primary" style={{ display: 'none', md: 'inline-flex' }}>
-              <span className="pulse-dot" style={{ background: '#3b82f6' }} />
-              <span>Neon DB · Live</span>
             </div>
           </div>
 
           <div className="dash-topbar-right" style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', position: 'relative' }}>
             
             {/* Direct Link to Live Portfolio */}
-            <Link to="/" target="_blank" rel="noreferrer" style={{
+            <Link to="/" target="_blank" rel="noreferrer" aria-label="Open public portfolio" style={{
               display: 'inline-flex', alignItems: 'center', gap: '.4rem',
               fontSize: '.78rem', fontWeight: 700, color: 'var(--text-sec)',
               padding: '.35rem .75rem', borderRadius: 8,
@@ -630,7 +631,7 @@ export default function Dashboard() {
             }}
               onMouseOver={(e) => { e.currentTarget.style.color = 'var(--primary)'; e.currentTarget.style.borderColor = 'var(--primary)'; }}
               onMouseOut={(e) => { e.currentTarget.style.color = 'var(--text-sec)'; e.currentTarget.style.borderColor = 'var(--border)'; }}>
-              <span>Public Portfolio</span>
+              <span className="dash-hide-sm">Public Portfolio</span>
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
             </Link>
 
@@ -638,9 +639,9 @@ export default function Dashboard() {
             <NotificationDropdown />
 
             {/* Theme Toggle */}
-            <div onClick={toggle} style={{ cursor: 'pointer', color: 'var(--text-sec)', padding: '.25rem' }}>
+            <button type="button" className="dash-icon-btn" onClick={toggle} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
               {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
-            </div>
+            </button>
 
             {/* User Pill */}
             <div ref={profileRef} style={{ position: 'relative' }}>
@@ -661,7 +662,7 @@ export default function Dashboard() {
                 }}>
                   {avatarInitials}
                 </div>
-                <span style={{ fontSize: '.85rem', fontWeight: 700, color: 'var(--text)' }}>
+                <span className="dash-hide-sm" style={{ fontSize: '.85rem', fontWeight: 700, color: 'var(--text)' }}>
                   {displayName}
                 </span>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" strokeWidth="2.5" style={{ transform: showProfile ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }}><polyline points="6 9 12 15 18 9"/></svg>
@@ -713,7 +714,7 @@ export default function Dashboard() {
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <span style={{ color: 'var(--text-muted)' }}>Concurrency</span>
-                      <span style={{ fontWeight: 700, color: 'var(--text)' }}>3 Devices Allowed</span>
+                      <span style={{ fontWeight: 700, color: 'var(--text)' }}>1 Device at a time</span>
                     </div>
                   </div>
 
@@ -762,7 +763,7 @@ export default function Dashboard() {
                   {greeting} 👋
                 </div>
                 <div style={{ fontSize: '1.7rem', fontWeight: 900, letterSpacing: '-.5px', lineHeight: 1.2, marginBottom: '.5rem' }}>
-                  Welcome back, <br />{displayName}!
+                  Welcome back, {displayName}!
                 </div>
                 <div style={{ fontSize: '.875rem', opacity: .75, maxWidth: 360, lineHeight: 1.6 }}>
                   Your personal developer workspace — notes, prep, portfolio, all in one place.
@@ -796,9 +797,10 @@ export default function Dashboard() {
           </div>
 
           {/* Stats */}
-          <div className="stats-row-v2" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
+          {statsError && <LoadError compact error={statsError} onRetry={reloadStats} what="your numbers" />}
+          <div className="stats-row-v2 dash-grid-4">
             <StatCard
-              num={stats.projects || 0}
+              num={stats.projects || 0} unknown={Boolean(statsError)}
               label="Total Projects"
               sub="Live in your portfolio"
               color="#10b981"
@@ -806,7 +808,7 @@ export default function Dashboard() {
               onClick={() => navigate('/portfolio-editor')}
             />
             <StatCard
-              num={stats.notes || 0}
+              num={stats.notes || 0} unknown={Boolean(statsError)}
               label="Saved Notes"
               sub="Personal snippets & ideas"
               color="#3b82f6"
@@ -814,7 +816,7 @@ export default function Dashboard() {
               onClick={() => navigate('/notes')}
             />
             <StatCard
-              num={stats.total_iq || 0}
+              num={stats.total_iq || 0} unknown={Boolean(statsError)}
               label="Interview Q&A"
               sub="Questions in your bank"
               color="#f59e0b"
@@ -822,9 +824,9 @@ export default function Dashboard() {
               onClick={() => navigate('/interview')}
             />
             <StatCard
-              num={stats.mastered || 0}
+              num={stats.mastered || 0} unknown={Boolean(statsError)}
               label="Mastered Modules"
-              sub={`${masteredPct}% completion rate`}
+              sub={statsError ? 'Completion rate' : `${masteredPct}% completion rate`}
               color="#8b5cf6"
               icon={<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>}
               onClick={() => navigate('/interview')}
@@ -894,7 +896,7 @@ export default function Dashboard() {
                 display: 'flex', alignItems: 'center', gap: '.4rem',
                 padding: '.35rem .875rem', borderRadius: 100,
                 background: t.bg, border: `1px solid ${t.color}30`,
-                fontSize: '.8rem', fontWeight: 700, color: t.color,
+                fontSize: '.8rem', fontWeight: 700, color: ink(t.color),
               }}>
                 {t.label}
               </div>

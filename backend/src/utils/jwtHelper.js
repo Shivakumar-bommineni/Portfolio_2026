@@ -20,28 +20,17 @@ const generateSessionSelectionToken = (payload) =>
     expiresIn: '5m',
   });
 
-const verifyAccessToken = (token) => {
-  try {
-    return jwt.verify(token, process.env.JWT_ACCESS_SECRET, TOKEN_OPTIONS);
-  } catch (err) {
-    return jwt.verify(token, process.env.JWT_ACCESS_SECRET);
-  }
-};
+// Strict checks: our algorithm, issuer and audience. No fallback.
+const VERIFY_OPTIONS = { ...TOKEN_OPTIONS, algorithms: ['HS256'] };
 
-const verifyRefreshToken = (token) => {
-  try {
-    return jwt.verify(token, process.env.JWT_REFRESH_SECRET, TOKEN_OPTIONS);
-  } catch (err) {
-    return jwt.verify(token, process.env.JWT_REFRESH_SECRET);
-  }
-};
+const verifyAccessToken = (token) => jwt.verify(token, process.env.JWT_ACCESS_SECRET, VERIFY_OPTIONS);
+
+const verifyRefreshToken = (token) => jwt.verify(token, process.env.JWT_REFRESH_SECRET, VERIFY_OPTIONS);
 
 const verifySessionSelectionToken = (token) => {
-  try {
-    return jwt.verify(token, process.env.JWT_ACCESS_SECRET, TOKEN_OPTIONS);
-  } catch (err) {
-    return jwt.verify(token, process.env.JWT_ACCESS_SECRET);
-  }
+  const decoded = jwt.verify(token, process.env.JWT_ACCESS_SECRET, VERIFY_OPTIONS);
+  if (decoded.purpose !== 'session_selection') throw new Error('Wrong token type');
+  return decoded;
 };
 
 const isProd = () => process.env.NODE_ENV === 'production';
@@ -54,6 +43,10 @@ const setCookies = (res, accessToken, refreshToken) => {
     path: '/',
   };
 
+  // Older versions scoped the refresh cookies to /api/auth/refresh; remove those so they are not read first
+  res.clearCookie('refresh_token', { ...cookieOpts, path: '/api/auth/refresh' });
+  res.clearCookie('cp_refresh_token', { ...cookieOpts, path: '/api/auth/refresh' });
+
   // Base cookies
   res.cookie('access_token', accessToken, {
     ...cookieOpts,
@@ -63,7 +56,7 @@ const setCookies = (res, accessToken, refreshToken) => {
   res.cookie('refresh_token', refreshToken, {
     ...cookieOpts,
     maxAge: 7 * 24 * 60 * 60 * 1000,
-    path: '/api/auth/refresh',
+    path: '/api/auth', // logout needs it too
   });
 
   // Namespaced cookies (cp_ prefix from auth-and-mdm guide)
@@ -75,17 +68,16 @@ const setCookies = (res, accessToken, refreshToken) => {
   res.cookie('cp_refresh_token', refreshToken, {
     ...cookieOpts,
     maxAge: 7 * 24 * 60 * 60 * 1000,
-    path: '/api/auth/refresh',
+    path: '/api/auth',
   });
 };
 
 const clearCookies = (res) => {
-  res.clearCookie('access_token', { path: '/' });
-  res.clearCookie('refresh_token', { path: '/api/auth/refresh' });
-  res.clearCookie('refresh_token', { path: '/' });
-  res.clearCookie('cp_access_token', { path: '/' });
-  res.clearCookie('cp_refresh_token', { path: '/' });
-  res.clearCookie('cp_user', { path: '/' });
+  const base = { httpOnly: true, secure: isProd(), sameSite: isProd() ? 'none' : 'lax' };
+  ['access_token', 'cp_access_token', 'cp_user'].forEach((name) => res.clearCookie(name, { ...base, path: '/' }));
+  ['refresh_token', 'cp_refresh_token'].forEach((name) =>
+    ['/', '/api/auth', '/api/auth/refresh'].forEach((path) => res.clearCookie(name, { ...base, path }))
+  );
 };
 
 module.exports = {

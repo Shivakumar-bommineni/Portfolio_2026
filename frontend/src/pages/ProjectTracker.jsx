@@ -1,6 +1,11 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useRef } from 'react';
+import { ink } from '../utils/ink';
 import { DashSidebar } from './Dashboard';
 import { projectAPI } from '../services/api';
+import useLoader from '../hooks/useLoader';
+import LoadError from '../components/ui/LoadError';
+import { toast } from '../utils/toast';
+import { isGone, saveErrorText } from '../utils/apiError';
 
 const STATUSES = ['planning', 'active', 'on_hold', 'completed', 'cancelled'];
 const PAYMENT_STATUSES = ['unpaid', 'partial', 'paid'];
@@ -231,14 +236,8 @@ export default function ProjectTracker() {
   const [form, setForm]             = useState(null);
   const [invoice, setInvoice]       = useState(null);
   const [saving, setSaving]         = useState(false);
-  const [loading, setLoading]       = useState(true);
 
-  useEffect(() => {
-    projectAPI.getAll()
-      .then((r) => setProjects(r.data.projects || []))
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, []);
+  const { loading, error, reload } = useLoader(() => projectAPI.getAll(), (r) => setProjects(r.data.projects || []));
 
   const save = async () => {
     if (!form.name.trim()) return;
@@ -258,12 +257,14 @@ export default function ProjectTracker() {
         setProjects((prev) => [r.data.project, ...prev]);
       }
       setForm(null);
-    } catch { /* ignore */ } finally { setSaving(false); }
+    } catch (err) { toast(saveErrorText(err, 'save')); } finally { setSaving(false); }
   };
 
   const remove = async (id) => {
     if (!confirm('Delete this project?')) return;
-    await projectAPI.delete(id).catch(() => {});
+    try { await projectAPI.delete(id); } catch (err) {
+      if (!isGone(err)) { toast(saveErrorText(err, 'delete')); return; }
+    }
     setProjects((prev) => prev.filter((x) => x.id !== id));
   };
 
@@ -285,7 +286,7 @@ export default function ProjectTracker() {
 
         <div className="dash-content">
           {/* Revenue stats */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: '1rem', marginBottom: '1.5rem' }}>
+          <div className="dash-grid-4">
             {[
               { label: 'Total Projects', num: projects.length, color: '#3b82f6', prefix: '' },
               { label: 'Active', num: projects.filter((p) => p.status === 'active').length, color: '#8b5cf6', prefix: '' },
@@ -293,7 +294,7 @@ export default function ProjectTracker() {
               { label: 'Pending Payment', num: pending.toLocaleString('en-IN'), color: '#f59e0b', prefix: '₹' },
             ].map((s) => (
               <div key={s.label} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '1.125rem', textAlign: 'center' }}>
-                <div style={{ fontSize: '1.5rem', fontWeight: 900, color: s.color }}>{s.prefix}{s.num}</div>
+                <div style={{ fontSize: '1.5rem', fontWeight: 900, color: ink(s.color) }}>{s.prefix}{s.num}</div>
                 <div style={{ fontSize: '.72rem', color: 'var(--text-muted)', fontWeight: 600, marginTop: '.2rem' }}>{s.label}</div>
               </div>
             ))}
@@ -318,6 +319,8 @@ export default function ProjectTracker() {
 
           {loading ? (
             <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-muted)' }}>Loading…</div>
+          ) : error ? (
+            <LoadError error={error} onRetry={reload} what="your projects" />
           ) : filtered.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '4rem', color: 'var(--text-muted)' }}>
               <div style={{ fontSize: '2.5rem', marginBottom: '.75rem' }}>💼</div>
@@ -336,7 +339,7 @@ export default function ProjectTracker() {
                         <div style={{ fontWeight: 900, fontSize: '.975rem', marginBottom: '.2rem' }}>{proj.name}</div>
                         {proj.client && <div style={{ fontSize: '.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>👤 {proj.client}</div>}
                       </div>
-                      <span style={{ background: sm.bg, color: sm.color, borderRadius: 100, padding: '.2rem .65rem', fontSize: '.68rem', fontWeight: 800, flexShrink: 0, marginLeft: '.5rem' }}>{sm.label}</span>
+                      <span style={{ background: sm.bg, color: ink(sm.color), borderRadius: 100, padding: '.2rem .65rem', fontSize: '.68rem', fontWeight: 800, flexShrink: 0, marginLeft: '.5rem' }}>{sm.label}</span>
                     </div>
 
                     {proj.description && <div style={{ fontSize: '.78rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>{proj.description}</div>}
@@ -350,7 +353,7 @@ export default function ProjectTracker() {
                       )}
                       <div style={{ background: 'var(--surface-alt)', borderRadius: 8, padding: '.5rem .75rem' }}>
                         <div style={{ fontSize: '.65rem', color: 'var(--text-muted)', fontWeight: 700, marginBottom: '.15rem' }}>PAYMENT</div>
-                        <div style={{ fontWeight: 800, color: pm.color }}>{pm.label}</div>
+                        <div style={{ fontWeight: 800, color: ink(pm.color) }}>{pm.label}</div>
                       </div>
                     </div>
 

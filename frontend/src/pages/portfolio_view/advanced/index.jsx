@@ -14,7 +14,13 @@ import CyberSkills from "./sections/CyberSkills";
 import CyberExperience from "./sections/CyberExperience";
 import CyberContact from "./sections/CyberContact";
 import CyberFooter from "./sections/CyberFooter";
+import ErrorBoundary from "../../../components/ErrorBoundary";
 import PortfolioChat from "../../../components/portfolio_chat";
+
+/** One broken section must not take the page with it; decoration (quiet) simply disappears. */
+const Safe = ({ quiet, children }) => (
+  <ErrorBoundary level="section" {...(quiet ? { fallback: null } : {})}>{children}</ErrorBoundary>
+);
 
 export default function AdvancedPortfolioView({ cfg, onSwitchToNormal, user, navigate, theme = "dark", toggle }) {
   // Enforce obsidian dark background on body so no white background can ever show in advanced view
@@ -59,10 +65,10 @@ export default function AdvancedPortfolioView({ cfg, onSwitchToNormal, user, nav
   return (
     <div className="cyber-root">
       <CyberStyles />
-      <CyberCanvas />
+      <Safe quiet><CyberCanvas /></Safe>
 
       {/* Cinematic 0-100 Shutter Split Preloader (Video 00:00 - 00:01) */}
-      {showPreloader && <CyberPreloader onFinish={handlePreloaderFinish} />}
+      {showPreloader && <Safe quiet><CyberPreloader onFinish={handlePreloaderFinish} /></Safe>}
 
       {/* Cyber HUD Navbar with Owner Access, Theme Toggle & Dynamic Scroll-to-Top */}
       <CyberNavbar
@@ -79,17 +85,17 @@ export default function AdvancedPortfolioView({ cfg, onSwitchToNormal, user, nav
       <CyberHero hero={hero} contact={contact} scrollTo={scrollTo} />
 
       {/* Stats Counter Strip (Scroll-driven converge & divide) */}
-      <ScrollSplitSection>
+      <Safe><ScrollSplitSection>
         <CyberStats />
-      </ScrollSplitSection>
+      </ScrollSplitSection></Safe>
 
       {/* 3D Perspective Card Showcase & Projects Grid */}
-      <ScrollSplitSection>
+      <Safe><ScrollSplitSection>
         <CyberProjects projects={projects} />
-      </ScrollSplitSection>
+      </ScrollSplitSection></Safe>
 
       {/* About Me Section with Interactive Tabs */}
-      <ScrollSplitSection>
+      <Safe><ScrollSplitSection>
         {({ leftX, rightX, rotateLeft, rotateRight }) => (
           <CyberAbout
             about={about}
@@ -100,25 +106,25 @@ export default function AdvancedPortfolioView({ cfg, onSwitchToNormal, user, nav
             rightMotion={{ x: rightX, rotate: rotateRight }}
           />
         )}
-      </ScrollSplitSection>
+      </ScrollSplitSection></Safe>
 
       {/* Capabilities & Engagements Section */}
-      <ScrollSplitSection>
+      <Safe><ScrollSplitSection>
         <CyberServices scrollTo={scrollTo} />
-      </ScrollSplitSection>
+      </ScrollSplitSection></Safe>
 
       {/* Technical Skills & 3D Glass Tech Stack Cards */}
-      <ScrollSplitSection>
+      <Safe><ScrollSplitSection>
         <CyberSkills skills={skills} />
-      </ScrollSplitSection>
+      </ScrollSplitSection></Safe>
 
       {/* Experience Timeline */}
-      <ScrollSplitSection>
+      <Safe><ScrollSplitSection>
         <CyberExperience experience={experience} />
-      </ScrollSplitSection>
+      </ScrollSplitSection></Safe>
 
       {/* Contact Section */}
-      <ScrollSplitSection>
+      <Safe><ScrollSplitSection>
         {({ leftX, rightX, rotateLeft, rotateRight }) => (
           <CyberContact
             contact={contact}
@@ -127,13 +133,13 @@ export default function AdvancedPortfolioView({ cfg, onSwitchToNormal, user, nav
             rightMotion={{ x: rightX, rotate: rotateRight }}
           />
         )}
-      </ScrollSplitSection>
+      </ScrollSplitSection></Safe>
 
       {/* Cyber Footer */}
       <CyberFooter onSwitchToNormal={onSwitchToNormal} />
 
       {/* Interactive Cyber AI Chatbot with Holographic Animations */}
-      <PortfolioChat isCyber={true} />
+      <Safe quiet><PortfolioChat isCyber={true} /></Safe>
 
       {/* Floating Animated Screen "▲ TOP" Button (Appears when scrolled past hero, like AI button) */}
       <AnimatePresence>
@@ -148,38 +154,27 @@ export default function AdvancedPortfolioView({ cfg, onSwitchToNormal, user, nav
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
             title="Scroll to Top"
             aria-label="Scroll to top"
+            className="pf-top-btn"
             style={{
-              position: "fixed",
-              bottom: "calc(clamp(1.5rem, 3vw, 2rem) + 54px)",
-              right: "clamp(1rem, 3vw, 2rem)",
               zIndex: 299,
               background: "rgba(15, 23, 42, 0.9)",
               backdropFilter: "blur(14px)",
               WebkitBackdropFilter: "blur(14px)",
               border: "1px solid rgba(59, 130, 246, 0.45)",
-              borderRadius: "10px",
-              padding: "7px 14px",
               color: "#60a5fa",
-              fontFamily: "'Plus Jakarta Sans', sans-serif",
-              fontSize: "0.78rem",
-              fontWeight: 700,
-              letterSpacing: "0.4px",
-              display: "flex",
-              alignItems: "center",
-              gap: "6px",
               cursor: "pointer",
               boxShadow: "0 8px 24px rgba(2, 6, 23, 0.65), 0 0 16px rgba(59, 130, 246, 0.2)",
               outline: "none",
             }}
           >
-            <span style={{ fontSize: "0.7rem", color: "#60a5fa" }}>▲</span>
-            <span>Top</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
           </motion.button>
         )}
       </AnimatePresence>
 
       {/* Floating HUD Controls on bottom-left */}
       <div
+        className="cy-dock"
         style={{
           position: "fixed",
           bottom: "clamp(12px, 3vw, 24px)",
@@ -208,44 +203,15 @@ export default function AdvancedPortfolioView({ cfg, onSwitchToNormal, user, nav
             boxShadow: "0 0 8px #3b82f6",
           }}
         />
-        <span style={{ fontSize: "0.72rem", color: "#e2e8f0", fontWeight: 700, letterSpacing: "0.3px" }}>
+        <span className="cy-dock-extra" style={{ fontSize: "0.72rem", color: "#e2e8f0", fontWeight: 700, letterSpacing: "0.3px" }}>
           3D Showcase
         </span>
-
-        {/* Quick HUD TOP shortcut when scrolled */}
-        <AnimatePresence>
-          {showScrollTop && (
-            <motion.button
-              initial={{ opacity: 0, scale: 0.8, width: 0 }}
-              animate={{ opacity: 1, scale: 1, width: "auto" }}
-              exit={{ opacity: 0, scale: 0.8, width: 0 }}
-              transition={{ duration: 0.2 }}
-              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              title="Scroll to Top"
-              style={{
-                background: "rgba(59, 130, 246, 0.16)",
-                border: "1px solid rgba(59, 130, 246, 0.45)",
-                color: "#60a5fa",
-                borderRadius: "999px",
-                padding: "3px 10px",
-                fontSize: "0.68rem",
-                fontWeight: 700,
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                gap: "4px",
-              }}
-            >
-              <span style={{ fontSize: "0.65rem" }}>▲</span>
-              <span>TOP</span>
-            </motion.button>
-          )}
-        </AnimatePresence>
 
         {/* Replay intro button */}
         <button
           onClick={() => setShowPreloader(true)}
           title="Replay 0-100 cinematic intro"
+          className="cy-dock-extra"
           style={{
             background: "rgba(59, 130, 246, 0.15)",
             border: "1px solid rgba(59, 130, 246, 0.4)",

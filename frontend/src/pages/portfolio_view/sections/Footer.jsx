@@ -8,7 +8,7 @@ export default function Footer({ hero, contact, scrollTo }) {
       style={{
         background: "var(--bg)",
         borderTop: "1px solid var(--border)",
-        padding: "2.5rem 0",
+        padding: "2.5rem 0 6.5rem",
       }}
     >
       <div className="pf-footer-container" style={{ maxWidth: 1140, margin: "0 auto", padding: "0 2rem" }}>
@@ -102,7 +102,7 @@ export default function Footer({ hero, contact, scrollTo }) {
             © {new Date().getFullYear()} {hero.name}. All rights reserved.
           </span>
           <span>
-            Built with React.js + Node.js · Powered by Ollama AI
+            Built with React, Node.js &amp; PostgreSQL
           </span>
         </div>
       </div>

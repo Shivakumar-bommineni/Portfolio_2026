@@ -1,6 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { DashSidebar } from './Dashboard';
 import { notesAPI } from '../services/api';
+import useLoader from '../hooks/useLoader';
+import LoadError from '../components/ui/LoadError';
+import { toast } from '../utils/toast';
+import { isGone, saveErrorText } from '../utils/apiError';
 
 const PlusIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -49,8 +53,8 @@ function NoteModal({ note, onClose, onSave }) {
         await notesAPI.create(payload);
       }
       onSave();
-    } catch {
-      setErr('Failed to save note. Please try again.');
+    } catch (err) {
+      setErr(saveErrorText(err, 'save'));
     } finally {
       setSaving(false);
     }
@@ -101,7 +105,9 @@ function ViewModal({ note, onClose, onEdit, onDelete }) {
     try {
       await notesAPI.delete(note.id);
       onDelete();
-    } catch {
+    } catch (err) {
+      if (isGone(err)) { onDelete(); return; }
+      toast(saveErrorText(err, 'delete'));
       setDeleting(false);
     }
   };
@@ -152,21 +158,15 @@ function ViewModal({ note, onClose, onEdit, onDelete }) {
 export default function Notes() {
   const [notes, setNotes] = useState([]);
   const [search, setSearch] = useState('');
-  const [loading, setLoading] = useState(true);
   const [showNew, setShowNew] = useState(false);
   const [viewing, setViewing] = useState(null);
   const [editing, setEditing] = useState(null);
 
-  const load = async () => {
-    setLoading(true);
-    try {
-      const res = await notesAPI.getAll({ search });
-      setNotes(res.data.notes || []);
-    } catch { /* fail */ }
-    setLoading(false);
-  };
-
-  useEffect(() => { load(); }, [search]);
+  const { loading, error, reload: load } = useLoader(
+    () => notesAPI.getAll({ search }),
+    (res) => setNotes(res.data.notes || []),
+    [search]
+  );
 
   const filtered = notes.filter((n) =>
     !search || n.title.toLowerCase().includes(search.toLowerCase()) || (n.tags || []).some((t) => t.toLowerCase().includes(search.toLowerCase()))
@@ -177,7 +177,7 @@ export default function Notes() {
       <DashSidebar active="notes" />
       <div className="dash-main">
         <header className="dash-topbar">
-          <div className="dash-topbar-title">📝 Notes</div>
+          <div className="dash-topbar-title">Notes</div>
           <div className="dash-topbar-right">
             <button className="btn btn-primary btn-sm" onClick={() => setShowNew(true)}>
               <PlusIcon /> New Note
@@ -196,6 +196,8 @@ export default function Notes() {
 
           {loading ? (
             <div style={{ textAlign: 'center', padding: '4rem', color: 'var(--text-muted)' }}>Loading…</div>
+          ) : error ? (
+            <LoadError error={error} onRetry={load} what="your notes" />
           ) : filtered.length === 0 ? (
             <div style={{
               textAlign: 'center', padding: '4rem', color: 'var(--text-muted)',

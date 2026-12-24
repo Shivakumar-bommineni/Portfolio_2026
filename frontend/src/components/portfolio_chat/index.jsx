@@ -20,9 +20,14 @@ export default function PortfolioChat({ isCyber = false }) {
   const abortRef                = useRef(null);
 
   useEffect(() => {
-    chatAPI.status()
-      .then((r) => setOnline(r.data.online))
-      .catch(() => setOnline(false));
+    const check = () => chatAPI.status()
+      .then((r) => setOnline(Boolean(r.data.online)))
+      .catch(() => {
+        setOnline(false);
+        window.addEventListener('app:backend-up', check, { once: true });
+      });
+    check();
+    return () => window.removeEventListener('app:backend-up', check);
   }, []);
 
   useEffect(() => {
@@ -136,7 +141,8 @@ export default function PortfolioChat({ isCyber = false }) {
         <motion.button
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
-          className={online && !isCyber ? 'chat-fab' : ''}
+          className={`pf-ask-btn${online && !isCyber ? ' chat-fab' : ''}`}
+          aria-label="Ask AI about Shivakumar"
           onClick={() => setOpen(true)}
           title="Ask AI about Shivakumar"
           style={{
@@ -176,7 +182,7 @@ export default function PortfolioChat({ isCyber = false }) {
             </svg>
           )}
 
-          {isCyber ? 'Ask AI' : 'Ask AI'}
+          <span className="pf-ask-text">Ask AI</span>
 
           {online !== null && (
             <span style={{

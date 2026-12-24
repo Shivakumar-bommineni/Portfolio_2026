@@ -19,6 +19,7 @@ const stem = (w) => {
 const tokenize = (text) =>
   String(text || '')
     .toLowerCase()
+    .replace(/['’](s|m|re|ve|ll|d|t)\b/g, '') // "Shivakumar's" → "shivakumar"
     .replace(/\.js\b/g, '')
     .replace(/[^a-z0-9#+\s]/g, ' ')
     .split(/\s+/)

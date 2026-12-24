@@ -169,14 +169,19 @@ const toggleUser = async (req, res) => {
 const getAuditLogs = async (req, res) => {
   try {
     const limit = Math.min(Math.max(parseInt(req.query.limit) || 50, 1), 200);
-    const result = await query(
-      `SELECT al.*, u.full_name as actor_name, u.phone as actor_phone
-       FROM audit_logs al
-       LEFT JOIN users u ON al.actor_id = u.id
-       ORDER BY al.created_at DESC LIMIT $1`,
-      [limit]
-    );
-    res.json({ success: true, logs: result.rows });
+    const page = Math.max(parseInt(req.query.page) || 1, 1);
+    const [result, count] = await Promise.all([
+      query(
+        `SELECT al.*, u.full_name as actor_name, u.phone as actor_phone
+         FROM audit_logs al
+         LEFT JOIN users u ON al.actor_id = u.id
+         ORDER BY al.created_at DESC LIMIT $1 OFFSET $2`,
+        [limit, (page - 1) * limit]
+      ),
+      query('SELECT COUNT(*)::int AS total FROM audit_logs'),
+    ]);
+    const total = count.rows[0].total;
+    res.json({ success: true, logs: result.rows, page, total, totalPages: Math.max(Math.ceil(total / limit), 1) });
   } catch (err) {
     res.status(500).json({ success: false, message: 'Failed to fetch audit logs' });
   }

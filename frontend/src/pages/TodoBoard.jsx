@@ -1,6 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { ink } from '../utils/ink';
 import { DashSidebar } from './Dashboard';
 import { todoAPI } from '../services/api';
+import useLoader from '../hooks/useLoader';
+import LoadError from '../components/ui/LoadError';
+import { toast } from '../utils/toast';
+import { isGone, saveErrorText } from '../utils/apiError';
 
 const PRIORITIES = ['high', 'medium', 'low'];
 const STATUSES   = ['todo', 'in_progress', 'done'];
@@ -79,11 +84,11 @@ function TaskCard({ task, onEdit, onDelete, onStatusChange }) {
     }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '.5rem' }}>
         <div style={{ fontWeight: 800, fontSize: '.9rem', flex: 1, lineHeight: 1.4 }}>{task.title}</div>
-        <span style={{ background: pm.bg, color: pm.color, borderRadius: 100, padding: '.18rem .55rem', fontSize: '.65rem', fontWeight: 800, flexShrink: 0 }}>{pm.label}</span>
+        <span style={{ background: pm.bg, color: ink(pm.color), borderRadius: 100, padding: '.18rem .55rem', fontSize: '.65rem', fontWeight: 800, flexShrink: 0 }}>{pm.label}</span>
       </div>
       {task.description && <div style={{ fontSize: '.78rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>{task.description}</div>}
       {task.due_date && (
-        <div style={{ fontSize: '.72rem', fontWeight: 700, color: overdue ? '#ef4444' : 'var(--text-muted)' }}>
+        <div style={{ fontSize: '.72rem', fontWeight: 700, color: overdue ? ink('#ef4444') : 'var(--text-muted)' }}>
           {overdue ? '⚠️ Overdue · ' : '📅 '}
           {new Date(task.due_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
         </div>
@@ -114,15 +119,9 @@ export default function TodoBoard() {
   const [tasks, setTasks]     = useState([]);
   const [form, setForm]       = useState(null);
   const [saving, setSaving]   = useState(false);
-  const [loading, setLoading] = useState(true);
   const [view, setView]       = useState('kanban');
 
-  useEffect(() => {
-    todoAPI.getAll()
-      .then((r) => setTasks(r.data.todos || []))
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, []);
+  const { loading, error, reload } = useLoader(() => todoAPI.getAll(), (r) => setTasks(r.data.todos || []));
 
   const save = async () => {
     if (!form.title.trim()) return;
@@ -137,17 +136,19 @@ export default function TodoBoard() {
         setTasks((prev) => [r.data.todo, ...prev]);
       }
       setForm(null);
-    } catch { /* ignore */ } finally { setSaving(false); }
+    } catch (err) { toast(saveErrorText(err, 'save')); } finally { setSaving(false); }
   };
 
   const remove = async (id) => {
     if (!confirm('Delete this task?')) return;
-    await todoAPI.delete(id).catch(() => {});
+    try { await todoAPI.delete(id); } catch (err) {
+      if (!isGone(err)) { toast(saveErrorText(err, 'delete')); return; }
+    }
     setTasks((prev) => prev.filter((x) => x.id !== id));
   };
 
   const statusChange = async (task, newStatus) => {
-    const r = await todoAPI.update(task.id, { ...task, status: newStatus }).catch(() => null);
+    const r = await todoAPI.update(task.id, { ...task, status: newStatus }).catch((err) => { toast(saveErrorText(err, 'update')); return null; });
     if (r) setTasks((prev) => prev.map((x) => x.id === task.id ? r.data.todo : x));
   };
 
@@ -183,14 +184,14 @@ export default function TodoBoard() {
 
         <div className="dash-content">
           {/* Stats row */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: '1rem', marginBottom: '1.5rem' }}>
+          <div className="dash-grid-3">
             {STATUSES.map((s) => {
               const sm = STATUS_META[s];
               return (
                 <div key={s} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '1rem 1.25rem', display: 'flex', alignItems: 'center', gap: '.75rem' }}>
-                  <span style={{ fontSize: '1.3rem', color: sm.color }}>{sm.icon}</span>
+                  <span style={{ fontSize: '1.3rem', color: ink(sm.color) }}>{sm.icon}</span>
                   <div>
-                    <div style={{ fontSize: '1.5rem', fontWeight: 900, color: sm.color }}>{cols[s].length}</div>
+                    <div style={{ fontSize: '1.5rem', fontWeight: 900, color: ink(sm.color) }}>{cols[s].length}</div>
                     <div style={{ fontSize: '.72rem', color: 'var(--text-muted)', fontWeight: 700 }}>{sm.label}</div>
                   </div>
                 </div>
@@ -200,19 +201,21 @@ export default function TodoBoard() {
 
           {loading ? (
             <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-muted)' }}>Loading…</div>
+          ) : error ? (
+            <LoadError error={error} onRetry={reload} what="your tasks" />
           ) : view === 'kanban' ? (
             /* Kanban */
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: '1rem', alignItems: 'start' }}>
+            <div className="dash-kanban">
               {STATUSES.map((s) => {
                 const sm = STATUS_META[s];
                 return (
                   <div key={s} style={{ background: 'var(--surface-alt)', borderRadius: 'var(--radius-lg)', padding: '.875rem', border: '1px solid var(--border)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '.875rem' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '.45rem' }}>
-                        <span style={{ color: sm.color, fontWeight: 900 }}>{sm.icon}</span>
+                        <span style={{ color: ink(sm.color), fontWeight: 900 }}>{sm.icon}</span>
                         <span style={{ fontWeight: 800, fontSize: '.875rem' }}>{sm.label}</span>
                       </div>
-                      <span style={{ background: sm.bg, color: sm.color, borderRadius: 100, padding: '.15rem .55rem', fontSize: '.72rem', fontWeight: 800 }}>{cols[s].length}</span>
+                      <span style={{ background: sm.bg, color: ink(sm.color), borderRadius: 100, padding: '.15rem .55rem', fontSize: '.72rem', fontWeight: 800 }}>{cols[s].length}</span>
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '.625rem', minHeight: 80 }}>
                       {cols[s].length === 0 && (
@@ -251,9 +254,9 @@ export default function TodoBoard() {
                       {t.description && <div style={{ fontSize: '.75rem', color: 'var(--text-muted)', marginTop: '.15rem' }}>{t.description}</div>}
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '.5rem', flexShrink: 0 }}>
-                      {t.due_date && <span style={{ fontSize: '.7rem', color: overdue ? '#ef4444' : 'var(--text-muted)', fontWeight: 700 }}>{new Date(t.due_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>}
-                      <span style={{ background: pm.bg, color: pm.color, borderRadius: 100, padding: '.15rem .5rem', fontSize: '.65rem', fontWeight: 800 }}>{pm.label}</span>
-                      <span style={{ background: sm.bg, color: sm.color, borderRadius: 100, padding: '.15rem .5rem', fontSize: '.65rem', fontWeight: 800 }}>{sm.label}</span>
+                      {t.due_date && <span style={{ fontSize: '.7rem', color: overdue ? ink('#ef4444') : 'var(--text-muted)', fontWeight: 700 }}>{new Date(t.due_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>}
+                      <span style={{ background: pm.bg, color: ink(pm.color), borderRadius: 100, padding: '.15rem .5rem', fontSize: '.65rem', fontWeight: 800 }}>{pm.label}</span>
+                      <span style={{ background: sm.bg, color: ink(sm.color), borderRadius: 100, padding: '.15rem .5rem', fontSize: '.65rem', fontWeight: 800 }}>{sm.label}</span>
                       <button className="btn btn-ghost btn-sm" onClick={() => setForm({ ...t, tags: (t.tags || []).join(', ') })}>Edit</button>
                       <button className="btn btn-ghost btn-sm" onClick={() => remove(t.id)} style={{ color: 'var(--error)' }}>✕</button>
                     </div>

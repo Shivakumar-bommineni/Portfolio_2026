@@ -219,7 +219,7 @@ export default function CyberSkills({ skills }) {
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(clamp(95px, 20vw, 140px), 1fr))",
+          gridTemplateColumns: "repeat(var(--cy-tech-cols, 4), minmax(0, 1fr))",
           gap: "clamp(10px, 2vw, 20px)",
         }}
       >

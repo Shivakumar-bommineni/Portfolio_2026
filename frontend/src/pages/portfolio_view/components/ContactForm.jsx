@@ -1,7 +1,9 @@
 import React, { useState } from "react";
 import { contactAPI } from "../../../services/api";
+import { errorText } from "../../../utils/apiError";
+import EmailInstead from "./EmailInstead";
 
-export default function ContactForm() {
+export default function ContactForm({ email }) {
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [status, setStatus] = useState("idle"); // idle | sending | sent | error
   const [errMsg, setErrMsg] = useState("");
@@ -15,7 +17,7 @@ export default function ContactForm() {
       setStatus("sent");
     } catch (err) {
       setErrMsg(
-        err?.response?.data?.message || "Failed to send. Please try again.",
+        errorText(err, "Failed to send. Please try again."),
       );
       setStatus("error");
     }
@@ -92,6 +94,7 @@ export default function ContactForm() {
       </div>
       {status === "error" && (
         <div
+          role="alert"
           style={{
             background: "rgba(239,68,68,.1)",
             color: "#ef4444",
@@ -101,7 +104,8 @@ export default function ContactForm() {
             fontWeight: 600,
           }}
         >
-          {errMsg}
+          <div>{errMsg}</div>
+          <EmailInstead email={email} name={form.name} message={form.message} />
         </div>
       )}
       <button

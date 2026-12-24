@@ -1,7 +1,11 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { adminAPI } from '../services/api';
+import useLoader from '../hooks/useLoader';
+import LoadError from '../components/ui/LoadError';
+import { toast } from '../utils/toast';
+import { saveErrorText } from '../utils/apiError';
 
 const Badge = ({ active }) => (
   <span className={`chip ${active ? 'chip-green' : ''}`}
@@ -16,28 +20,17 @@ export default function AdminDashboard() {
   const [stats, setStats] = useState(null);
   const [users, setUsers] = useState([]);
   const [search, setSearch] = useState('');
-  const [loading, setLoading] = useState(false);
   const [tab, setTab] = useState('stats');
 
   const handleLogout = async () => { await logout(); navigate('/login'); };
 
-  const loadStats = useCallback(async () => {
-    const res = await adminAPI.getStats();
-    setStats(res.data.stats);
-  }, []);
-
-  const loadUsers = useCallback(async () => {
-    setLoading(true);
-    const res = await adminAPI.getUsers({ search });
-    setUsers(res.data.users);
-    setLoading(false);
-  }, [search]);
-
-  useEffect(() => { loadStats(); }, [loadStats]);
-  useEffect(() => { if (tab === 'users') loadUsers(); }, [tab, loadUsers]);
+  const { error: statsError, reload: loadStats } = useLoader(() => adminAPI.getStats(), (res) => setStats(res.data.stats));
+  const { loading, error, reload: loadUsers } = useLoader(
+    () => adminAPI.getUsers({ search }), (res) => setUsers(res.data.users || []), [search], { enabled: tab === 'users' }
+  );
 
   const handleToggle = async (id) => {
-    await adminAPI.toggleUser(id);
+    try { await adminAPI.toggleUser(id); } catch (err) { toast(saveErrorText(err, 'update the user')); return; }
     loadUsers();
   };
 
@@ -52,7 +45,7 @@ export default function AdminDashboard() {
               <rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>
             </svg>
           </div>
-          ShivaKumar<span style={{ color: 'var(--primary)' }}>_B</span>
+          <div className="topbar-brand">ShivaKumar<span style={{ color: 'var(--primary)' }}>_B</span></div>
           <span style={{ background: '#2563eb', color: 'white', fontSize: '.65rem', fontWeight: 700, padding: '.15rem .5rem', borderRadius: '100px', marginLeft: '.5rem' }}>
             ADMIN
           </span>
@@ -64,12 +57,12 @@ export default function AdminDashboard() {
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
             </svg>
-            Logout
+            <span className="dash-hide-sm">Logout</span>
           </button>
         </div>
       </nav>
 
-      <div style={{ background: 'white', borderBottom: '1px solid var(--border)', padding: '0 2rem', display: 'flex' }}>
+      <div className="admin-tabs" style={{ background: 'var(--surface)', borderBottom: '1px solid var(--border)', padding: '0 2rem', display: 'flex' }}>
         {[{ key: 'stats', label: 'Overview' }, { key: 'users', label: 'Manage Users' }].map((t) => (
           <button key={t.key} onClick={() => setTab(t.key)}
             style={{
@@ -108,6 +101,8 @@ export default function AdminDashboard() {
                     <div style={{ fontWeight: 700, fontSize: '.9rem' }}>New This Week</div>
                   </div>
                 </>
+              ) : statsError ? (
+                <div style={{ gridColumn: '1/-1' }}><LoadError compact error={statsError} onRetry={loadStats} what="the numbers" /></div>
               ) : (
                 <div style={{ gridColumn: '1/-1', padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>Loading…</div>
               )}
@@ -142,6 +137,8 @@ export default function AdminDashboard() {
             <div className="info-card">
               {loading ? (
                 <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>Loading…</div>
+              ) : error ? (
+                <LoadError error={error} onRetry={loadUsers} what="the users" />
               ) : users.length === 0 ? (
                 <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>No users found.</div>
               ) : (
@@ -163,7 +160,7 @@ export default function AdminDashboard() {
                         <td style={{ padding: '.75rem 1rem', color: 'var(--text-muted)' }}>{new Date(u.createdAt).toLocaleDateString('en-IN')}</td>
                         <td style={{ padding: '.75rem 1rem' }}>
                           <button onClick={() => handleToggle(u.id)}
-                            style={{ padding: '.3rem .75rem', border: '1.5px solid var(--border)', borderRadius: '6px', background: 'white', cursor: 'pointer', fontSize: '.75rem', fontWeight: 600 }}>
+                            style={{ padding: '.3rem .75rem', border: '1.5px solid var(--border)', borderRadius: '6px', background: 'var(--surface-alt)', color: 'var(--text)', cursor: 'pointer', fontSize: '.75rem', fontWeight: 600 }}>
                             {u.isActive ? 'Deactivate' : 'Activate'}
                           </button>
                         </td>

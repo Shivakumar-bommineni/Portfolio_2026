@@ -20,14 +20,14 @@ export default function EnhanceStyles() {
       .pf-capsule .p-nav-inner { padding: 0 1.1rem !important; max-width: none !important; gap: 1.25rem; }
       .p-nav-links { position: relative; display: flex; align-items: center; gap: .15rem !important; }
       .pf-nav-pill { position: absolute; left: 0; top: 50%; height: 36px; margin-top: -18px; border-radius: 99px; opacity: 0; pointer-events: none;
-        background: linear-gradient(135deg, var(--primary), var(--accent, #7c3aed)); box-shadow: 0 6px 18px -6px var(--primary);
+        background: var(--grad); box-shadow: 0 6px 18px -6px var(--primary);
         transition: transform .38s cubic-bezier(.3,1.3,.5,1), width .38s cubic-bezier(.3,1.3,.5,1), opacity .2s; }
       .p-nav-links .nav-link-underline { position: relative; z-index: 1; }
       .p-nav-links .nav-link-underline::after { display: none !important; }
       .p-nav-links .nav-link-underline.is-active { color: var(--text) !important; }
       .p-nav-links .nav-link-underline.pf-pill-on, .p-nav-links .nav-link-underline.is-active.pf-pill-on, .p-nav-links .nav-link-underline.pf-pill-on:hover { color: #fff !important; }
       .pf-nav-resume { border: 0; cursor: pointer; font: inherit; font-weight: 700; font-size: .82rem; color: #fff; padding: .55rem 1.05rem; border-radius: 99px;
-        background: linear-gradient(135deg, var(--primary), var(--accent, #7c3aed)); box-shadow: 0 6px 18px -8px var(--primary); transition: transform .2s ease, box-shadow .2s ease; }
+        background: var(--grad); box-shadow: 0 6px 18px -8px var(--primary); transition: transform .2s ease, box-shadow .2s ease; }
       .pf-nav-resume:hover { transform: translateY(-1px); box-shadow: 0 10px 22px -8px var(--primary); }
 
       /* ── scroll progress ── */
@@ -111,7 +111,7 @@ export default function EnhanceStyles() {
       .pf-btn { display:inline-flex; align-items:center; gap:.5rem; padding:.65rem 1.15rem; border-radius:10px; font-weight:600; font-size:.86rem;
         text-decoration:none; border:1px solid var(--border); color: var(--text); background: var(--surface); transition: transform 180ms var(--ease-out), box-shadow 180ms ease, border-color 180ms ease; }
       .pf-btn:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--primary) 50%, var(--border)); box-shadow: var(--shadow-sm); }
-      .pf-btn.primary { background: var(--primary); color:#fff; border-color: transparent; box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--primary) 55%, transparent); }
+      .pf-btn.primary { background: var(--grad); color:#fff; border-color: transparent; box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--primary) 55%, transparent); }
       .pf-btn.primary:hover { background: var(--primary-dk); border-color: transparent; }
       .pf-snap-right { display:flex; flex-direction:column; gap:.9rem; height:100%; }
       .pf-metrics { flex:1; display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); grid-auto-rows: 1fr; gap:.9rem; }

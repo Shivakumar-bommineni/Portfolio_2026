@@ -99,6 +99,7 @@ export default function CyberAbout({ about, hero, skills, contact = {}, leftMoti
           style={leftMotion}
         >
           <div
+            className="cy-about-head"
             style={{
               fontFamily: "'JetBrains Mono', monospace",
               fontSize: "clamp(0.72rem, 1.8vw, 0.82rem)",
@@ -111,6 +112,7 @@ export default function CyberAbout({ about, hero, skills, contact = {}, leftMoti
             TRAINED. TESTED. READY. //
           </div>
           <h2
+            className="cy-about-head"
             style={{
               fontSize: "clamp(2rem, 4.5vw, 3.25rem)",
               fontWeight: 900,
@@ -150,6 +152,7 @@ export default function CyberAbout({ about, hero, skills, contact = {}, leftMoti
 
           {/* Interactive Tabs with Animated Active Indicator */}
           <div
+            className="cy-tabs"
             style={{
               display: "flex",
               gap: "8px",
@@ -241,7 +244,7 @@ export default function CyberAbout({ about, hero, skills, contact = {}, leftMoti
                     style={{
                       background: "rgba(59, 130, 246, 0.12)",
                       border: "1px solid rgba(59, 130, 246, 0.3)",
-                      color: "#fca5a5",
+                      color: "#93c5fd",
                       padding: "4px 10px",
                       borderRadius: "4px",
                       fontSize: "0.72rem",
@@ -268,7 +271,7 @@ export default function CyberAbout({ about, hero, skills, contact = {}, leftMoti
           >
             // AREAS OF FOCUS:
           </div>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+          <div className="cy-focus" style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
             {[
               "Full-Stack Web Applications",
               "Enterprise Security & Auth",
@@ -301,7 +304,7 @@ export default function CyberAbout({ about, hero, skills, contact = {}, leftMoti
         </div>
 
         {/* Right Column: 3D Holographic Card with Laser Scanline Animation */}
-        <motion.div
+        <motion.div className="cy-about-photo"
           initial={{ opacity: 0, x: 30 }}
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true }}

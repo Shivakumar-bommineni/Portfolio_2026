@@ -214,7 +214,7 @@ export default function CyberServices({ scrollTo }) {
                 </div>
 
                 {/* Timeline & Pricing Badges */}
-                <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                <div className="cy-svc-meta" style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
                   <span
                     style={{
                       background: "rgba(255, 255, 255, 0.05)",
@@ -247,6 +247,7 @@ export default function CyberServices({ scrollTo }) {
                   </span>
 
                   <motion.span
+                    className="cy-svc-arrow"
                     animate={{ rotate: isExpanded ? 180 : 0 }}
                     transition={{ duration: 0.25 }}
                     style={{

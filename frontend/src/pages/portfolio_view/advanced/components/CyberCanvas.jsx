@@ -47,9 +47,9 @@ export default function CyberCanvas() {
       lastScrollY = currentScrollY;
 
       // Accelerate forward or backward on scroll
-      scrollVelocity += delta * 0.22;
-      if (scrollVelocity > 50) scrollVelocity = 50;
-      if (scrollVelocity < -50) scrollVelocity = -50;
+      scrollVelocity += delta * 0.1;
+      if (scrollVelocity > 16) scrollVelocity = 16;
+      if (scrollVelocity < -16) scrollVelocity = -16;
     };
     window.addEventListener("scroll", onScroll, { passive: true });
 
@@ -205,8 +205,8 @@ export default function CyberCanvas() {
             ctx.moveTo(prevPx, prevPy);
             ctx.lineTo(px, py);
             ctx.strokeStyle = s.color;
-            ctx.lineWidth = Math.min(safeRadius * 1.5, 3.5);
-            ctx.globalAlpha = Math.min(1, alpha * 1.3);
+            ctx.lineWidth = Math.min(safeRadius, 1.6);
+            ctx.globalAlpha = Math.min(0.45, alpha * 0.6); // soft streaks: text stays readable
             ctx.shadowBlur = 12;
             ctx.shadowColor = "#3b82f6";
             ctx.stroke();

@@ -16,14 +16,14 @@ body { overflow-x: hidden; width: 100%; max-width: 100vw; }
   --surface-alt: #f1f5f9;
   --text:        #09090b;
   --text-sec:    #334155;
-  --text-muted:  #64748b;
+  --text-muted:  #526077;
   --border:      rgba(15, 23, 42, 0.11);
   --primary:     #2563eb;
   --primary-dk:  #1d4ed8;
   --primary-lt:  rgba(37, 99, 235, 0.09);
   --accent:      #4f46e5;
-  --success:     #059669;
-  --error:       #ef4444;
+  --success:     #047857;
+  --error:       #dc2626;
   --warn:        #d97706;
   --grad:        linear-gradient(135deg, #2563eb, #4f46e5);
   --grad-soft:   linear-gradient(135deg, rgba(37,99,235,0.06) 0%, rgba(79,70,229,0.06) 100%);

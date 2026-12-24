@@ -19,7 +19,7 @@ const CSS = `
 .rb-blur .rb-w { opacity: 0; filter: blur(12px); transform: translateY(.45em);
   transition: opacity .6s ease calc(var(--i) * 65ms), filter .6s ease calc(var(--i) * 65ms), transform .6s cubic-bezier(.2,.7,.2,1) calc(var(--i) * 65ms); }
 .rb-blur.rb-in .rb-w { opacity: 1; filter: blur(0); transform: none; }
-.rb-sr .rb-w { opacity: .16; transition: opacity .15s linear; }
+.rb-sr .rb-w { opacity: .3; transition: opacity .15s linear; }
 .pf-glare { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; z-index: 3;
   background: radial-gradient(260px circle at var(--gx,50%) var(--gy,50%), rgba(255,255,255,.22), transparent 60%);
   mix-blend-mode: overlay; transition: opacity .25s ease; }
@@ -107,10 +107,10 @@ export default function useReactBits(enabled = true) {
       const vh = window.innerHeight;
       srSet.forEach((el) => {
         const r = el.getBoundingClientRect();
-        const p = Math.min(1, Math.max(0, (vh * 0.88 - r.top) / (vh * 0.38 + r.height * 0.6)));
+        const p = Math.min(1, Math.max(0, (vh * 0.95 - r.top) / (vh * 0.24 + r.height * 0.5)));
         const words = el.querySelectorAll(".rb-w");
         const n = words.length;
-        words.forEach((w, i) => { w.style.opacity = String(0.16 + 0.84 * Math.min(1, Math.max(0, p * (n + 6) - i) / 4)); });
+        words.forEach((w, i) => { w.style.opacity = String(0.3 + 0.7 * Math.min(1, Math.max(0, p * (n + 6) - i) / 4)); });
       });
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(paint); };

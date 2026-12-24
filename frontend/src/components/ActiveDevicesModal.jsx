@@ -114,7 +114,7 @@ export default function ActiveDevicesModal({ onClose }) {
                 Active Devices & Login Locations
               </div>
               <div style={{ fontSize: '.75rem', color: 'var(--text-muted)' }}>
-                MDM Security · Max 3 Authorized Devices
+                MDM Security · One device at a time
               </div>
             </div>
           </div>
@@ -148,7 +148,7 @@ export default function ActiveDevicesModal({ onClose }) {
           }}
         >
           <div style={{ fontSize: '.82rem', fontWeight: 600, color: 'var(--text)' }}>
-            Active Sessions: <span style={{ color: 'var(--primary)', fontWeight: 800 }}>{sessions.length}</span> / 3 Max
+            Active Sessions: <span style={{ color: 'var(--primary)', fontWeight: 800 }}>{sessions.length}</span> / 1 Max
           </div>
           <button
             onClick={loadSessions}

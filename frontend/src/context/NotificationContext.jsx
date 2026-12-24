@@ -1,6 +1,8 @@
 import { createContext, useContext, useCallback, useEffect, useRef, useState } from 'react';
 import { notificationAPI } from '../services/api';
 import { useAuth } from './AuthContext';
+import { toast } from '../utils/toast';
+import { isGone, saveErrorText } from '../utils/apiError';
 
 export const NotificationContext = createContext(null);
 
@@ -10,6 +12,7 @@ export function NotificationProvider({ children }) {
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState(null);
   const [realtimeNotification, setRealtimeNotification] = useState(null);
 
   const forRole = user?.role || 'user';
@@ -28,13 +31,14 @@ export function NotificationProvider({ children }) {
       const items = listRes.data?.data || [];
       setNotifications(items);
       setUnreadCount(countRes.data?.unreadCount || 0);
+      setLoadError(null);
 
       // Populate seenIds
       items.forEach((item) => {
         if (item.id) seenIds.current.add(item.id);
       });
     } catch (err) {
-      console.error('Failed to load notifications:', err);
+      setLoadError(err);
     } finally {
       setLoading(false);
     }
@@ -50,6 +54,12 @@ export function NotificationProvider({ children }) {
       seenIds.current.clear();
     }
   }, [isAuthenticated, fetchNotifications]);
+
+  useEffect(() => {
+    if (!loadError || !isAuthenticated) return undefined;
+    window.addEventListener('app:backend-up', fetchNotifications);
+    return () => window.removeEventListener('app:backend-up', fetchNotifications);
+  }, [loadError, isAuthenticated, fetchNotifications]);
 
   // Mark single item read
   const markRead = useCallback(async (id) => {
@@ -86,10 +96,12 @@ export function NotificationProvider({ children }) {
     });
     try {
       await notificationAPI.dismiss(id);
-    } catch (e) {
-      // ignore
+    } catch (err) {
+      if (isGone(err)) return;
+      toast(saveErrorText(err, 'dismiss the notification'));
+      fetchNotifications(); // show it again: it is still there
     }
-  }, []);
+  }, [fetchNotifications]);
 
   // Receive from Socket / Push
   const addNotification = useCallback((item) => {
@@ -113,6 +125,7 @@ export function NotificationProvider({ children }) {
         notifications,
         unreadCount,
         loading,
+        loadError,
         realtimeNotification,
         forRole,
         fetchNotifications,

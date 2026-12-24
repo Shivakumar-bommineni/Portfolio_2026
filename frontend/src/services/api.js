@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { isUnreachable, reportFailure } from './apiStatus';
 
 // In production, we route through Vercel's reverse proxy (/api) on the same origin.
 // In development, the Vite proxy forwards /api to the live backend (see vite.config.js).
@@ -34,6 +35,9 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+/** The server itself refused the session (as opposed to being down, busy or rate limiting). */
+export const isSessionRejected = (err) => !isUnreachable(err) && [401, 403].includes(err?.response?.status);
+
 let isRefreshing = false;
 let failedQueue = [];
 
@@ -43,8 +47,17 @@ const processQueue = (error, token = null) => {
 };
 
 api.interceptors.response.use(
-  (res) => res,
+  (res) => {
+    // A web page instead of JSON means a proxy or host answered, not our API. Never treat it as (empty) data.
+    if (typeof res.data === 'string' && /^\s*</.test(res.data)) {
+      const err = Object.assign(new Error('The server sent a web page instead of data'), { config: res.config, isHtml: true });
+      reportFailure(err);
+      return Promise.reject(err);
+    }
+    return res;
+  },
   async (error) => {
+    reportFailure(error);
     const original = error.config;
     const errCode = error.response?.data?.code || error.response?.data?.error;
 
@@ -106,13 +119,16 @@ api.interceptors.response.use(
         return api(original);
       } catch (e) {
         processQueue(e, null);
-        window.dispatchEvent(
-          new CustomEvent('app:force-logout', {
-            detail: {
-              reason: 'Session expired. Please log in again.',
-            },
-          })
-        );
+        // Only a real "no" from the server ends the session. If it is down, stay logged in.
+        if (isSessionRejected(e)) {
+          window.dispatchEvent(
+            new CustomEvent('app:force-logout', {
+              detail: {
+                reason: 'Session expired. Please log in again.',
+              },
+            })
+          );
+        }
         return Promise.reject(e);
       } finally {
         isRefreshing = false;
@@ -210,7 +226,8 @@ export const projectAPI = {
 };
 
 export const contactAPI = {
-  send: (data) => api.post('/contact', data),
+  // Sending the email can be slow, more so when the server has to wake up first
+  send: (data) => api.post('/contact', data, { timeout: 45000 }),
 };
 
 export const notificationAPI = {
@@ -229,12 +246,16 @@ export const notificationAPI = {
 export const chatAPI = {
   status: () => api.get('/chat/status'),
   // Returns a raw fetch Response with streaming body — not axios
-  stream: (messages) =>
-    fetch(`${apiBaseUrl}/chat`, {
+  stream: (messages) => {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 45000); // no answer at all: stop the typing dots
+    return fetch(`${apiBaseUrl}/chat`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ messages }),
-    }),
+      signal: ctrl.signal,
+    }).finally(() => clearTimeout(t));
+  },
 };
 
 export default api;

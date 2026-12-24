@@ -70,7 +70,7 @@ const setup = async (closePool = false) => {
     await client.query(`CREATE INDEX IF NOT EXISTS idx_otps_expires ON otps(expires_at);`);
     await client.query(`CREATE INDEX IF NOT EXISTS idx_refresh_tokens_user ON refresh_tokens(user_id);`);
 
-    // ── MDM & Active User Sessions (Max 3 Devices) ────────────────
+    // ── MDM & Active User Sessions (one device at a time) ────────────────
     await client.query(`
       CREATE TABLE IF NOT EXISTS user_sessions (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -89,6 +89,16 @@ const setup = async (closePool = false) => {
     `);
     await client.query(`CREATE INDEX IF NOT EXISTS idx_user_sessions_user ON user_sessions(user_id, is_active, is_revoked);`);
     await client.query(`CREATE INDEX IF NOT EXISTS idx_user_sessions_device ON user_sessions(device_id);`);
+    // One active session per user: end older ones first, then let the database enforce it
+    await client.query(`
+      UPDATE user_sessions SET is_active = FALSE, is_revoked = TRUE, revoked_at = NOW()
+      WHERE is_active AND NOT is_revoked AND id NOT IN (
+        SELECT DISTINCT ON (user_id) id FROM user_sessions
+        WHERE is_active AND NOT is_revoked
+        ORDER BY user_id, last_active DESC
+      );
+    `);
+    await client.query(`CREATE UNIQUE INDEX IF NOT EXISTS idx_one_active_session ON user_sessions(user_id) WHERE is_active AND NOT is_revoked;`);
     await client.query(`CREATE INDEX IF NOT EXISTS idx_audit_logs_actor ON audit_logs(actor_id);`);
 
     await client.query(`

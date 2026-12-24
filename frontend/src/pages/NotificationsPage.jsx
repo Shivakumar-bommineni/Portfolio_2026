@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Bell,
   CheckCheck,
@@ -10,11 +10,15 @@ import {
   CheckCircle2,
   Sparkles,
   Sliders,
-  ArrowLeft,
 } from 'lucide-react';
 import { useNotifications } from '../context/NotificationContext';
 import { getNotificationLink } from '../utils/notificationNavigation';
 import { notificationAPI } from '../services/api';
+import useLoader from '../hooks/useLoader';
+import LoadError from '../components/ui/LoadError';
+import { toast } from '../utils/toast';
+import { saveErrorText } from '../utils/apiError';
+import { DashSidebar } from './Dashboard';
 
 const TABS = [
   { id: 'all', label: 'All' },
@@ -44,7 +48,7 @@ const PREF_GROUPS = [
 ];
 
 export default function NotificationsPage() {
-  const { notifications, unreadCount, markRead, markAllRead, dismiss, fetchNotifications } = useNotifications();
+  const { notifications, unreadCount, markRead, markAllRead, dismiss, fetchNotifications, loadError } = useNotifications();
   const [activeTab, setActiveTab] = useState('all');
   const [sendingTest, setSendingTest] = useState(false);
   const [prefs, setPrefs] = useState({
@@ -60,15 +64,11 @@ export default function NotificationsPage() {
   const [savedMessage, setSavedMessage] = useState('');
   const navigate = useNavigate();
 
-  useEffect(() => {
-    notificationAPI.getSettings()
-      .then((res) => {
-        if (res.data?.data) {
-          setPrefs((prev) => ({ ...prev, ...res.data.data }));
-        }
-      })
-      .catch(() => {});
-  }, []);
+  // Saving is only possible after the saved preferences were loaded, so defaults never replace them.
+  const { loading: prefsLoading, error: prefsError, reload: reloadPrefs } = useLoader(
+    () => notificationAPI.getSettings(),
+    (res) => { if (res.data?.data) setPrefs((prev) => ({ ...prev, ...res.data.data })); }
+  );
 
   const filtered = notifications.filter((n) => {
     if (activeTab === 'unread') return !n.is_read;
@@ -87,20 +87,21 @@ export default function NotificationsPage() {
         metadata: { resourceType: 'active_devices', link: '/dashboard' },
       });
     } catch (err) {
-      console.error('Test notification failed:', err);
+      toast(saveErrorText(err, 'send the test notification'));
     } finally {
       setSendingTest(false);
     }
   };
 
   const handleSavePreferences = async () => {
+    if (prefsLoading || prefsError) return;
     setSavingPrefs(true);
     try {
       await notificationAPI.updateSettings(prefs);
       setSavedMessage('Preferences saved successfully!');
       setTimeout(() => setSavedMessage(''), 3000);
     } catch (err) {
-      setSavedMessage('Failed to save preferences.');
+      toast(saveErrorText(err, 'save your preferences'));
     } finally {
       setSavingPrefs(false);
     }
@@ -111,51 +112,20 @@ export default function NotificationsPage() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg, #f8fafc)', padding: '2rem 1rem' }}>
-      <div style={{ maxWidth: '800px', margin: '0 auto' }}>
-        {/* Top bar with back to dashboard */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
-          <Link
-            to="/dashboard"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              fontSize: '13px',
-              color: 'var(--text-sec, #475569)',
-              padding: '6px 12px',
-              background: 'var(--surface, #ffffff)',
-              border: '1px solid var(--border, #e2e8f0)',
-              borderRadius: '10px',
-              fontWeight: 500,
-            }}
-          >
-            <ArrowLeft style={{ width: 15, height: 15 }} /> Back to Dashboard
-          </Link>
-
-          <button
-            onClick={handleTriggerTest}
-            disabled={sendingTest}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '6px 14px',
-              fontSize: '12px',
-              fontWeight: 600,
-              color: '#ffffff',
-              background: 'var(--grad, linear-gradient(135deg, #2563eb, #7c3aed))',
-              border: 'none',
-              borderRadius: '10px',
-              cursor: sendingTest ? 'default' : 'pointer',
-              opacity: sendingTest ? 0.7 : 1,
-            }}
-          >
-            <Sparkles style={{ width: 14, height: 14 }} />
-            {sendingTest ? 'Sending...' : 'Test Real-time Push'}
-          </button>
-        </div>
-
+    <div className="dash-layout">
+      <DashSidebar active="notifications" />
+      <div className="dash-main">
+        <header className="dash-topbar">
+          <div className="dash-topbar-title">Notifications</div>
+          <div className="dash-topbar-right">
+            <button className="btn btn-primary btn-sm" onClick={handleTriggerTest} disabled={sendingTest}>
+              <Sparkles style={{ width: 14, height: 14 }} />
+              {sendingTest ? 'Sending…' : 'Test push'}
+            </button>
+          </div>
+        </header>
+        <div className="dash-content">
+          <div style={{ maxWidth: 860, margin: '0 auto' }}>
         {/* Header Title & Actions */}
         <div
           style={{
@@ -260,6 +230,7 @@ export default function NotificationsPage() {
               </p>
             </div>
 
+            {prefsError && <LoadError compact error={prefsError} onRetry={reloadPrefs} what="your saved preferences" />}
             <div style={{ display: 'grid', gap: '20px' }}>
               {PREF_GROUPS.map((group) => (
                 <div
@@ -313,7 +284,7 @@ export default function NotificationsPage() {
             <div style={{ marginTop: '24px', display: 'flex', alignItems: 'center', gap: '12px' }}>
               <button
                 onClick={handleSavePreferences}
-                disabled={savingPrefs}
+                disabled={savingPrefs || prefsLoading || Boolean(prefsError)}
                 style={{
                   padding: '8px 20px',
                   background: 'var(--primary, #2563eb)',
@@ -323,7 +294,7 @@ export default function NotificationsPage() {
                   fontSize: '13px',
                   fontWeight: 600,
                   cursor: savingPrefs ? 'default' : 'pointer',
-                  opacity: savingPrefs ? 0.7 : 1,
+                  opacity: savingPrefs || prefsLoading || prefsError ? 0.6 : 1,
                 }}
               >
                 {savingPrefs ? 'Saving...' : 'Save Preferences'}
@@ -337,7 +308,9 @@ export default function NotificationsPage() {
           </div>
         ) : (
           <div style={{ display: 'grid', gap: '10px' }}>
-            {filtered.length === 0 ? (
+            {loadError && notifications.length === 0 ? (
+              <LoadError error={loadError} onRetry={fetchNotifications} what="your notifications" />
+            ) : filtered.length === 0 ? (
               <div
                 style={{
                   background: 'var(--surface, #ffffff)',
@@ -479,6 +452,8 @@ export default function NotificationsPage() {
             )}
           </div>
         )}
+          </div>
+        </div>
       </div>
     </div>
   );

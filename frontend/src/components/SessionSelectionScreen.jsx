@@ -103,16 +103,16 @@ export default function SessionSelectionScreen({
         </div>
         <div>
           <h2 style={{ fontSize: '18px', fontWeight: 700, margin: 0, color: 'var(--text, #0f172a)' }}>
-            Active Session Limit Reached
+            Already Signed In Elsewhere
           </h2>
           <span style={{ fontSize: '12px', color: '#f59e0b', fontWeight: 600 }}>
-            3 of 3 Active Devices
+            Only one device at a time
           </span>
         </div>
       </div>
 
       <p style={{ fontSize: '13px', color: 'var(--text-sec, #475569)', lineHeight: 1.5, margin: '0 0 1rem' }}>
-        Your account has reached the maximum concurrency limit of <strong>3 active devices</strong>. To log in on this browser, select an active session below to terminate and replace.
+        Your account is in use on the device below. Log it out to sign in on this one.
       </p>
 
       {/* Countdown timer */}
