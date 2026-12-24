@@ -10,9 +10,9 @@ import { useEffect } from "react";
  * Everything is skipped for prefers-reduced-motion; tilt and magnet only run with a fine pointer.
  */
 const TITLE_SEL = ".sec-title, #cyber-about h2, #cyber-skills h2, #cyber-projects h2, #cyber-experience h2, #cyber-services h2, #cyber-contact h2";
-const SCROLL_SEL = ".pf-about-grid > div > p";
-const TILT_SEL = ".skill-card-v2, .proj-card-v2, .highlight-card-v2, .hero-stat-card, .cyber-glass, .cyber-glass-red";
-const MAGNET_SEL = ".btn-primary, .btn-hero-outline, .social-btn-v2, .cyber-btn-primary, .cyber-btn-outline";
+const SCROLL_SEL = ".ab-text > p";
+const TILT_SEL = ".skill-card-v2, .proj-card-v2, .highlight-card-v2, .cyber-glass, .cyber-glass-red";
+const MAGNET_SEL = ".btn-primary, .btn-hero-outline, .cyber-btn-primary, .cyber-btn-outline";
 
 const CSS = `
 .rb-w { display: inline-block; white-space: pre; }

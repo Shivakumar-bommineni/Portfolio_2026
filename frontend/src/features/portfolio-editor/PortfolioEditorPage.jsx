@@ -6,6 +6,7 @@ import useLoader from '@/hooks/useLoader';
 import LoadError from '@/components/feedback/LoadError';
 import { saveErrorText } from '@/utils/apiError';
 import { DEFAULT_CONFIG } from '@/features/portfolio/config/defaultPortfolio';
+import { withLatestContent } from '@/features/portfolio/config/contentUpdate';
 import { TABS } from './editorTabs';
 import { SaveIcon, EyeIcon } from './components/EditorIcons';
 
@@ -24,19 +25,22 @@ export default function PortfolioEditorPage() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
+  const [updated, setUpdated] = useState(false); // newer built-in content was added to the saved one
 
   // If the saved portfolio can't be loaded, the editor stays closed: opening it with the
   // built-in defaults would let "Save All" replace the real portfolio.
   const { loading, error: loadError, reload } = useLoader(() => portfolioAPI.get(), (res) => {
         if (!('config' in res.data)) throw new Error('Unexpected answer');
-        const merged = res.data.config
+        const content = withLatestContent(res.data.config);
+        setUpdated(content !== res.data.config);
+        const merged = content
           ? {
               ...DEFAULT_CONFIG,
-              ...res.data.config,
-              hero: { ...DEFAULT_CONFIG.hero, ...res.data.config.hero },
-              about: { ...DEFAULT_CONFIG.about, ...res.data.config.about },
-              theme: { ...DEFAULT_CONFIG.theme, ...res.data.config.theme },
-              contact: { ...DEFAULT_CONFIG.contact, ...res.data.config.contact },
+              ...content,
+              hero: { ...DEFAULT_CONFIG.hero, ...content.hero },
+              about: { ...DEFAULT_CONFIG.about, ...content.about },
+              theme: { ...DEFAULT_CONFIG.theme, ...content.theme },
+              contact: { ...DEFAULT_CONFIG.contact, ...content.contact },
             }
           : JSON.parse(JSON.stringify(DEFAULT_CONFIG));
         setConfig(merged);
@@ -50,6 +54,7 @@ export default function PortfolioEditorPage() {
     try {
       await portfolioAPI.save(config);
       setSaved(true);
+      setUpdated(false);
       setTimeout(() => setSaved(false), 3000);
     } catch (err) {
       setError(saveErrorText(err, 'save the portfolio'));
@@ -96,6 +101,12 @@ export default function PortfolioEditorPage() {
         <div className="dash-content">
           {error && <div className="alert alert-error" style={{ marginBottom: '1rem' }}>{error}</div>}
           {saved && <div className="alert alert-success" style={{ marginBottom: '1rem' }}>✓ Portfolio saved and live at your domain!</div>}
+
+          {updated && !saved && (
+            <div className="alert alert-info" role="status" style={{ marginBottom: '1rem' }}>
+              Your CHRP projects, job dates and intro text were updated. Check them here, then press Save All so the chatbot uses them too.
+            </div>
+          )}
 
           <div className="ws-tabs">
             {TABS.map((t, i) => (

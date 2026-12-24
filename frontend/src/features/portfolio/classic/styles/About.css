@@ -1,0 +1,54 @@
+/* ── Who am I (classic view) ── text, facts and strengths share the left edge; the ID card hangs in the right column */
+.ab { background: var(--bg-alt); }
+.ab-grid { display: grid; grid-template-columns: minmax(0, 1fr) 350px; grid-template-areas: "copy badge" "more badge"; column-gap: 3.5rem; row-gap: 2rem; }
+.ab-copy { grid-area: copy; }
+.ab-badge { grid-area: badge; position: relative; min-width: 0; }
+.ab-more { grid-area: more; }
+.ab .sec-head { max-width: none; margin: 0 0 1.6rem; text-align: left; }
+.ab .sec-title { margin-bottom: .5rem; font-size: clamp(2.1rem, 4vw, 3.1rem); letter-spacing: -.04em; }
+.ab .sec-sub { max-width: 52ch; margin: 0; font-size: 1.08rem; line-height: 1.6; }
+.ab-text { display: grid; gap: .95rem; max-width: 68ch; }
+.ab-text p { margin: 0; font-size: 1rem; line-height: 1.75; color: var(--text-sec); }
+.ab-text p:first-child { font-size: 1.12rem; line-height: 1.65; color: var(--text); }
+
+.ab-facts { display: grid; grid-template-columns: 1fr 1fr; margin: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); }
+.ab-facts > div { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: .1rem .85rem; align-content: center; padding: .95rem 1.15rem; }
+.ab-facts > div:nth-child(even) { border-left: 1px solid var(--border); }
+.ab-facts > div:nth-child(n + 3) { border-top: 1px solid var(--border); }
+.ab-facts svg { grid-row: 1 / span 2; align-self: center; color: var(--primary); }
+.ab-facts dt { font-size: .84rem; font-weight: 550; color: var(--text-muted); }
+.ab-facts dd { margin: 0; font-size: .97rem; font-weight: 700; color: var(--text); }
+
+.ab-cards { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; margin: .9rem 0 0; padding: 0; list-style: none; }
+.ab-cards li { position: relative; padding: 1.2rem; overflow: hidden; border: 1px solid var(--border); border-radius: 20px; background: radial-gradient(260px 150px at 0% 0%, color-mix(in srgb, var(--c) 15%, transparent), transparent 75%), var(--surface); }
+.ab-cards li:hover { border-color: color-mix(in srgb, var(--c) 60%, var(--border)); }
+.ab-icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 15px; font-size: 1.35rem; color: #fff; background: linear-gradient(140deg, var(--c), color-mix(in srgb, var(--c) 60%, #111b3d)); transition: transform .5s cubic-bezier(.3, 1.6, .5, 1); }
+.ab-cards li:hover .ab-icon { transform: translateY(-3px) rotate(-8deg) scale(1.08); }
+.ab-cards h3 { margin: .95rem 0 .3rem; font-family: inherit; font-size: 1.04rem; font-weight: 750; letter-spacing: -.015em; color: var(--text); }
+.ab-cards p { margin: 0; font-size: .92rem; line-height: 1.55; color: var(--text-sec); }
+
+/* rings behind the card; they stay with it while the section scrolls */
+.ab-badge > .hb3d-slot { height: 100%; }
+.ab-glow { position: absolute; inset: 0 0 215px; pointer-events: none; }
+.ab-glow i { position: sticky; top: calc(212px + clamp(220px, 100vh - 280px, 340px) / 2); display: block; width: 0; height: 0; margin: 280px auto 0; }
+.ab-glow i + i { margin-top: 0; }
+.ab-glow i::before { content: ""; position: absolute; width: 380px; height: 380px; margin: -190px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 26%, transparent), transparent 68%); }
+.ab-glow i:nth-child(n + 2)::before { box-sizing: border-box; border: 1px dashed color-mix(in srgb, var(--primary) 42%, transparent); background: none; animation: abTurn 40s linear infinite; }
+.ab-glow i:nth-child(3)::before { width: 440px; height: 440px; margin: -220px; border-style: solid; border-color: color-mix(in srgb, var(--primary) 18%, transparent); }
+@keyframes abTurn { to { transform: rotate(360deg); } }
+
+@media (min-width: 960px) and (max-width: 1120px) { .ab-grid { grid-template-columns: minmax(0, 1fr) 290px; column-gap: 2.2rem; } }
+@media (max-width: 959px) {
+  .ab { scroll-margin-top: 40px; }
+  .ab-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "badge" "more"; row-gap: 1.5rem; }
+  .ab-glow { display: none; }
+}
+@media (max-width: 560px) {
+  .ab-text p:first-child { font-size: 1.06rem; }
+  .ab-facts, .ab-cards { grid-template-columns: minmax(0, 1fr); }
+  .ab-facts > div + div { border-top: 1px solid var(--border); border-left: 0 !important; }
+  .ab-cards li { display: grid; grid-template-columns: 46px minmax(0, 1fr); column-gap: .95rem; padding: 1rem; }
+  .ab-icon { grid-row: 1 / span 2; }
+  .ab-cards h3 { margin-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .ab-glow i::before { animation: none !important; } }

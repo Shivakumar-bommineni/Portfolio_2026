@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 
-const ROLES = ["React & Next.js UIs", "Node.js & Express APIs", "PostgreSQL & MongoDB", "secure JWT / RBAC auth", "real-time Socket.io apps"];
+const ROLES = ["React & Next.js screens", "Node.js & ASP.NET Core APIs", "PostgreSQL databases", "HR and recruitment systems", "learning platforms"];
 
 /** Typewriter that cycles through what the developer builds. Static text for reduced motion. */
 export default function RotatingRoles({ roles = ROLES }) {

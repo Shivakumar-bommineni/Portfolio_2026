@@ -9,7 +9,7 @@ import { useEffect } from "react";
  * All motion is disabled when the user prefers reduced motion.
  */
 const REVEAL_SELECTOR =
-  ".sec-head, .skill-card-v2, .proj-card-v2, .highlight-card-v2, .contact-link-item, .pf-about-grid > *, .pf-reveal";
+  ".sec-head, .skill-card-v2, .proj-card-v2, .highlight-card-v2, .contact-link-item, .pf-reveal";
 const SPOT_SELECTOR = ".skill-card-v2, .proj-card-v2, .highlight-card-v2, .pf-spot";
 const SECTIONS = ["hero", "about", "skills", "experience", "projects", "contact"];
 
@@ -53,6 +53,7 @@ export default function useScrollEffects(enabled) {
     const runCount = (el) => {
       const target = parseFloat(el.dataset.count);
       const suffix = el.dataset.suffix || "";
+      const digits = Number.isInteger(target) ? 0 : 1;
       if (Number.isNaN(target)) return;
       if (reduce) {
         el.textContent = `${target}${suffix}`;
@@ -63,7 +64,7 @@ export default function useScrollEffects(enabled) {
       const tick = (now) => {
         const p = Math.min((now - t0) / dur, 1);
         const eased = 1 - Math.pow(1 - p, 3);
-        el.textContent = `${Math.round(target * eased)}${suffix}`;
+        el.textContent = `${(target * eased).toFixed(digits)}${suffix}`;
         if (p < 1) requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);

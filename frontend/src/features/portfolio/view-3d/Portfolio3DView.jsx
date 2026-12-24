@@ -13,9 +13,11 @@ import CyberServices from "./sections/CyberServices";
 import CyberSkills from "./sections/CyberSkills";
 import CyberExperience from "./sections/CyberExperience";
 import CyberContact from "./sections/CyberContact";
-import CyberFooter from "./sections/CyberFooter";
+import SiteFooter from "../shared/footer/SiteFooter";
 import SafeSection from "../shared/SafeSection";
 import PortfolioChat from "@/features/chatbot/PortfolioChat";
+
+const FOOTER_LINKS = [["About", "cyber-about"], ["Skills", "cyber-skills"], ["Experience", "cyber-experience"], ["Contact", "cyber-contact"]];
 
 export default function Portfolio3DView({ cfg, onSwitchToNormal, user, navigate, theme = "dark", toggle }) {
   // Enforce obsidian dark background on body so no white background can ever show in advanced view
@@ -81,13 +83,11 @@ export default function Portfolio3DView({ cfg, onSwitchToNormal, user, navigate,
 
       {/* Stats Counter Strip (Scroll-driven converge & divide) */}
       <SafeSection><ScrollSplitSection>
-        <CyberStats />
+        <CyberStats experience={experience} projects={projects} skills={skills} />
       </ScrollSplitSection></SafeSection>
 
       {/* 3D Perspective Card Showcase & Projects Grid */}
-      <SafeSection><ScrollSplitSection>
-        <CyberProjects projects={projects} />
-      </ScrollSplitSection></SafeSection>
+      <SafeSection><CyberProjects projects={projects} /></SafeSection>
 
       {/* About Me Section with Interactive Tabs */}
       <SafeSection><ScrollSplitSection>
@@ -110,12 +110,12 @@ export default function Portfolio3DView({ cfg, onSwitchToNormal, user, navigate,
 
       {/* Technical Skills & 3D Glass Tech Stack Cards */}
       <SafeSection><ScrollSplitSection>
-        <CyberSkills skills={skills} />
+        <CyberSkills skills={skills} projects={projects} />
       </ScrollSplitSection></SafeSection>
 
       {/* Experience Timeline */}
       <SafeSection><ScrollSplitSection>
-        <CyberExperience experience={experience} />
+        <CyberExperience experience={experience} projects={projects} />
       </ScrollSplitSection></SafeSection>
 
       {/* Contact Section */}
@@ -130,8 +130,18 @@ export default function Portfolio3DView({ cfg, onSwitchToNormal, user, navigate,
         )}
       </ScrollSplitSection></SafeSection>
 
-      {/* Cyber Footer */}
-      <CyberFooter onSwitchToNormal={onSwitchToNormal} />
+      <SafeSection quiet>
+        <SiteFooter
+          cyber
+          hero={hero}
+          contact={contact}
+          experience={experience}
+          projects={projects}
+          links={FOOTER_LINKS}
+          scrollTo={scrollTo}
+          otherView={{ label: "Open the classic view", onClick: onSwitchToNormal }}
+        />
+      </SafeSection>
 
       {/* Interactive Cyber AI Chatbot with Holographic Animations */}
       <SafeSection quiet><PortfolioChat isCyber={true} /></SafeSection>

@@ -14,6 +14,10 @@ Tip: in VS Code press `Ctrl + P` and type the file name below. A page file alway
 | One section, classic view | `classic/sections/` (`HeroSection`, `AboutSection`, `ProjectsSection` …) |
 | Order of the sections, 3D view | `view-3d/Portfolio3DView.jsx` |
 | One section, 3D view | `view-3d/sections/` (`CyberHero`, `CyberAbout` …) |
+| Rotating project cards, project cards in Work History | `shared/project-wheel/` |
+| Footer (both views) | `shared/footer/` |
+| Skills board and technology logos | `shared/skills/` (`TechLogo.jsx` draws the logos) |
+| Text that updates an older saved portfolio | `config/contentUpdate.js` |
 | Hanging 3D ID card | `shared/id-badge/IdBadge.jsx` (physics: `Lanyard.jsx`) |
 | Scroll progress, reveal, count-up | `hooks/useScrollEffects.js` |
 | Title blur, card tilt, magnetic buttons | `hooks/useTextAndTiltEffects.js` |
@@ -39,7 +43,7 @@ Tip: in VS Code press `Ctrl + P` and type the file name below. A page file alway
 | Filters of messages, activity, notifications (done by the server) | `hooks/useServerList.js`, backend `utils/listQuery.js` |
 | Which page a notification opens | `features/notifications/utils/notificationLinks.js` |
 | "Are you sure?" window | `utils/confirm.js`, `components/feedback/ConfirmDialog.jsx` |
-| Login page | `features/auth/LoginPage.jsx` |
+| Login page | `features/auth/LoginPage.jsx` + `.css`, brand side in `features/auth/components/LoginBrand.jsx` |
 | Animation after login | `features/auth/components/LoginOpening.jsx` + `.css` |
 | Change password, devices windows | `features/auth/components/` |
 | Resume editor | `features/resume-builder/ResumeBuilderPage.jsx` |

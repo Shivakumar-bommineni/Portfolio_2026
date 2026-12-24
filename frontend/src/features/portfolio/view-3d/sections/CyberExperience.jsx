@@ -1,8 +1,10 @@
 import React, { useRef } from "react";
 import useTimelineProgress from "../../hooks/useTimelineProgress";
 import { motion } from "framer-motion";
+import { durationText } from "../../config/experienceTime";
+import JobProjects from "../../shared/project-wheel/JobProjects";
 
-export default function CyberExperience({ experience }) {
+export default function CyberExperience({ experience, projects = [] }) {
   const experiences = experience || [];
   const wrapRef = useRef(null);
   const fillRef = useRef(null);
@@ -146,7 +148,7 @@ export default function CyberExperience({ experience }) {
                   fontWeight: 700,
                 }}
               >
-                {exp.startDate} - {exp.endDate}
+                {exp.startDate} – {exp.endDate}{durationText(exp) && ` · ${durationText(exp)}`}
               </div>
             </div>
 
@@ -173,6 +175,7 @@ export default function CyberExperience({ experience }) {
                 </li>
               ))}
             </ul>
+            <JobProjects cyber company={exp.company} projects={projects} />
           </motion.div>
         ))}
       </div>

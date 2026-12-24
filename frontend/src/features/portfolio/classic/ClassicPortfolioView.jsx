@@ -9,7 +9,7 @@ import SkillsSection from "./sections/SkillsSection";
 import ExperienceSection from "./sections/ExperienceSection";
 import ProjectsSection from "./sections/ProjectsSection";
 import ContactSection from "./sections/ContactSection";
-import FooterSection from "./sections/FooterSection";
+import SiteFooter from "../shared/footer/SiteFooter";
 import ClassicEffectStyles from "./styles/ClassicEffectStyles";
 import ProjectFlow from "./sections/ProjectFlow";
 import TechMarquee from "./sections/TechMarquee";
@@ -17,6 +17,8 @@ import RecruiterSnapshot from "./sections/RecruiterSnapshot";
 import StackArchitecture from "./sections/StackArchitecture";
 import SafeSection from "../shared/SafeSection";
 import { scrollTo } from "../config/portfolioConfig";
+
+const FOOTER_LINKS = [["About", "about"], ["Skills", "skills"], ["Experience", "experience"], ["Contact", "contact"]];
 
 /** The classic one-page portfolio. Sections appear in the order written below. */
 export default function ClassicPortfolioView({ cfg, onSwitchTo3D, user, navigate, theme, toggle }) {
@@ -57,6 +59,8 @@ export default function ClassicPortfolioView({ cfg, onSwitchTo3D, user, navigate
       <HeroSection
           hero={hero}
           skills={skills}
+          experience={experience}
+          projects={projects}
           contact={contact}
           scrollTo={scrollTo}
         />
@@ -65,13 +69,13 @@ export default function ClassicPortfolioView({ cfg, onSwitchTo3D, user, navigate
 
       <SafeSection quiet><RecruiterSnapshot hero={hero} skills={skills} experience={experience} projects={projects} contact={contact} /></SafeSection>
 
-      <SafeSection><AboutSection about={about} hero={hero} skills={skills} contact={contact} /></SafeSection>
+      <SafeSection><AboutSection about={about} hero={hero} skills={skills} contact={contact} experience={experience} /></SafeSection>
 
-      <SafeSection><SkillsSection skills={skills} /></SafeSection>
+      <SafeSection><SkillsSection skills={skills} projects={projects} /></SafeSection>
 
       <SafeSection quiet><StackArchitecture skills={skills} /></SafeSection>
 
-      <SafeSection><ExperienceSection experience={experience} /></SafeSection>
+      <SafeSection><ExperienceSection experience={experience} projects={projects} /></SafeSection>
 
       <SafeSection><ProjectsSection projects={projects} /></SafeSection>
 
@@ -79,7 +83,17 @@ export default function ClassicPortfolioView({ cfg, onSwitchTo3D, user, navigate
 
       <SafeSection><ContactSection contact={contact} hero={hero} /></SafeSection>
 
-      <FooterSection hero={hero} contact={contact} scrollTo={scrollTo} />
+      <SafeSection quiet>
+        <SiteFooter
+          hero={hero}
+          contact={contact}
+          experience={experience}
+          projects={projects}
+          links={FOOTER_LINKS}
+          scrollTo={scrollTo}
+          otherView={{ label: "Open the 3D view", onClick: onSwitchTo3D }}
+        />
+      </SafeSection>
 
       <SafeSection quiet><PortfolioChat /></SafeSection>
 

@@ -262,17 +262,11 @@ export default function DashboardPage() {
             ))}
           </div>
 
-          {/* Footer note */}
-          <div style={{
-            marginTop: '2.5rem', padding: '1rem 1.5rem',
-            background: 'var(--surface)', border: '1px solid var(--border)',
-            borderRadius: 'var(--radius)', display: 'flex', alignItems: 'center', gap: '1rem',
-          }}>
-            <div className="badge-dot" style={{ width: 8, height: 8 }} />
-            <span style={{ fontSize: '.78rem', color: 'var(--text-muted)', fontWeight: 500 }}>
-              Portfolio is live and publicly accessible · All tools are private and secure
-            </span>
-          </div>
+          <footer className="dsh-foot">
+            <span className="sb-mark"><span className="sb-mark-text">SB</span></span>
+            <p><strong>Your portfolio is live</strong>Visitors see only the portfolio. Everything in this workspace is private.</p>
+            <a className="btn btn-secondary" href="/" target="_blank" rel="noreferrer">View portfolio</a>
+          </footer>
         </div>
       </div>
     </div>

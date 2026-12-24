@@ -1,5 +1,7 @@
 import React, { useRef } from "react";
 import { SectionHeader } from "@/components/ui";
+import { durationText, isCurrent } from "../../config/experienceTime";
+import JobProjects from "../../shared/project-wheel/JobProjects";
 import useTimelineProgress from "../../hooks/useTimelineProgress";
 import { TimelineFlowRail, EdgeBeam } from "@/components/animations";
 
@@ -20,11 +22,12 @@ const TL_CSS = `
 .tl-stage .timeline-item.tl-on .edge-beam-card li { opacity: 1; transform: none; }
 .tl-stage .timeline-item.tl-on li:nth-child(2) { transition-delay: .12s; } .tl-stage .timeline-item.tl-on li:nth-child(3) { transition-delay: .24s; }
 .tl-stage .timeline-item.tl-on li:nth-child(n+4) { transition-delay: .36s; }
+.tl-now-chip { display: inline-block; margin-left: .5rem; padding: .1rem .5rem; border-radius: 99px; font-size: .7rem; color: var(--success); background: color-mix(in srgb, var(--success) 13%, transparent); }
 .tl-stage .timeline-flow-beam { display: none; }
 @media (prefers-reduced-motion: reduce) { .tl-stage .timeline-item .edge-beam-card, .tl-stage .timeline-item .timeline-node, .tl-stage .timeline-item li { opacity: 1 !important; transform: none !important; filter: none !important; } }
 `;
 
-export default function ExperienceSection({ experience }) {
+export default function ExperienceSection({ experience, projects = [] }) {
   const wrapRef = useRef(null);
   const fillRef = useRef(null);
   const count = experience?.length || 0;
@@ -149,6 +152,7 @@ export default function ExperienceSection({ experience }) {
                         }}
                       >
                         {exp.company}
+                        {isCurrent(exp) && <span className="tl-now-chip">Current job</span>}
                       </div>
                     </div>
                     <div className="tl-date">
@@ -165,7 +169,7 @@ export default function ExperienceSection({ experience }) {
                           fontWeight: 700,
                         }}
                       >
-                        {exp.startDate} – {exp.endDate}
+                        {exp.startDate} – {exp.endDate}{durationText(exp) && ` · ${durationText(exp)}`}
                       </div>
                       {exp.location && (
                         <div
@@ -203,6 +207,7 @@ export default function ExperienceSection({ experience }) {
                       ))}
                     </ul>
                   )}
+                  <JobProjects company={exp.company} projects={projects} />
                 </div>
               </div>
             ))}

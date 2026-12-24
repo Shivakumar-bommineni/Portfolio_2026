@@ -78,11 +78,14 @@ async function paintCards({ name, title, skills, accent, accent2, ink, location 
   return { front: fc.toDataURL('image/png'), back: bc.toDataURL('image/png'), strap: sc.toDataURL('image/png') };
 }
 
-function Hint({ contact, variant, hintRef }) {
+// Just below the big card: the card hangs 212px down and is 220 to 340px high (see `target` in IdBadge).
+const HINT_TOP = '236px + clamp(220px, 100vh - 280px, 340px)';
+
+function Hint({ contact, variant, hintRef, under }) {
   const link = { width: 40, height: 40, borderRadius: '50%', display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 13,
     textDecoration: 'none', color: 'inherit', border: '1px solid currentColor', opacity: .85, pointerEvents: 'auto', position: 'relative', zIndex: 70 };
   return (
-    <div ref={hintRef} style={{ transition: 'opacity .25s, visibility .25s', position: 'absolute', left: 0, right: 0, bottom: 0, textAlign: 'center', pointerEvents: 'none', color: variant === 'cyber' ? '#9fe9f5' : 'var(--text-sec)' }}>
+    <div ref={hintRef} style={{ transition: 'opacity .25s, visibility .25s', ...(under ? { position: 'sticky', top: `calc(${HINT_TOP})`, marginTop: `calc(${HINT_TOP} - 100px)` } : { position: 'absolute', left: 0, right: 0, bottom: 0 }), textAlign: 'center', pointerEvents: 'none', color: variant === 'cyber' ? '#9fe9f5' : 'var(--text-sec)' }}>
       <div style={{ fontFamily: 'ui-monospace, monospace', fontSize: 11, letterSpacing: '.18em', marginBottom: 10 }}>DRAG THE BADGE · TAP TO FLIP</div>
       <div style={{ display: 'flex', gap: 10, justifyContent: 'center' }}>
         {contact.linkedin && <a style={link} href={contact.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn">in</a>}
@@ -157,7 +160,7 @@ export default function IdBadge({ hero = {}, skills = [], contact = {}, variant 
       const roomy = gutter >= 84;
       const smallCard = Math.min(210, vh * 0.28, (Math.max(gutter, 84) - 30) / 0.72);
       if (hintRef.current) {
-        const free = r.bottom > cardBottom + 60;
+        const free = r.bottom > cardBottom + 60 && (variant === 'cyber' || r.top < 170);
         hintRef.current.style.opacity = free ? 1 : 0;
         hintRef.current.style.visibility = free ? 'visible' : 'hidden';
       }
@@ -232,8 +235,8 @@ export default function IdBadge({ hero = {}, skills = [], contact = {}, variant 
     return (
       <>
         <div ref={ref} className={`hb3d-slot ${className}`}
-          style={{ position: 'relative', width: '100%', minHeight: 'min(580px, 72vh)', ...style }}>
-          <Hint contact={contact} variant={variant} hintRef={hintRef} />
+          style={{ display: 'flow-root', position: 'relative', width: '100%', minHeight: 'min(580px, 72vh)', ...style }}>
+          <Hint contact={contact} variant={variant} hintRef={hintRef} under={variant !== 'cyber'} />
         </div>
         {faces && shown && createPortal(
           <div className="hb3d-layer" aria-label="Draggable 3D ID badge: drag it, or click to flip"

@@ -1,10 +1,13 @@
 import React from "react";
 import { MailIcon, GithubIcon, LinkedInIcon } from "../../shared/PortfolioIcons";
+import { jobYears } from "../../config/experienceTime";
+import JobProjects from "../../shared/project-wheel/JobProjects";
 import ResumeDownloadButton from "../../shared/ResumeDownloadButton";
 
 /** "At a glance" card aimed at recruiters / hiring managers — everything they need in 10 seconds. */
 export default function RecruiterSnapshot({ hero, skills = [], experience = [], projects = [], contact = {} }) {
   const current = experience[0];
+  const years = jobYears(experience);
   const core = skills.filter((s) => s.level === "Expert" || s.level === "Advanced").slice(0, 9);
   const location = current?.location?.split("·")[0]?.trim() || "India";
   const mailto = contact.email ? `mailto:${contact.email}?subject=${encodeURIComponent("Opportunity for Full Stack Developer role")}` : null;
@@ -42,19 +45,12 @@ export default function RecruiterSnapshot({ hero, skills = [], experience = [], 
 
           <div className="pf-snap-right">
             <div className="pf-metrics">
-              <div className="pf-metric"><b data-count="3" data-suffix="+">0</b><span>Years building web apps</span></div>
+              <div className="pf-metric"><b data-count={years || 1} data-suffix="+">0</b><span>Years of work experience</span></div>
               <div className="pf-metric"><b data-count={experience.length || 4} data-suffix="">0</b><span>Teams &amp; companies</span></div>
-              <div className="pf-metric"><b data-count={projects.length || 3} data-suffix="+">0</b><span>Production projects</span></div>
-              <div className="pf-metric"><b data-count={skills.length || 15} data-suffix="+">0</b><span>Technologies used</span></div>
+              <div className="pf-metric"><b data-count={projects.length} data-suffix="">0</b><span>Projects shown here</span></div>
+              <div className="pf-metric"><b data-count={skills.length || 15} data-suffix="">0</b><span>Technologies used</span></div>
             </div>
-            <div className="pf-focus-box">
-              <small>Engineering Focus</small>
-              <div className="pf-focus-items">
-                <span>Enterprise LMS · HRIS · ATS</span>
-                <span>RBAC &amp; JWT Security</span>
-                <span>REST APIs &amp; Real-time UIs</span>
-              </div>
-            </div>
+            <JobProjects company={current?.company} projects={projects} label="Working on at my current job" />
           </div>
 
           <div className="pf-stack-row">

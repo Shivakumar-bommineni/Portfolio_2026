@@ -2,9 +2,9 @@ import React, { useMemo, useState } from "react";
 import AgentRelay from "../components/agent-relay/AgentRelay";
 
 const COLORS = ["#46bfa6", "#a689ff", "#fc995c", "#4f8cff", "#f06a8d", "#e5b93c"];
-const FRONT = /react|next|vue|angular|html|css|pwa|javascript|typescript|tailwind|redux|vite|ui/i;
-const BACK = /node|express|rest|api|socket|jwt|auth|whatsapp|qr|graphql|rbac|signalr|\.net/i;
-const DATA = /sql|postgres|mongo|redis|hostinger|aws|docker|firebase|s3|vercel|render|cloud|hosting/i;
+const FRONT = /react|next|vue|nuxt|recharts|webgl|angular|html|css|pwa|javascript|typescript|tailwind|redux|vite|ui/i;
+const BACK = /node|express|rest|api|socket|jwt|auth|whatsapp|qr|graphql|rbac|signalr|socket|\.net/i;
+const DATA = /sql|postgres|drizzle|entity framework|mongo|redis|hostinger|aws|docker|firebase|s3|vercel|render|cloud|hosting/i;
 
 function classify(tags = []) {
   const g = { client: [], api: [], data: [], other: [] };
@@ -17,7 +17,7 @@ function classify(tags = []) {
   return g;
 }
 
-const shortName = (t = "") => t.split(/\s[–-]\s|\s\(/)[0].trim();
+const shortName = (t = "") => t.split(/\s[–-]\s|\s\(|\swith\s/i)[0].trim();
 
 /**
  * "How each project is built": pick a project with the AgentRelay switch and the architecture

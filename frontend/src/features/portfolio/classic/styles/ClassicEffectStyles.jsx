@@ -3,18 +3,6 @@ import React from "react";
 export default function ClassicEffectStyles() {
   return (
     <style>{`
-      /* ── About: id-badge column ── */
-      .pf-about-grid-3 { grid-template-columns: 1fr 1fr; }
-      .pf-about-badge { grid-column: 1 / -1; order: 3; min-width: 0; }
-      @media (min-width: 960px) {
-        .pf-about-grid-3 { grid-template-columns: 1fr minmax(280px, 320px) 1fr !important; gap: 2rem !important; align-items: center !important; }
-        .pf-about-grid-3 .pf-about-mini-stats { grid-template-columns: 1fr 1fr; gap: .6rem; }
-        .pf-about-head { text-align: left !important; max-width: calc((100% - 320px - 4rem) / 2) !important; margin-left: 0 !important; margin-right: auto !important; }
-        .pf-about-head .sec-sub { margin-left: 0 !important; margin-right: 0 !important; }
-        .pf-about-badge { grid-column: auto; order: 0; align-self: stretch; }
-      }
-      @media (max-width: 959px) { .pf-about-badge { order: 0; } .pf-about-grid-3 { grid-template-columns: 1fr !important; } }
-
       /* ── floating capsule header + sliding pill ── */
       .p-nav-inner { transition: padding .35s ease, gap .35s ease; }
       .pf-capsule .p-nav-inner { padding: 0 1.1rem !important; max-width: none !important; gap: 1.25rem; }
@@ -74,13 +62,7 @@ export default function ClassicEffectStyles() {
         font-size: .92rem; color: var(--text-sec); margin-bottom: 0; min-height: 1.6em; flex-wrap: wrap; }
       .pf-roles b { color: var(--primary); font-weight: 800; }
       .pf-roles .caret { width: 2px; height: 1.1em; background: var(--primary); animation: cursorBlink 1s infinite; }
-      .hero-ctas .btn-primary { position: relative; overflow: hidden; }
-      .hero-ctas .btn-primary::before { content:""; position:absolute; top:0; left:-120%; width:60%; height:100%;
-        background: linear-gradient(105deg, transparent, rgba(255,255,255,.35), transparent); transform: skewX(-20deg); animation: pfShine 3.6s ease-in-out infinite; }
       @keyframes pfShine { 0%,55%{ left:-120%; } 100%{ left:160%; } }
-      .pf-scroll-cue { position:absolute; bottom: 22px; left:50%; transform:translateX(-50%); width:24px; height:38px; border:2px solid var(--border);
-        border-radius: 14px; opacity:.8; z-index:2; }
-      .pf-scroll-cue::after { content:""; position:absolute; top:7px; left:50%; width:4px; height:8px; margin-left:-2px; border-radius:2px; background: var(--primary); animation: pfCue 1.8s infinite; }
       @keyframes pfCue { 0%{ opacity:0; transform: translateY(0);} 30%{opacity:1;} 100%{ opacity:0; transform: translateY(14px);} }
 
       /* ── marquee ── */
@@ -114,15 +96,13 @@ export default function ClassicEffectStyles() {
       .pf-btn.primary { background: var(--grad); color:#fff; border-color: transparent; box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--primary) 55%, transparent); }
       .pf-btn.primary:hover { background: var(--primary-dk); border-color: transparent; }
       .pf-snap-right { display:flex; flex-direction:column; gap:.9rem; height:100%; }
-      .pf-metrics { flex:1; display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); grid-auto-rows: 1fr; gap:.9rem; }
-      .pf-metric { padding: 1.15rem 1.25rem; border-radius: 14px; background: var(--grad-soft); border:1px solid color-mix(in srgb, var(--primary) 16%, var(--border)); text-align:left; font-variant-numeric: tabular-nums; display:flex; flex-direction:column; justify-content:center; }
+      .pf-metrics { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:.7rem; }
+      .pf-metric { padding: .8rem 1.1rem; border-radius: 14px; background: var(--grad-soft); border:1px solid color-mix(in srgb, var(--primary) 16%, var(--border)); text-align:left; font-variant-numeric: tabular-nums; display:flex; flex-direction:column; justify-content:center; }
       .pf-metric b { display:block; font-family: var(--font-display); font-size: clamp(1.75rem, 3.2vw, 2.25rem); font-weight: 800; letter-spacing:-0.03em; line-height:1.05;
         background: var(--grad); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color: transparent; margin-bottom: .25rem; }
       .pf-metric span { font-size:.78rem; font-weight:600; color: var(--text-sec); }
-      .pf-focus-box { padding: .95rem 1.1rem; border-radius: 14px; background: var(--surface-alt); border: 1px solid var(--border); }
-      .pf-focus-box small { display:block; font-size:.68rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color: var(--text-muted); margin-bottom:.5rem; }
-      .pf-focus-items { display:flex; flex-wrap:wrap; gap:.45rem; }
-      .pf-focus-items span { font-size:.75rem; font-weight:600; color: var(--text); padding:.28rem .65rem; border-radius:8px; background: var(--surface); border:1px solid var(--border); }
+      .pf-snap-right .jp { display:flex; flex:1; flex-direction:column; margin-top:.35rem; }
+      .pf-snap-right .jp-grid { flex:1; grid-template-columns: minmax(0,1fr); grid-auto-rows: minmax(56px, 1fr); }
       .pf-stack-row { grid-column: 1 / -1; display:flex; flex-wrap:wrap; gap:.45rem; align-items:center; padding-top:.25rem; }
       .pf-stack-row small { font-size:.7rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color: var(--text-muted); margin-right:.35rem; }
       .pf-tag { padding:.25rem .65rem; border-radius:8px; font-size:.75rem; font-weight:700; background: var(--primary-lt); color: var(--primary); }
@@ -162,14 +142,16 @@ export default function ClassicEffectStyles() {
         .pf-arch-grid { grid-template-columns: 1fr; }
         .pf-facts { grid-template-columns: 1fr 1fr; }
         .pf-snap { padding: 3rem 0 2.5rem; } .pf-arch { padding: 3.25rem 0; }
-        .pf-scroll-cue { display:none; }
         .pf-roles { font-size: .85rem; }
       }
       @media (max-width: 380px) { .pf-facts, .pf-metrics { grid-template-columns: 1fr; } }
 
       @media (prefers-reduced-motion: reduce) {
         .pf-reveal-item { opacity:1 !important; transform:none !important; filter:none !important; transition:none !important; }
-        .pf-marquee-track, .pf-aurora i, .pf-flow::after, .pf-snap-card::before, .pf-scroll-cue::after, .hero-ctas .btn-primary::before { animation: none !important; }
+        .pf-marquee-track,
+        .pf-aurora i,
+        .pf-flow::after,
+        .pf-snap-card::before { animation: none !important; }
         .proj-card-v2, .pf-tilt { transform: none !important; }
       }
     `}</style>

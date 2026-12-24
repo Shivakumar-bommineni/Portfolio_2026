@@ -39,7 +39,7 @@ export default function CyberAbout({ about, hero, skills, contact = {}, leftMoti
     },
     Architecture: {
       title: "Clean Systems & Security",
-      desc: "Specialized in Zero-Trust authentication architecture, Multi-Device Management (MDM) with concurrent session limiting, JWT refresh rotation, rate limiting, and role-based data isolation for enterprise LMS & HRIS applications.",
+      desc: "Specialized in Zero-Trust authentication architecture, Multi-Device Management (MDM) with concurrent session limiting, JWT refresh rotation, rate limiting, and role-based data isolation for enterprise LMS & HRMIS applications.",
       pills: [
         "JWT Rotation",
         "RBAC Isolation",

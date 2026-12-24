@@ -26,6 +26,7 @@ export default function CyberStyles() {
       html, body {
         max-width: 100vw;
         overflow-x: hidden;
+        overflow-x: clip;
       }
 
       .cyber-root,
@@ -38,6 +39,7 @@ export default function CyberStyles() {
         position: relative;
         max-width: 100vw;
         overflow-x: hidden;
+        overflow-x: clip;
         -webkit-tap-highlight-color: transparent;
       }
 

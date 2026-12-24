@@ -18,7 +18,7 @@ const SHIVAKUMAR_DATA = {
 
   bio: `Shivakumar Bommineni is a Full Stack Developer with hands-on experience building enterprise
 and scalable web applications with React.js, Node.js, Express.js, SQL/PostgreSQL, and REST APIs.
-He has engineered core modules for enterprise LMS, internal HRIS and ATS platforms, hospital
+He has engineered core modules for enterprise LMS, internal HRMIS and ATS platforms, hospital
 booking systems, and e-commerce PWAs.`,
 
   skills: {
@@ -48,21 +48,45 @@ booking systems, and e-commerce PWAs.`,
       role: 'Full Stack Developer',
       company: 'CHRP-INDIA',
       location: 'Hyderabad',
-      duration: '2026 – Present',
-      description: `Developing and maintaining enterprise LMS applications (Schneider Electric) and internal HRIS and ATS systems using React.js, Node.js, Express.js, SQL/PostgreSQL, and REST APIs. Built reusable components, secure RBAC, assessment modules, appraisal workflows, and walk-in candidate tracking.`,
-      tech: ['React.js', 'Node.js', 'Express.js', 'SQL', 'PostgreSQL', 'REST APIs', 'RBAC'],
+      duration: 'Apr 2026 – Present',
+      description: `Works on the HR management system (HRMIS), the recruitment system (ATS) and learning software for Schneider Electric, with React.js, Vue, ASP.NET Core, Node.js and PostgreSQL. Covers attendance, leave, exit, walk-in registration, interviews, assessments and role-based access.`,
+      tech: ['React.js', 'Nuxt.js (Vue 3)', 'TypeScript', 'ASP.NET Core', 'Node.js', 'PostgreSQL', 'REST APIs', 'RBAC'],
     },
     {
       role: 'Full Stack Web Developer',
       company: 'Perennial Code IT & Consultant Pvt. Ltd.',
       location: 'Hyderabad',
-      duration: '2025 – 2026',
+      duration: 'Mar 2025 – Apr 2026',
       description: `Engineered full-stack applications with React.js, Node.js, Express.js, SQL, and MongoDB. Collaborated on hospital booking platform (BookMyOT) and e-commerce platforms with Hostinger and cloud deployment.`,
       tech: ['React.js', 'Node.js', 'Express.js', 'SQL', 'MongoDB', 'Bootstrap'],
     },
   ],
 
   projects: [
+    {
+      name: "Schneider LMS – Learning Management System",
+      description: "A training platform for Schneider Electric. Admins and trainers create courses and assessments, learners complete them, and dashboards show the progress.",
+      tech: ['React.js', 'Tailwind CSS', 'ASP.NET Core', 'REST APIs', 'SignalR', 'PostgreSQL', 'AWS S3', 'SCORM'],
+      highlights: ["Separate admin, trainer and learner portals with role-based access", "Assessments with question banks, attempt limits and links for external candidates", "SCORM, video and WebGL course content that opens in the browser", "Certificates, event calendar, notifications and dashboards with exports"],
+    },
+    {
+      name: "HRMIS – Human Resource Management System",
+      description: "HR software for employee records, attendance, leave, probation and exit, with its own screens for HR, managers and employees.",
+      tech: ['React.js', 'Vite', 'Recharts', 'ASP.NET Core', 'REST APIs', 'RBAC', 'PostgreSQL', 'AWS S3', 'Docker'],
+      highlights: ["Attendance from eSSL biometric devices, with break and half-day rules", "Leave requests, balances, comp-off and holiday calendar with manager approval", "Digital exit forms and clearance stages that print like the paper forms", "Daily work reports, audit logs, role-based access and Excel/PDF exports"],
+    },
+    {
+      name: "ATS – Applicant Tracking System",
+      description: "Recruitment software that follows a candidate from job opening to walk-in, interview, offer and onboarding. Customised from an open-source ATS for CHRP's hiring process.",
+      tech: ['Nuxt.js', 'Vue 3', 'TypeScript', 'Tailwind CSS', 'Node.js', 'REST APIs', 'PostgreSQL', 'Drizzle ORM', 'AWS S3'],
+      highlights: ["Walk-in registration with QR code, daily token queue and resume auto-fill", "Interview calendar, panel feedback and HR review stages", "Target reports for open positions, closing dates and hires", "PDF and Word resume previews in the browser, with OCR for scanned files"],
+    },
+    {
+      name: "Indus Towers – Safety Training Portal",
+      description: "A training portal for Indus Towers covering environment, safety and health (ESH). Admins and managers assign courses, learners complete them, and reports show who is trained.",
+      tech: ['React.js', 'Tailwind CSS', 'Recharts', 'SignalR', 'ASP.NET Core', 'REST APIs', 'JWT', 'PostgreSQL', 'AWS S3'],
+      highlights: ["Separate screens for admins, managers and trainers, with role-based access", "SCORM courses, quizzes, certificates and badges", "Courses assigned to groups and teams, plus events and feedback", "Organogram, activity log, live notifications and exportable reports"],
+    },
     {
       name: 'BookMyOT – Hospital Booking Platform',
       description: `Hospital booking platform to streamline scheduling of anesthetists and surgeons for planned and emergency procedures with responsive dashboards and Hostinger deployment.`,

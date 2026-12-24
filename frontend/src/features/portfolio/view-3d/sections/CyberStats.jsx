@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { motion, useInView } from "framer-motion";
+import { jobYears } from "../../config/experienceTime";
 
 function AnimatedCounter({ value, suffix = "+" }) {
   const [count, setCount] = useState(0);
@@ -39,32 +40,12 @@ function AnimatedCounter({ value, suffix = "+" }) {
   );
 }
 
-export default function CyberStats() {
+export default function CyberStats({ experience = [], projects = [], skills = [] }) {
   const stats = [
-    {
-      num: "24",
-      suffix: "+",
-      label: "PROJECTS & MODULES",
-      desc: "LMS, ATS, HRIS & Web Apps",
-    },
-    {
-      num: "3",
-      suffix: "+",
-      label: "YEARS CODING",
-      desc: "Production Full-Stack Experience",
-    },
-    {
-      num: "15",
-      suffix: "+",
-      label: "TECH MASTERED",
-      desc: "React, Node.js, SQL, Next.js, Docker",
-    },
-    {
-      num: "99.9",
-      suffix: "%",
-      label: "SECURITY RATING",
-      desc: "Multi-Session MDM & JWT Rotation",
-    },
+    { num: String(jobYears(experience) || 1), suffix: "+", label: "YEARS EXPERIENCE", desc: "Full stack developer jobs" },
+    { num: String(projects.length), suffix: "", label: "PROJECTS", desc: "LMS, HRMIS, ATS and web apps" },
+    { num: String(skills.length), suffix: "", label: "TECHNOLOGIES", desc: skills.slice(0, 5).map((s) => s.name).join(", ") },
+    { num: String(experience.length), suffix: "", label: "TEAMS", desc: "Companies, internship and training" },
   ];
 
   return (

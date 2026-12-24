@@ -1,4 +1,5 @@
 import React from "react";
+import TechLogo from "../../shared/skills/TechLogo";
 
 export default function TechMarquee({ skills = [] }) {
   if (!skills.length) return null;
@@ -8,7 +9,7 @@ export default function TechMarquee({ skills = [] }) {
       <div className="pf-marquee-track">
         {items.map((s, i) => (
           <div className="pf-chip" key={`${s.name}-${i}`} aria-hidden={i >= skills.length}>
-            <span>{s.icon}</span>
+            <TechLogo skill={s} size={22} />
             {s.name}
           </div>
         ))}

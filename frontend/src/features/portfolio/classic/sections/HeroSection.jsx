@@ -1,661 +1,80 @@
-import React from "react";
+import React, { useRef } from "react";
+import { MapPin } from "lucide-react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { isCurrent, jobYears } from "../../config/experienceTime";
 import { ArrowRight, GithubIcon, LinkedInIcon, MailIcon } from "../../shared/PortfolioIcons";
-import RotatingRoles from "../components/RotatingRoles";
 import ResumeDownloadButton from "../../shared/ResumeDownloadButton";
+import RotatingRoles from "../components/RotatingRoles";
+import HeroWindow from "../components/HeroWindow";
+import "../styles/Hero.css";
 
-export default function HeroSection({ hero, skills, contact, scrollTo }) {
+export default function HeroSection({ hero, skills = [], contact, scrollTo, experience = [], projects = [] }) {
+  const root = useRef(null);
+  const still = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: root, offset: ["start start", "end start"] });
+  const tilt = useTransform(scrollYProgress, [0, 1], [0, still ? 0 : 26]);
+  const size = useTransform(scrollYProgress, [0, 1], [1, still ? 1 : 0.86]);
+  const drop = useTransform(scrollYProgress, [0, 1], [0, still ? 0 : 90]);
+
+  const [first, ...rest] = (hero.name || "").trim().split(/\s+/);
+  const job = experience.find(isCurrent);
+  const city = job?.location?.split(/[,·]/)[0].trim();
+  const all = projects.map((p, index) => ({ ...p, index })).filter((p) => p.title);
+  const current = all.filter((p) => p.company && job?.company?.toLowerCase().startsWith(p.company.toLowerCase()));
+  const shown = (current.length ? current : all).slice(0, 4);
+
+  const facts = [
+    [`${jobYears(experience) || 1}+`, "Years Experience"],
+    [projects.length, "Projects"],
+    [skills.length, "Technologies"],
+  ];
+  const links = [
+    [contact.github, "GitHub", <GithubIcon />],
+    [contact.linkedin, "LinkedIn", <LinkedInIcon />],
+    [contact.email && `mailto:${contact.email}`, "Email", <MailIcon />],
+  ].filter(([url]) => url);
+
+  const lean = (e) => {
+    if (e.pointerType !== "mouse" || still) return;
+    const r = root.current.getBoundingClientRect();
+    root.current.style.setProperty("--px", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+    root.current.style.setProperty("--py", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+  };
+
   return (
-    <section
-      id="hero"
-      style={{
-        minHeight: "100vh",
-        paddingTop: "var(--nav-h)",
-        background: "var(--bg)",
-        display: "flex",
-        alignItems: "center",
-        position: "relative",
-        overflow: "hidden",
-      }}
-    >
-      {/* Subtle developer grid pattern */}
+    <section id="hero" ref={root} className="hx" onPointerMove={lean}>
       <div className="hero-grid-pattern" aria-hidden="true" />
+      <div className={`hx-in${shown.length ? "" : " is-single"}`}>
+        <div className="hx-copy">
+          <p className="hx-status">
+            {hero.eyebrow && <span className="hx-open"><i aria-hidden="true" />{hero.eyebrow}</span>}
+            {city && <span><MapPin size={16} aria-hidden="true" />{city}</span>}
+          </p>
+          <h1>
+            <span><b>{first}</b></span>{" "}
+            {rest.length > 0 && <span><b className="is-grad">{rest.join(" ")}</b></span>}
+          </h1>
+          <p className="hx-role">{hero.title}</p>
+          <RotatingRoles />
+          <p className="hx-bio">{hero.bio}</p>
 
-      {/* Ambient top light beam */}
-      <div
-        style={{
-          position: "absolute",
-          width: "100%",
-          height: 420,
-          top: 0,
-          left: 0,
-          background:
-            "radial-gradient(ellipse 65% 55% at 50% -10%, rgba(37,99,235,0.12), transparent 70%)",
-          pointerEvents: "none",
-        }}
-      />
-
-      {/* Subtle ambient accent */}
-      <div
-        style={{
-          position: "absolute",
-          width: 600,
-          height: 600,
-          borderRadius: "50%",
-          background:
-            "radial-gradient(circle, rgba(37,99,235,.08), transparent 70%)",
-          top: -180,
-          right: -120,
-          pointerEvents: "none",
-        }}
-      />
-
-      <div className="pf-hero-container">
-        <div className="pf-hero-grid">
-          {/* Left Column */}
-          <div className="pf-hero-left">
-            {/* Status badge */}
-            <div
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: ".55rem",
-                background: "rgba(16,185,129,.12)",
-                border: "1px solid rgba(16,185,129,.3)",
-                backdropFilter: "blur(10px)",
-                WebkitBackdropFilter: "blur(10px)",
-                borderRadius: 100,
-                padding: ".4rem 1.1rem",
-                marginBottom: "1.5rem",
-                fontSize: ".78rem",
-                fontWeight: 700,
-                color: "var(--success)",
-                boxShadow: "0 2px 10px rgba(16,185,129,0.12)",
-              }}
-            >
-              <span
-                style={{
-                  width: 8,
-                  height: 8,
-                  borderRadius: "50%",
-                  background: "var(--success)",
-                  boxShadow: "0 0 10px var(--success)",
-                  animation: "radarPulse 2s ease-in-out infinite",
-                }}
-              />
-              {hero.eyebrow}
-            </div>
-
-            {/* Name */}
-            <h1
-              style={{
-                fontSize: "clamp(2.5rem,5.2vw,4rem)",
-                fontWeight: 800,
-                letterSpacing: "-0.035em",
-                lineHeight: 1.06,
-                marginBottom: ".75rem",
-              }}
-            >
-              {hero.name.includes(" ") ? (
-                <>
-                  <span style={{ color: "var(--text)" }}>
-                    {hero.name.split(" ")[0]}
-                  </span>
-                  <br />
-                  <span
-                    style={{
-                      background: "var(--grad)",
-                      WebkitBackgroundClip: "text",
-                      WebkitTextFillColor: "transparent",
-                      backgroundClip: "text",
-                    }}
-                  >
-                    {hero.name.split(" ").slice(1).join(" ")}
-                  </span>
-                </>
-              ) : (
-                hero.name
-              )}
-            </h1>
-
-            {/* Role */}
-            <div
-              style={{
-                fontSize: "clamp(1.15rem,2vw,1.45rem)",
-                fontWeight: 700,
-                color: "var(--text-sec)",
-                marginBottom: "1.25rem",
-                letterSpacing: "-.02em",
-              }}
-            >
-              {hero.title}
-            </div>
-
-            <div style={{ marginBottom: ".75rem" }}>
-              <RotatingRoles />
-            </div>
-
-            {/* Authentic Developer Terminal Prompt */}
-            <div style={{ marginBottom: "1.5rem" }}>
-            <div
-              style={{
-                fontFamily:
-                  "var(--font-mono)",
-                fontSize: ".85rem",
-                color: "var(--text-muted)",
-                display: "inline-flex",
-                alignItems: "center",
-                gap: ".75rem",
-                background: "var(--surface)",
-                border: "1px solid var(--border)",
-                borderRadius: 12,
-                padding: ".5rem .95rem",
-                boxShadow: "var(--shadow-sm)",
-              }}
-            >
-              <div style={{ display: "flex", gap: "6px" }}>
-                <span
-                  style={{
-                    width: 9,
-                    height: 9,
-                    borderRadius: "50%",
-                    background: "#ef4444",
-                  }}
-                />
-                <span
-                  style={{
-                    width: 9,
-                    height: 9,
-                    borderRadius: "50%",
-                    background: "#f59e0b",
-                  }}
-                />
-                <span
-                  style={{
-                    width: 9,
-                    height: 9,
-                    borderRadius: "50%",
-                    background: "#10b981",
-                  }}
-                />
-              </div>
-              <div
-                style={{ height: 14, width: 1, background: "var(--border)" }}
-              />
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: ".45rem",
-                }}
-              >
-                <span style={{ color: "var(--success)", fontWeight: 700 }}>
-                  ~
-                </span>
-                <span style={{ color: "var(--primary)" }}>$</span>
-                <span>whoami</span>
-                <span style={{ color: "var(--accent)", fontWeight: 700 }}>
-                  {hero.handle}
-                </span>
-                <span
-                  style={{
-                    width: 2,
-                    height: 14,
-                    background: "var(--primary)",
-                    display: "inline-block",
-                    animation: "cursorBlink 1s infinite",
-                  }}
-                />
-              </div>
-            </div>
-            </div>
-
-            <p
-              style={{
-                fontSize: "1.05rem",
-                color: "var(--text-sec)",
-                maxWidth: 520,
-                lineHeight: 1.8,
-                marginBottom: "2.25rem",
-              }}
-            >
-              {hero.bio}
-            </p>
-
-            {/* CTAs */}
-            <div className="hero-ctas">
-              <button
-                className="btn btn-primary"
-                onClick={() => scrollTo("projects")}
-                style={{
-                  padding: ".8rem 1.75rem",
-                  fontSize: ".925rem",
-                  borderRadius: "10px",
-                  boxShadow: "0 4px 16px -4px rgba(37,99,235,0.4)",
-                }}
-              >
-                View My Work <ArrowRight />
-              </button>
-              <button
-                className="btn-hero-outline"
-                onClick={() => scrollTo("contact")}
-                style={{
-                  padding: ".8rem 1.75rem",
-                  fontSize: ".925rem",
-                  fontWeight: 600,
-                  border: "1px solid var(--border)",
-                  borderRadius: "10px",
-                  background: "var(--surface)",
-                  color: "var(--text)",
-                  cursor: "pointer",
-                  transition: "transform 180ms var(--ease-out), border-color 180ms ease, background-color 180ms ease, color 180ms ease",
-                  fontFamily: "inherit",
-                  boxShadow: "var(--shadow-sm)",
-                }}
-              >
-                Let's Talk
-              </button>
-              <ResumeDownloadButton
-                className="btn-hero-outline"
-                style={{
-                  padding: ".8rem 1.5rem",
-                  fontSize: ".925rem",
-                  fontWeight: 700,
-                  border: "1px solid var(--primary)",
-                  borderRadius: "10px",
-                  background: "var(--primary-lt)",
-                  color: "var(--primary)",
-                  fontFamily: "inherit",
-                }}
-              />
-            </div>
-
-            {/* Stats row with interactive cards */}
-            <div
-              className="hero-stats-wrap"
-              style={{
-                display: "flex",
-                gap: "1rem",
-                flexWrap: "wrap",
-                alignItems: "center",
-              }}
-            >
-              {[
-                { num: "3+", label: "Years Coding" },
-                { num: "10+", label: "Projects Built" },
-                { num: "5+", label: "Tech Mastered" },
-              ].map((s) => (
-                <div
-                  key={s.label}
-                  className="hero-stat-card edge-beam-card pf-stat"
-                  style={{
-                    background: "var(--surface)",
-                    border: "1px solid var(--border)",
-                    borderRadius: 14,
-                    padding: ".85rem 1.25rem",
-                    minWidth: 115,
-                    position: "relative",
-                    "--beam-color": "var(--primary)",
-                  }}
-                >
-                  <div className="card-border-beam" aria-hidden="true" />
-                  <div
-                    style={{
-                      fontSize: "1.65rem",
-                      fontWeight: 950,
-                      letterSpacing: "-.5px",
-                      background: "var(--grad)",
-                      WebkitBackgroundClip: "text",
-                      WebkitTextFillColor: "transparent",
-                      backgroundClip: "text",
-                      lineHeight: 1.1,
-                      marginBottom: ".25rem",
-                    }}
-                  >
-                    {s.num}
-                  </div>
-                  <div
-                    style={{
-                      fontSize: ".74rem",
-                      color: "var(--text-muted)",
-                      fontWeight: 700,
-                    }}
-                  >
-                    {s.label}
-                  </div>
-                </div>
-              ))}
-            </div>
+          <div className="hx-ctas">
+            <button type="button" className="btn btn-primary" onClick={() => scrollTo("projects")}>View My Work <ArrowRight /></button>
+            <ResumeDownloadButton className="btn btn-hero-outline" />
+            <button type="button" className="hx-talk" onClick={() => scrollTo("contact")}>Let's Talk</button>
           </div>
 
-          {/* Right Column — Animated Centerpiece Avatar */}
-          <div
-            className="pf-hero-right"
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              gap: "1.65rem",
-              position: "relative",
-            }}
-          >
-            {/* Floating Main Avatar Assembly */}
-            <div
-              style={{
-                position: "relative",
-                animation: "sbCardFloat 6s ease-in-out infinite",
-              }}
-            >
-              {/* Animated Radial Aura Glow */}
-              <div
-                style={{
-                  position: "absolute",
-                  inset: -24,
-                  borderRadius: 50,
-                  background: "var(--grad)",
-                  animation: "auraGlow 5s ease-in-out infinite",
-                  zIndex: 0,
-                }}
-              />
-
-              {/* Floating Satellite Chip 1 (Top Left): "⚡ High Performance" */}
-              <div
-                className="satellite-chip satellite-chip-1"
-                style={{
-                  position: "absolute",
-                  top: -16,
-                  left: -32,
-                  zIndex: 10,
-                  background: "var(--surface)",
-                  border: "1px solid var(--border)",
-                  borderRadius: 100,
-                  padding: ".35rem .75rem",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: ".4rem",
-                  fontSize: ".72rem",
-                  fontWeight: 800,
-                  color: "var(--text)",
-                  boxShadow: "var(--shadow)",
-                  animation: "badgeFloat1 4s ease-in-out infinite",
-                  backdropFilter: "blur(12px)",
-                  WebkitBackdropFilter: "blur(12px)",
-                }}
-              >
-                <span style={{ color: "#f59e0b" }}>⚡</span> High Performance
-              </div>
-
-              {/* Floating Satellite Chip 2 (Bottom Left): "🔐 JWT & RBAC" */}
-              <div
-                className="satellite-chip satellite-chip-2"
-                style={{
-                  position: "absolute",
-                  bottom: 24,
-                  left: -40,
-                  zIndex: 10,
-                  background: "var(--surface)",
-                  border: "1px solid var(--border)",
-                  borderRadius: 100,
-                  padding: ".35rem .75rem",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: ".4rem",
-                  fontSize: ".72rem",
-                  fontWeight: 800,
-                  color: "var(--text)",
-                  boxShadow: "var(--shadow)",
-                  animation: "badgeFloat2 5s ease-in-out infinite",
-                  backdropFilter: "blur(12px)",
-                  WebkitBackdropFilter: "blur(12px)",
-                }}
-              >
-                <span style={{ color: "var(--primary)" }}>🔐</span> JWT & RBAC
-              </div>
-
-              {/* The SB Card Itself */}
-              <div
-                className="edge-beam-card edge-beam-card-avatar"
-                style={{
-                  width: 250,
-                  height: 250,
-                  borderRadius: 36,
-                  background:
-                    "linear-gradient(145deg, #1d4ed8 0%, #2563eb 35%, #7c3aed 70%, #9333ea 100%)",
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  position: "relative",
-                  zIndex: 2,
-                  overflow: "hidden",
-                  boxShadow:
-                    "0 24px 60px -12px rgba(37,99,235,0.45), 0 0 0 1px rgba(255,255,255,0.18) inset",
-                  "--beam-color": "#ffffff",
-                }}
-              >
-                {/* Traveling edge border beam */}
-                <div className="card-border-beam" aria-hidden="true" />
-
-                {/* Specular glass reflection diagonal sheen */}
-                <div
-                  style={{
-                    position: "absolute",
-                    inset: 0,
-                    background:
-                      "linear-gradient(135deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.02) 45%, transparent 100%)",
-                    pointerEvents: "none",
-                  }}
-                />
-
-                {/* Decorative developer watermark in card corner */}
-                <div
-                  style={{
-                    position: "absolute",
-                    top: 14,
-                    left: 18,
-                    fontFamily: "monospace",
-                    fontSize: ".7rem",
-                    fontWeight: 700,
-                    color: "rgba(255,255,255,0.35)",
-                    letterSpacing: ".08em",
-                  }}
-                >
-                  {"<dev:portfolio />"}
-                </div>
-                <div
-                  style={{
-                    position: "absolute",
-                    bottom: 16,
-                    left: 18,
-                    fontFamily: "monospace",
-                    fontSize: ".65rem",
-                    color: "rgba(255,255,255,0.25)",
-                  }}
-                >
-                  {"v2026.1"}
-                </div>
-
-                {hero.avatarUrl ? (
-                  <img
-                    src={hero.avatarUrl}
-                    alt={hero.name}
-                    style={{
-                      width: "100%",
-                      height: "100%",
-                      objectFit: "cover",
-                    }}
-                  />
-                ) : (
-                  <div
-                    className="sb-avatar-text"
-                    style={{
-                      fontSize: "5.5rem",
-                      fontWeight: 950,
-                      letterSpacing: "-2px",
-                      color: "#ffffff",
-                      userSelect: "none",
-                      textShadow: "0 8px 30px rgba(0,0,0,0.35)",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      lineHeight: 1,
-                    }}
-                  >
-                    {hero.avatarText || "SB"}
-                  </div>
-                )}
-
-                {/* "Open to Work" Live Beacon Pill */}
-                <div
-                  style={{
-                    position: "absolute",
-                    bottom: 14,
-                    right: 14,
-                    zIndex: 4,
-                    background: "rgba(15, 23, 42, 0.85)",
-                    backdropFilter: "blur(10px)",
-                    WebkitBackdropFilter: "blur(10px)",
-                    border: "1px solid rgba(16, 185, 129, 0.45)",
-                    borderRadius: 100,
-                    padding: ".3rem .75rem",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: ".45rem",
-                    fontSize: ".72rem",
-                    fontWeight: 800,
-                    color: "#34d399",
-                    boxShadow: "0 4px 14px rgba(0,0,0,0.3)",
-                  }}
-                >
-                  <span
-                    style={{
-                      width: 8,
-                      height: 8,
-                      borderRadius: "50%",
-                      background: "#10b981",
-                      animation: "radarPulse 2s ease-in-out infinite",
-                    }}
-                  />
-                  Open to Work
-                </div>
-              </div>
-            </div>
-
-            {/* Social Links Row */}
-            <div
-              style={{
-                display: "flex",
-                gap: ".875rem",
-                marginTop: ".25rem",
-              }}
-            >
-              {[
-                {
-                  href: contact.github,
-                  icon: <GithubIcon />,
-                  title: "GitHub",
-                },
-                {
-                  href: contact.linkedin,
-                  icon: <LinkedInIcon />,
-                  title: "LinkedIn",
-                },
-                {
-                  href: `mailto:${contact.email}`,
-                  icon: <MailIcon />,
-                  title: "Email",
-                },
-              ].map((s) => (
-                <a
-                  key={s.title}
-                  href={s.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="social-btn-v2"
-                  title={s.title}
-                  style={{
-                    width: 48,
-                    height: 48,
-                    borderRadius: 14,
-                    border: "1.5px solid var(--border)",
-                    background: "var(--surface)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    color: "var(--text-sec)",
-                    textDecoration: "none",
-                    transition: "all .2s cubic-bezier(0.16, 1, 0.3, 1)",
-                    boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
-                  }}
-                >
-                  {s.icon}
-                </a>
-              ))}
-            </div>
-
-            {/* Interactive Tech Stack Capsules */}
-            <div
-              style={{
-                display: "flex",
-                flexWrap: "wrap",
-                gap: ".45rem",
-                justifyContent: "center",
-                maxWidth: 290,
-              }}
-            >
-              {skills.slice(0, 6).map((s) => (
-                <span
-                  key={s.name}
-                  className="hero-tech-pill"
-                  style={{
-                    background: "var(--surface)",
-                    border: "1px solid var(--border)",
-                    borderRadius: 10,
-                    padding: ".3rem .7rem",
-                    fontSize: ".75rem",
-                    fontWeight: 700,
-                    color: "var(--text-sec)",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: ".35rem",
-                    cursor: "default",
-                    boxShadow: "0 1px 4px rgba(0,0,0,0.03)",
-                  }}
-                >
-                  <span>{s.icon}</span> {s.name}
-                </span>
-              ))}
-            </div>
+          <div className="hx-base">
+            <dl className="hx-facts">{facts.map(([n, label]) => <div key={label}><dd>{n}</dd><dt>{label}</dt></div>)}</dl>
+            <div className="hx-links">{links.map(([url, label, icon]) => <a key={label} href={url} target="_blank" rel="noreferrer" aria-label={label} title={label}>{icon}</a>)}</div>
           </div>
         </div>
-      </div>
 
-      {/* Scroll indicator */}
-      <div
-        style={{
-          position: "absolute",
-          bottom: "2rem",
-          left: "50%",
-          transform: "translateX(-50%)",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          gap: ".35rem",
-          color: "var(--text-muted)",
-          fontSize: ".72rem",
-          fontWeight: 600,
-          animation: "blobFloat 2.5s ease-in-out infinite",
-        }}
-      >
-        <svg
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-        >
-          <polyline points="6 9 12 15 18 9" />
-        </svg>
+        {shown.length > 0 && (
+          <motion.div className="hx-stage" style={{ rotateX: tilt, scale: size, y: drop }}>
+            <HeroWindow hero={hero} projects={shown} label={current.length ? "Current projects" : "My projects"} />
+          </motion.div>
+        )}
       </div>
     </section>
   );

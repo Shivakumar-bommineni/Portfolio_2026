@@ -1,9 +1,10 @@
 /* ── default portfolio config ── */
 export const DEFAULT_CONFIG = {
+  contentVersion: 2, // raise it together with contentUpdate.js when old saved content must be updated
   hero: {
     name: "Shivakumar Bommineni",
     title: "Full Stack Developer",
-    bio: "Building high-performance web applications with Node.js, React.js, and Next.js. Passionate about clean architecture, secure systems, and great developer experiences.",
+    bio: "I build business software from the screen to the database: a learning platform for Schneider Electric, an HR management system (HRMIS) and a recruitment system (ATS). React.js, Node.js, ASP.NET Core and PostgreSQL.",
     handle: "ShivaKumar_B",
     eyebrow: "Available to Work",
     avatarText: "SB",
@@ -11,9 +12,9 @@ export const DEFAULT_CONFIG = {
   },
   about: {
     paragraphs: [
-      "Hey! I'm Shivakumar Bommineni, a full stack developer with a deep love for building scalable web applications. I specialize in the Node.js + React.js + Next.js ecosystem, with a strong focus on secure backend architectures and smooth frontend experiences.",
-      "I enjoy working on challenging problems — from designing real-time systems with Socket.io to implementing robust JWT authentication flows with role-based access control. Every project is an opportunity to learn and ship something great.",
-      "When I'm not coding, I'm actively preparing for interviews, tracking learning goals, and contributing to open source. I believe in writing code that's readable, maintainable, and built to last.",
+      "I'm Shivakumar Bommineni, a full stack developer in Hyderabad. At CHRP-INDIA I work on three kinds of business software: a learning platform for Schneider Electric, an HR management system (HRMIS) and a recruitment system (ATS).",
+      "My work covers the whole feature: the React.js or Vue screens, the REST APIs in Node.js or ASP.NET Core, the PostgreSQL tables behind them, and role-based access so each person sees only what they should.",
+      "Before this I worked at Perennial Code on hospital booking and other web platforms. I like clear screens, readable code and features that remove manual work.",
     ],
     highlights: [
       {
@@ -59,29 +60,27 @@ export const DEFAULT_CONFIG = {
     {
       company: "CHRP-INDIA",
       role: "Full Stack Developer",
-      startDate: "2026",
+      startDate: "Apr 2026",
       endDate: "Present",
       location: "Hyderabad",
       bullets: [
-        "Project: Schneider Electric – Learning Management System (LMS) — Developed & maintained enterprise LMS using React.js, Node.js, Express.js, SQL/PostgreSQL, and REST APIs for Admin, Trainer, Learner, and Super Admin modules.",
-        "Engineered backend APIs for courses, assessments, trainer management, notifications, feedback, reporting, dynamic analytics dashboards, and role-based access control with data isolation.",
-        "Project: Internal HRIS Application — Built full-stack features using React.js & Node.js for Employee Management, Appraisals, Interview Scheduling, Leave Management, and responsive search/filtering interfaces.",
-        "Project: Internal Applicant Tracking System (ATS) — Developed recruitment modules covering candidate management, walk-in validation, interview scheduling, inline DOCX/PDF resume preview, and RBAC visibility (HR Manager, Admin, Recruiter).",
-        "Used Git/GitHub for version control and collaborated with development and QA teams following Agile/Scrum practices."
+        "HRMIS: build attendance, leave, probation and exit features with React.js, ASP.NET Core and PostgreSQL, including eSSL biometric attendance and Excel reports.",
+        "ATS: extend the recruitment system with walk-in registration, interview scheduling, review stages and hiring target reports, using Nuxt.js (Vue 3), TypeScript and PostgreSQL.",
+        "Schneider Electric LMS: developed admin, trainer and learner screens in React.js for courses, assessments, certificates, events and dashboards.",
+        "Work with QA and HR teams from requirement to release, with Git/GitHub and Agile/Scrum.",
       ],
     },
     {
       company: "Perennial Code IT & Consultant Pvt. Ltd.",
       role: "Full Stack Web Developer",
-      startDate: "2025",
-      endDate: "2026",
+      startDate: "Mar 2025",
+      endDate: "Apr 2026",
       location: "Hyderabad",
       bullets: [
-        "Developed full-stack web applications using React.js, Node.js, Express.js, SQL, MongoDB, HTML, CSS, and JavaScript.",
-        "Developed responsive and reusable frontend components using React.js and Bootstrap; integrated frontend with backend REST APIs.",
-        "Implemented secure authentication, CRUD operations, form validation, and complex SQL/MySQL and MongoDB database queries.",
-        "Collaborated on production web platforms including hospital booking systems (BookMyOT) and e-commerce applications, deploying on Hostinger and cloud platforms.",
-        "Tested REST APIs using Postman and managed source code with Git/GitHub following Agile delivery practices."
+        "Built BookMyOT, a platform where hospitals book anesthesiologists, with a hospital portal and Admin and Super Admin dashboards.",
+        "Developed the company website, a CRM, construction management applications and health checkup websites.",
+        "Built REST APIs with Node.js and Express.js, with authentication, form validation and SQL and MongoDB databases.",
+        "Made landing pages that administrators can edit (text, images, banners) without code changes.",
       ],
     },
     {
@@ -110,14 +109,75 @@ export const DEFAULT_CONFIG = {
   projects: [
     {
       num: "01",
+      title: "Schneider LMS – Learning Management System",
+      company: "CHRP-INDIA",
+      desc: "A training platform for Schneider Electric. Admins and trainers create courses and assessments, learners complete them, and dashboards show the progress.",
+      points: [
+        "Separate admin, trainer and learner portals with role-based access",
+        "Assessments with question banks, attempt limits and links for external candidates",
+        "SCORM, video and WebGL course content that opens in the browser",
+        "Certificates, event calendar, notifications and dashboards with exports",
+      ],
+      tags: ["React.js", "Tailwind CSS", "ASP.NET Core", "REST APIs", "SignalR", "PostgreSQL", "AWS S3", "SCORM"],
+      github: "#",
+      live: "#",
+    },
+    {
+      num: "02",
+      title: "HRMIS – Human Resource Management System",
+      company: "CHRP-INDIA",
+      desc: "HR software for employee records, attendance, leave, probation and exit, with its own screens for HR, managers and employees.",
+      points: [
+        "Attendance from eSSL biometric devices, with break and half-day rules",
+        "Leave requests, balances, comp-off and holiday calendar with manager approval",
+        "Digital exit forms and clearance stages that print like the paper forms",
+        "Daily work reports, audit logs, role-based access and Excel/PDF exports",
+      ],
+      tags: ["React.js", "Vite", "Recharts", "ASP.NET Core", "REST APIs", "RBAC", "PostgreSQL", "AWS S3", "Docker"],
+      github: "#",
+      live: "#",
+    },
+    {
+      num: "03",
+      title: "ATS – Applicant Tracking System",
+      company: "CHRP-INDIA",
+      desc: "Recruitment software that follows a candidate from job opening to walk-in, interview, offer and onboarding. Customised from an open-source ATS for CHRP's hiring process.",
+      points: [
+        "Walk-in registration with QR code, daily token queue and resume auto-fill",
+        "Interview calendar, panel feedback and HR review stages",
+        "Target reports for open positions, closing dates and hires",
+        "PDF and Word resume previews in the browser, with OCR for scanned files",
+      ],
+      tags: ["Nuxt.js", "Vue 3", "TypeScript", "Tailwind CSS", "Node.js", "REST APIs", "PostgreSQL", "Drizzle ORM", "AWS S3"],
+      github: "#",
+      live: "#",
+    },
+    {
+      num: "04",
+      title: "Indus Towers – Safety Training Portal",
+      company: "CHRP-INDIA",
+      desc: "A training portal for Indus Towers covering environment, safety and health (ESH). Admins and managers assign courses, learners complete them, and reports show who is trained.",
+      points: [
+        "Separate screens for admins, managers and trainers, with role-based access",
+        "SCORM courses, quizzes, certificates and badges",
+        "Courses assigned to groups and teams, plus events and feedback",
+        "Organogram, activity log, live notifications and exportable reports",
+      ],
+      tags: ["React.js", "Tailwind CSS", "Recharts", "SignalR", "ASP.NET Core", "REST APIs", "JWT", "PostgreSQL", "AWS S3"],
+      github: "#",
+      live: "#",
+    },
+    {
+      num: "05",
       title: "BookMyOT – Hospital Booking Platform",
+      company: "Perennial Code",
       desc: "Developed a hospital booking platform to streamline scheduling of anesthetists and surgeons for planned and emergency procedures. Built with responsive dashboards and deployed on Hostinger.",
       tags: ["React.js", "SQL", "Node.js", "Hospital Mgmt", "Hostinger"],
       github: "#",
       live: "#",
     },
     {
-      num: "02",
+      num: "06",
       title: "Giivv – E-Commerce Website (PWA)",
       desc: "Developed a responsive e-commerce platform with progressive web app (PWA) features, including cart, wishlist, category filtering, and secure online payment workflows.",
       tags: ["React.js", "PWA", "JavaScript", "E-Commerce", "REST APIs"],
@@ -125,7 +185,7 @@ export const DEFAULT_CONFIG = {
       live: "#",
     },
     {
-      num: "03",
+      num: "07",
       title: "Smart Visitor Management System with QR Code",
       desc: "Developed a contactless visitor management system using QR code technology. Generates unique visitor passes delivered via WhatsApp and Email for instant, secure gate check-in.",
       tags: ["React.js", "Node.js", "Express.js", "SQL", "QR Code", "WhatsApp API"],

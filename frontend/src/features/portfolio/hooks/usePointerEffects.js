@@ -8,7 +8,6 @@ import { useEffect } from "react";
  *  - ClickSpark     : small sparks burst where you click
  *  - BlobCursor     : a soft follower that grows over links/buttons/cards
  *  - Jelly chips    : chips/pills wobble on hover
- *  - Float parallax : hero satellite chips drift with the mouse
  * Skipped entirely for prefers-reduced-motion; pointer effects need a fine pointer.
  */
 const CSS = `
@@ -19,7 +18,7 @@ const CSS = `
 .rb-slide .timeline-node { transform: scale(.4); transition: transform .6s cubic-bezier(.3,1.6,.5,1) .25s; }
 .rb-slide.rb-in .timeline-node { transform: scale(1); }
 @keyframes rbJelly { 0%{transform:scale(1)} 30%{transform:scale(1.14,.88)} 50%{transform:scale(.92,1.1)} 70%{transform:scale(1.05,.97)} 100%{transform:scale(1)} }
-.pf-chip:hover, .hero-tech-pill:hover, .satellite-chip:hover { animation: rbJelly .55s ease; }
+.pf-chip:hover { animation: rbJelly .55s ease; }
 .rb-cursor { position: fixed; left: 0; top: 0; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; pointer-events: none; z-index: 9998;
   background: color-mix(in srgb, var(--primary, #6366f1) 55%, transparent); mix-blend-mode: screen; opacity: 0;
   transition: width .25s, height .25s, margin .25s, opacity .3s, background .25s; will-change: transform; }
@@ -106,12 +105,6 @@ export default function usePointerEffects(enabled = true) {
       const onMove = (e) => {
         tx = e.clientX; ty = e.clientY; dot.classList.add("on");
         dot.classList.toggle("big", !!e.target.closest?.("a, button, [role=button], .skill-card-v2, .proj-card-v2, .highlight-card-v2, .cyber-glass"));
-        /* float parallax for hero chips */
-        const nx = e.clientX / window.innerWidth - 0.5, ny = e.clientY / window.innerHeight - 0.5;
-        document.querySelectorAll(".satellite-chip").forEach((c, i) => {
-          const depth = (i % 2 ? -1 : 1) * (14 + i * 6);
-          c.style.translate = `${(nx * depth).toFixed(1)}px ${(ny * depth).toFixed(1)}px`;
-        });
       };
       const onOut = (e) => { if (!e.relatedTarget) dot.classList.remove("on"); };
       document.addEventListener("pointermove", onMove, { passive: true });

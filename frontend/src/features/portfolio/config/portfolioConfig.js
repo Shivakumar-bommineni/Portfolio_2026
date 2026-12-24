@@ -1,4 +1,5 @@
 /* ── utility helpers for portfolio ── */
+import { withLatestContent } from "./contentUpdate";
 
 export const merge = (def, override) => {
   if (!override) return def;
@@ -31,7 +32,7 @@ const LISTS = ["skills", "experience", "projects"];
 
 /** Defaults + saved config; a list that isn't a list is ignored so bad data can't break the page. */
 export const buildConfig = (def, saved) => {
-  const cfg = merge(def, saved);
+  const cfg = merge(def, withLatestContent(saved));
   LISTS.forEach((k) => {
     if (!Array.isArray(cfg[k])) cfg[k] = def[k];
     else cfg[k] = cfg[k].filter(Boolean);

@@ -1,13 +1,13 @@
 /* ── Login opening: card flips (0.1–0.8s), check draws, doors open (1.35–2.05s) ── */
-.lo { position: fixed; inset: 0; z-index: 9990; overflow: hidden; cursor: pointer; }
-.lo-door { position: absolute; top: 0; bottom: 0; width: 50.1%; background: radial-gradient(90% 60% at var(--lo-x) 45%, color-mix(in srgb, var(--primary) 20%, var(--bg)), var(--bg)); animation: .7s cubic-bezier(.76, 0, .24, 1) 1.35s forwards; will-change: transform; }
+.lo { --lo-split: 50%; position: fixed; inset: 0; z-index: 9990; overflow: hidden; cursor: pointer; }
+.lo-door { position: absolute; top: 0; bottom: 0; width: calc(var(--lo-split) + 1px); background: radial-gradient(90% 60% at var(--lo-x) 45%, color-mix(in srgb, var(--primary) 20%, var(--bg)), var(--bg)); animation: .7s cubic-bezier(.76, 0, .24, 1) 1.35s forwards; will-change: transform; }
 .lo-door.is-left { --lo-x: 100%; left: 0; animation-name: loLeft; }
-.lo-door.is-right { --lo-x: 0%; right: 0; animation-name: loRight; }
+.lo-door.is-right { --lo-x: 0%; right: 0; width: calc(100% - var(--lo-split)); animation-name: loRight; }
 .lo-door.is-left { box-shadow: 1px 0 0 color-mix(in srgb, var(--primary) 45%, transparent); }
 .lo-door.is-right { box-shadow: -1px 0 0 color-mix(in srgb, var(--primary) 45%, transparent); }
-.lo-seam { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: linear-gradient(transparent, #60a5fa 30%, #a78bfa 70%, transparent); box-shadow: 0 0 26px 5px rgba(99, 102, 241, .55); transform: scaleY(0); animation: loSeam .8s ease-out 1s forwards; }
+.lo-seam { position: absolute; top: 0; bottom: 0; left: var(--lo-split); width: 2px; margin-left: -1px; background: linear-gradient(transparent, #60a5fa 30%, #a78bfa 70%, transparent); box-shadow: 0 0 26px 5px rgba(99, 102, 241, .55); transform: scaleY(0); animation: loSeam .8s ease-out 1s forwards; }
 .lo-stage { position: absolute; perspective: 1300px; animation: loLeave .42s ease-in 1.33s forwards; }
-.lo-stage.is-centered { left: 50%; top: 50%; width: min(400px, calc(100vw - 32px)); height: 380px; margin: -190px 0 0 calc(min(400px, 100vw - 32px) / -2); }
+.lo-stage.is-centered { left: var(--lo-split); top: 50%; width: min(400px, calc(100vw - 32px)); height: 380px; margin: -190px 0 0 calc(min(400px, 100vw - 32px) / -2); }
 .lo-card { position: absolute; inset: 0; transform-style: preserve-3d; animation: loFlip .75s cubic-bezier(.6, .05, .2, 1) .08s both; }
 .lo-face { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .8rem; padding: 1.5rem; text-align: center; border-radius: 24px; color: var(--text); background: var(--surface); border: 1px solid var(--border); box-shadow: 0 30px 80px rgba(2, 6, 23, .35); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
 .lo-face.is-back { transform: rotateY(180deg); border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); }
@@ -26,3 +26,11 @@
 @keyframes loLeave { to { opacity: 0; transform: scale(1.18); } }
 @keyframes loLeft { to { transform: translateX(-101%); } }
 @keyframes loRight { to { transform: translateX(101%); } }
+
+/* two-panel login: the left door is the brand panel, the card slides onto the seam */
+.lo.is-split .lo-door.is-left { overflow: hidden; }
+.lo.is-split .lo-door .lb { width: 100%; height: 100%; }
+.lo.is-split .lb-in { animation: loFade .45s ease-out .1s forwards; }
+.lo.is-split .lo-stage:not(.is-centered) { animation: loSlide .75s cubic-bezier(.6, .05, .2, 1) .08s both, loLeave .42s ease-in 1.33s forwards; }
+@keyframes loFade { to { opacity: 0; } }
+@keyframes loSlide { to { translate: var(--lo-dx) 0; } }

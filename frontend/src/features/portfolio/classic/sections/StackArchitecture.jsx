@@ -1,11 +1,12 @@
 import React from "react";
+import { Database, MonitorSmartphone, Rocket, ServerCog } from "lucide-react";
 import { CAT_COLORS } from "../../config/defaultPortfolio";
 
 const LAYERS = [
-  { cat: "Frontend", ico: "🖥️", title: "Client", desc: "Responsive, accessible interfaces with smooth state & routing.", color: "#3b82f6" },
-  { cat: "Backend", ico: "⚙️", title: "API & Services", desc: "REST APIs, JWT auth, RBAC, real-time events and validation.", color: "#8b5cf6" },
-  { cat: "Database", ico: "🗄️", title: "Data", desc: "Relational & document modelling, indexing and migrations.", color: "#10b981" },
-  { cat: "DevOps", ico: "🚀", title: "Delivery", desc: "Git workflows, containers and cloud deployment.", color: "#f59e0b" },
+  { cat: "Frontend", Icon: MonitorSmartphone, title: "Client", desc: "Responsive, accessible interfaces with smooth state & routing.", color: "#3b82f6" },
+  { cat: "Backend", Icon: ServerCog, title: "API & Services", desc: "REST APIs, JWT auth, RBAC, real-time events and validation.", color: "#8b5cf6" },
+  { cat: "Database", Icon: Database, title: "Data", desc: "Relational & document modelling, indexing and migrations.", color: "#10b981" },
+  { cat: "DevOps", Icon: Rocket, title: "Delivery", desc: "Git workflows, containers and cloud deployment.", color: "#f59e0b" },
 ];
 
 const PROOF = [
@@ -32,7 +33,7 @@ export default function StackArchitecture({ skills = [] }) {
             return (
               <div className="pf-layer pf-spot" key={l.cat} style={{ "--lc": CAT_COLORS[l.cat]?.color || l.color }}>
                 <span className="pf-layer-num">0{i + 1}</span>
-                <div className="pf-layer-ico" aria-hidden="true">{l.ico}</div>
+                <div className="pf-layer-ico" aria-hidden="true"><l.Icon size={22} /></div>
                 <h3>{l.title}</h3>
                 <p>{l.desc}</p>
                 <ul>{items.map((s) => <li key={s.name}>{s.name}</li>)}</ul>

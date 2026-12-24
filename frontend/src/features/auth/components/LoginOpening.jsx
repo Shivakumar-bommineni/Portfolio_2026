@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import LoginBrand from './LoginBrand';
 import './LoginOpening.css';
 
 const EVENT = 'app:login-opening';
@@ -10,14 +11,17 @@ export function playLoginOpening(user, cardEl) {
   const r = cardEl?.getBoundingClientRect();
   const full = user?.fullName || '';
   const name = !full || /super/i.test(full) ? 'Shivakumar' : full.split(' ')[0];
-  window.dispatchEvent(new CustomEvent(EVENT, {
-    detail: { name, box: r && r.width ? { left: r.left, top: r.top, width: r.width, height: r.height } : null },
-  }));
+  // On wide screens the doors are the two login panels, so they part where the panels meet.
+  const brand = document.querySelector('.lx-page .lb')?.getBoundingClientRect();
+  const wide = window.matchMedia('(min-width: 1024px)').matches; // same breakpoint as LoginPage.css
+  const split = brand && wide ? brand.width : null;
+  const box = r && r.width ? { left: r.left, top: r.top, width: r.width, height: r.height } : null;
+  window.dispatchEvent(new CustomEvent(EVENT, { detail: { name, split, box } }));
 }
 
 /**
- * Login → dashboard, about two seconds: the login card flips to "Welcome back", then the
- * screen opens like two doors. The dashboard loads behind it, so no time is lost.
+ * Login → dashboard, about two seconds: the login card flips to "Welcome back" while it moves
+ * onto the line between the two login panels, then the panels open like two doors. The dashboard loads behind it, so no time is lost.
  * A click or any key skips it. Styles: LoginOpening.css.
  */
 export default function LoginOpening() {
@@ -38,12 +42,17 @@ export default function LoginOpening() {
   }, [run]);
 
   if (!run) return null;
+  const { split, box } = run;
+  const vars = split ? {
+    '--lo-split': `${split}px`,
+    '--lo-dx': box ? `${split - box.left - box.width / 2}px` : '0px',
+  } : undefined;
   return (
-    <div className="lo" key={run.id} onClick={() => setRun(null)} role="status">
-      <div className="lo-door is-left" aria-hidden="true" />
+    <div className={`lo${split ? ' is-split' : ''}`} style={vars} key={run.id} onClick={() => setRun(null)} role="status">
+      <div className="lo-door is-left" aria-hidden="true">{split && <LoginBrand still />}</div>
       <div className="lo-door is-right" aria-hidden="true" />
       <div className="lo-seam" aria-hidden="true" />
-      <div className={`lo-stage${run.box ? '' : ' is-centered'}`} style={run.box || undefined}>
+      <div className={`lo-stage${box ? '' : ' is-centered'}`} style={box || undefined}>
         <div className="lo-card">
           <div className="lo-face is-front" aria-hidden="true">
             <span className="lo-logo">SB</span>
