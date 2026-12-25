@@ -3,6 +3,7 @@ import { StickyNote } from 'lucide-react';
 import DashSidebar from '@/layouts/sidebar/DashSidebar';
 import DashTopbar from '@/layouts/topbar/DashTopbar';
 import ListSkeleton from '@/components/ui/ListSkeleton';
+import DataTable, { Dash, DateCell, TagCell } from '@/components/ui/DataTable';
 import ListToolbar from '@/components/ui/ListToolbar';
 import NoResults from '@/components/ui/NoResults';
 import Pagination from '@/components/ui/Pagination';
@@ -101,20 +102,21 @@ function NoteModal({ note, onClose, onSave }) {
   );
 }
 
+/** Asks first; true when the note is gone. */
+const deleteNote = async (note) => {
+  if (!(await askConfirm({ title: 'Delete this note?', text: 'This cannot be undone.' }))) return false;
+  try { await notesAPI.delete(note.id); } catch (err) {
+    if (!isGone(err)) { toast(saveErrorText(err, 'delete')); return false; }
+  }
+  return true;
+};
+
 function ViewModal({ note, onClose, onEdit, onDelete }) {
   const [deleting, setDeleting] = useState(false);
 
   const handleDelete = async () => {
-    if (!(await askConfirm({ title: 'Delete this note?', text: 'This cannot be undone.' }))) return;
     setDeleting(true);
-    try {
-      await notesAPI.delete(note.id);
-      onDelete();
-    } catch (err) {
-      if (isGone(err)) { onDelete(); return; }
-      toast(saveErrorText(err, 'delete'));
-      setDeleting(false);
-    }
+    if (await deleteNote(note)) onDelete(); else setDeleting(false);
   };
 
   return (
@@ -175,9 +177,18 @@ export default function NotesPage() {
     text: (n) => `${n.title} ${n.content || ''} ${(n.tags || []).join(' ')}`,
     filters: { tag: (n, tag) => (n.tags || []).includes(tag) },
     sorts: [SORT_NEWEST, SORT_OLDEST, sortByText('title', 'Title A–Z')],
+    sizes: [10, 25, 50],
   });
   const tags = [...new Set(notes.flatMap((n) => n.tags || []))].sort();
   const download = () => exportCsv('notes', list.all, [['Title', (n) => n.title], ['Note', (n) => n.content], ['Tags', (n) => n.tags], ['Created', (n) => n.created_at]]);
+
+  const remove = async (note) => { if (await deleteNote(note)) setNotes((all) => all.filter((n) => n.id !== note.id)); };
+  const columns = [
+    { key: 'title', head: 'Title', width: '26%', cell: (n) => <button type="button" className="tbl-name" onClick={() => setViewing(n)}>{n.title}</button> },
+    { key: 'text', head: 'Note', cell: (n) => (n.content ? <div className="ws-clamp">{n.content.slice(0, 300)}</div> : <Dash />) },
+    { key: 'tags', head: 'Tags', width: '18%', cell: (n) => <TagCell tags={n.tags} /> },
+    { key: 'date', head: 'Created', width: 124, cell: (n) => <DateCell value={n.created_at} /> },
+  ];
 
   return (
     <div className="dash-layout">
@@ -191,29 +202,19 @@ export default function NotesPage() {
           ]} />}
 
           {loading ? (
-            <ListSkeleton cards rows={6} label="Loading notes" />
+            <ListSkeleton rows={6} label="Loading notes" />
           ) : error ? (
             <LoadError error={error} onRetry={load} what="your notes" />
           ) : list.all.length === 0 ? (
             <NoResults icon={StickyNote} list={list} title="No notes yet" text="Create your first note to get started." action={{ label: 'Create note', onClick: () => setShowNew(true) }} />
           ) : (
             <>
-            <div className="notes-grid">
-              {list.rows.map((note) => (
-                <div key={note.id} className="note-card" onClick={() => setViewing(note)}>
-                  <div className="note-title ws-cut">{note.title}</div>
-                  {note.content && (
-                    <div className="note-preview ws-clamp is-3">{note.content.slice(0, 700)}</div>
-                  )}
-                  {note.tags?.length > 0 && (
-                    <div className="note-tags">
-                      {note.tags.map((t) => <span key={t} className="note-tag">{t}</span>)}
-                    </div>
-                  )}
-                  <div className="note-date">{new Date(note.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
-                </div>
-              ))}
-            </div>
+            <DataTable label="Notes" list={list} columns={columns} onOpen={setViewing} actions={(n) => (
+              <>
+                <button type="button" className="ws-icon-btn" onClick={() => setEditing(n)} aria-label={`Edit ${n.title}`} title="Edit"><EditIcon /></button>
+                <button type="button" className="ws-icon-btn is-danger" onClick={() => remove(n)} aria-label={`Delete ${n.title}`} title="Delete"><TrashIcon /></button>
+              </>
+            )} />
             <Pagination page={list.page} pages={list.pages} total={list.all.length} pageSize={list.pageSize} onPage={list.setPage} sizes={list.sizes} onSize={list.setPageSize} />
             </>
           )}

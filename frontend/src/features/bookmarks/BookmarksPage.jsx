@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import DashSidebar from '@/layouts/sidebar/DashSidebar';
 import DashTopbar from '@/layouts/topbar/DashTopbar';
-import { Bookmark, ExternalLink, Trash2 } from 'lucide-react';
+import { Bookmark, ExternalLink, Pencil, Trash2 } from 'lucide-react';
 import ListSkeleton from '@/components/ui/ListSkeleton';
+import DataTable, { Dash, DateCell, TagCell } from '@/components/ui/DataTable';
 import ListToolbar from '@/components/ui/ListToolbar';
 import NoResults from '@/components/ui/NoResults';
 import Pagination from '@/components/ui/Pagination';
@@ -55,34 +56,23 @@ function Modal({ form, setForm, onSave, onClose, saving }) {
   );
 }
 
-function BookmarkCard({ bm, onEdit, onDelete }) {
-  const favicon = bm.favicon_url || `https://www.google.com/s2/favicons?domain=${new URL(bm.url).hostname}&sz=32`;
-  const domain = new URL(bm.url).hostname.replace('www.', '');
+/** The site of a bookmark, or null when its address is not a web link. */
+const siteOf = (bm) => {
+  try {
+    const { protocol, hostname } = new URL(bm.url);
+    return /^https?:$/.test(protocol) ? hostname : null;
+  } catch { return null; }
+};
+
+function BookmarkName({ bm }) {
+  const site = siteOf(bm);
+  if (!site) return <><span className="tbl-name">{bm.title || bm.url}</span><small>{bm.url}</small></>;
   return (
-    <div style={{
-      background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)',
-      padding: '1rem 1.125rem', display: 'flex', flexDirection: 'column', gap: '.625rem',
-      transition: 'border-color .15s',
-    }}>
-      <div style={{ display: 'flex', gap: '.625rem', alignItems: 'flex-start' }}>
-        <img src={favicon} alt="" width={20} height={20} style={{ borderRadius: 4, flexShrink: 0, marginTop: 2, objectFit: 'contain' }} onError={(e) => { e.target.style.display = 'none'; }} />
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <a href={bm.url} target="_blank" rel="noreferrer" style={{ fontWeight: 800, fontSize: '.9rem', color: 'var(--text)', textDecoration: 'none', display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            {bm.title || bm.url}
-          </a>
-          <div style={{ fontSize: '.72rem', color: 'var(--primary)', fontWeight: 600, marginTop: '.1rem' }}>{domain}</div>
-        </div>
-      </div>
-      {bm.description && <div className="ws-clamp" style={{ fontSize: '.78rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>{bm.description}</div>}
-      {bm.tags?.length > 0 && (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '.25rem' }}>
-          {bm.tags.map((t) => <span key={t} className="note-tag">{t}</span>)}
-        </div>
-      )}
-      <div className="ws-card-foot">
-        <a href={bm.url} target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm"><ExternalLink size={14} /> Open</a>
-        <button className="btn btn-ghost btn-sm" onClick={() => onEdit(bm)}>Edit</button>
-        <button className="btn btn-ghost btn-sm" onClick={() => onDelete(bm.id)} style={{ color: 'var(--error)' }} aria-label="Delete bookmark"><Trash2 size={15} /></button>
+    <div className="tbl-site">
+      <span aria-hidden="true"><img src={bm.favicon_url || `https://www.google.com/s2/favicons?domain=${site}&sz=32`} alt="" width={18} height={18} onError={(e) => { e.target.style.display = 'none'; }} /></span>
+      <div>
+        <a className="tbl-name" href={bm.url} target="_blank" rel="noreferrer">{bm.title || bm.url}</a>
+        <small>{site.replace(/^www\./, '')}</small>
       </div>
     </div>
   );
@@ -99,6 +89,7 @@ export default function BookmarksPage() {
     text: (b) => `${b.title || ''} ${b.url || ''} ${b.description || ''} ${(b.tags || []).join(' ')}`,
     filters: { tag: (b, tag) => (b.tags || []).includes(tag) },
     sorts: [SORT_NEWEST, SORT_OLDEST, sortByText('title')],
+    sizes: [10, 25, 50],
   });
   const download = () => exportCsv('bookmarks', list.all, [['Title', (b) => b.title], ['Link', (b) => b.url], ['Description', (b) => b.description], ['Tags', (b) => b.tags], ['Saved', (b) => b.created_at]]);
   const allTags = [...new Set(bookmarks.flatMap((b) => b.tags || []))].sort();
@@ -127,6 +118,13 @@ export default function BookmarksPage() {
     setBookmarks((prev) => prev.filter((x) => x.id !== id));
   };
 
+  const columns = [
+    { key: 'title', head: 'Title', width: '32%', cell: (b) => <BookmarkName bm={b} /> },
+    { key: 'text', head: 'Description', cell: (b) => (b.description ? <div className="ws-clamp">{b.description}</div> : <Dash />) },
+    { key: 'tags', head: 'Tags', width: '18%', cell: (b) => <TagCell tags={b.tags} /> },
+    { key: 'date', head: 'Added', width: 124, cell: (b) => <DateCell value={b.created_at} /> },
+  ];
+
   return (
     <div className="dash-layout">
       <DashSidebar active="bookmarks" />
@@ -139,19 +137,20 @@ export default function BookmarksPage() {
           ]} />}
 
           {loading ? (
-            <ListSkeleton cards rows={6} label="Loading bookmarks" />
+            <ListSkeleton rows={6} label="Loading bookmarks" />
           ) : error ? (
             <LoadError error={error} onRetry={reload} what="your bookmarks" />
           ) : list.all.length === 0 ? (
             <NoResults icon={Bookmark} list={list} title="No bookmarks yet" text="Save links you want to find again." action={{ label: 'Add bookmark', onClick: () => setForm({ ...EMPTY }) }} />
           ) : (
             <>
-            <div className="ws-card-grid">
-              {list.rows.map((bm) => {
-                try { return <BookmarkCard key={bm.id} bm={bm} onEdit={(b) => setForm({ ...b, tags: (b.tags || []).join(', ') })} onDelete={remove} />; }
-                catch { return null; }
-              })}
-            </div>
+            <DataTable label="Bookmarks" list={list} columns={columns} actions={(b) => (
+              <>
+                {siteOf(b) && <a className="ws-icon-btn" href={b.url} target="_blank" rel="noreferrer" aria-label={`Open ${b.title || b.url}`} title="Open"><ExternalLink size={16} /></a>}
+                <button type="button" className="ws-icon-btn" onClick={() => setForm({ ...b, tags: (b.tags || []).join(', ') })} aria-label={`Edit ${b.title || b.url}`} title="Edit"><Pencil size={15} /></button>
+                <button type="button" className="ws-icon-btn is-danger" onClick={() => remove(b.id)} aria-label={`Delete ${b.title || b.url}`} title="Delete"><Trash2 size={16} /></button>
+              </>
+            )} />
             <Pagination page={list.page} pages={list.pages} total={list.all.length} pageSize={list.pageSize} onPage={list.setPage} sizes={list.sizes} onSize={list.setPageSize} />
             </>
           )}
