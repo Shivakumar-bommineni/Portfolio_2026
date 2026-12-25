@@ -177,29 +177,11 @@ async function unregisterPushToken(req, res) {
 // GET /api/notifications/settings
 async function getSettings(req, res) {
   try {
-    const userId = req.user.id || req.user.userId;
     const { rows } = await pool.query(
-      'SELECT * FROM user_notification_settings WHERE user_id = $1',
-      [userId]
+      'SELECT message_alerts, security_alerts FROM user_notification_settings WHERE user_id = $1',
+      [req.user.userId]
     );
-
-    if (rows.length === 0) {
-      // Default settings
-      return res.json({
-        success: true,
-        data: {
-          training_assigned: true,
-          training_completed: true,
-          deadline_reminders: true,
-          weekly_summary: false,
-          compliance_alerts: true,
-          system_updates: false,
-          security_alerts: true,
-        },
-      });
-    }
-
-    res.json({ success: true, data: rows[0] });
+    res.json({ success: true, data: { message_alerts: rows[0]?.message_alerts !== false, security_alerts: rows[0]?.security_alerts !== false } });
   } catch (error) {
     console.error('getSettings error:', error);
     res.status(500).json({ success: false, message: 'Failed to fetch settings' });
@@ -209,53 +191,17 @@ async function getSettings(req, res) {
 // PUT /api/notifications/settings
 async function updateSettings(req, res) {
   try {
-    const userId = req.user.id || req.user.userId;
-    const {
-      training_assigned = true,
-      training_completed = true,
-      deadline_reminders = true,
-      weekly_summary = false,
-      compliance_alerts = true,
-      system_updates = false,
-      security_alerts = true,
-    } = req.body;
-
-    const query = `
-      INSERT INTO user_notification_settings (
-        user_id,
-        training_assigned,
-        training_completed,
-        deadline_reminders,
-        weekly_summary,
-        compliance_alerts,
-        system_updates,
-        security_alerts,
-        updated_at
-      )
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW())
-      ON CONFLICT (user_id) DO UPDATE SET
-        training_assigned = EXCLUDED.training_assigned,
-        training_completed = EXCLUDED.training_completed,
-        deadline_reminders = EXCLUDED.deadline_reminders,
-        weekly_summary = EXCLUDED.weekly_summary,
-        compliance_alerts = EXCLUDED.compliance_alerts,
-        system_updates = EXCLUDED.system_updates,
-        security_alerts = EXCLUDED.security_alerts,
-        updated_at = NOW()
-      RETURNING *;
-    `;
-
-    const { rows } = await pool.query(query, [
-      userId,
-      training_assigned,
-      training_completed,
-      deadline_reminders,
-      weekly_summary,
-      compliance_alerts,
-      system_updates,
-      security_alerts,
-    ]);
-
+    const { message_alerts: messages = true, security_alerts: security = true } = req.body;
+    if (typeof messages !== 'boolean' || typeof security !== 'boolean') {
+      return res.status(400).json({ success: false, message: 'Settings must be on or off' });
+    }
+    const { rows } = await pool.query(
+      `INSERT INTO user_notification_settings (user_id, message_alerts, security_alerts, updated_at)
+       VALUES ($1, $2, $3, NOW())
+       ON CONFLICT (user_id) DO UPDATE SET message_alerts = $2, security_alerts = $3, updated_at = NOW()
+       RETURNING message_alerts, security_alerts`,
+      [req.user.userId, messages, security]
+    );
     res.json({ success: true, data: rows[0] });
   } catch (error) {
     console.error('updateSettings error:', error);
@@ -283,6 +229,7 @@ async function sendTestNotification(req, res) {
       performedBy: 'system',
       sourceType: 'auth.security',
       metadata,
+      always: true,
     });
 
     res.status(201).json({ success: true, data: notification });

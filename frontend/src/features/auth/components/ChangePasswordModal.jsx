@@ -53,8 +53,9 @@ export default function ChangePasswordModal({ onClose }) {
     }
   };
 
+  // Only its buttons close this form: a click outside must not throw away what was typed
   return (
-    <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && onClose()} style={{ zIndex: 1000 }}>
+    <div className="modal-overlay" style={{ zIndex: 1000 }}>
       <div className="modal" style={{ maxWidth: 440, borderRadius: 20, padding: '1.75rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '.6rem' }}>

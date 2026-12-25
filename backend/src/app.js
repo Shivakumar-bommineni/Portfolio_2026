@@ -6,7 +6,6 @@ const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
-const rateLimit = require('express-rate-limit');
 const authRoutes = require('./routes/authRoutes');
 const superAdminRoutes = require('./routes/superAdminRoutes');
 const adminRoutes = require('./routes/adminRoutes');
@@ -25,6 +24,7 @@ const notificationRoutes = require('./routes/notificationRoutes');
 const { initSocket } = require('./services/socketService');
 const { errorHandler } = require('./middleware/errorHandler');
 const { activityLog } = require('./middleware/activityLog');
+const { apiLimiter } = require('./middleware/rateLimiter');
 
 const app = express();
 const server = http.createServer(app);
@@ -80,16 +80,13 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization'],
 }));
 
-app.use(rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 300,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { success: false, message: 'Too many requests. Please try again later.' },
-}));
+app.use(apiLimiter);
 
-// Larger JSON bodies only for the routes that store documents (portfolio / resume) and chat
-app.use(['/api/portfolio', '/api/resume'], express.json({ limit: '300kb' }));
+// Larger JSON bodies only for the routes that store the owner's own texts, and chat
+app.use(
+  ['portfolio', 'resume', 'notes', 'interview', 'learning', 'todos', 'bookmarks', 'projects'].map((r) => `/api/${r}`),
+  express.json({ limit: '300kb' })
+);
 app.use('/api/chat', express.json({ limit: '50kb' }));
 app.use(express.json({ limit: '10kb' }));
 app.use(express.urlencoded({ extended: false, limit: '10kb' }));

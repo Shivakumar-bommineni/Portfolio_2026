@@ -26,23 +26,9 @@ const TABS = [
 const PAGE_SIZE = 20;
 const TYPES = [['Message', 'Messages'], ['Security', 'Security'], ['Approval', 'Approvals'], ['Warning', 'Warnings'], ['Info', 'General']];
 
-const PREF_GROUPS = [
-  {
-    category: 'Activity & Modules',
-    items: [
-      { id: 'training_assigned', label: 'Training Assigned', desc: 'When a new curriculum or resource is assigned' },
-      { id: 'training_completed', label: 'Training Completed', desc: 'When milestones or resources are finished' },
-      { id: 'deadline_reminders', label: 'Deadline Reminders', desc: 'Reminders 3 days prior to due dates' },
-    ],
-  },
-  {
-    category: 'System & Security',
-    items: [
-      { id: 'security_alerts', label: 'Security & MDM Alerts', desc: 'Unrecognized logins, multi-tab locks, or suspicious activity' },
-      { id: 'compliance_alerts', label: 'Compliance & Project Alerts', desc: 'Payment milestones and deadline thresholds' },
-      { id: 'system_updates', label: 'System Updates', desc: 'Release notices and major feature enhancements' },
-    ],
-  },
+const PREFS = [
+  { id: 'message_alerts', label: 'New messages', desc: 'When someone writes to you from your portfolio. The message is always in your inbox, also when this is off.' },
+  { id: 'security_alerts', label: 'Sign-ins and security', desc: 'When your account is opened on a device or your password changes. The Activity Log always records it.' },
 ];
 
 export default function NotificationsPage() {
@@ -57,15 +43,7 @@ export default function NotificationsPage() {
     [list.queryKey, activeTab, newest],
   );
   const [sendingTest, setSendingTest] = useState(false);
-  const [prefs, setPrefs] = useState({
-    training_assigned: true,
-    training_completed: true,
-    deadline_reminders: true,
-    weekly_summary: false,
-    compliance_alerts: true,
-    system_updates: false,
-    security_alerts: true,
-  });
+  const [prefs, setPrefs] = useState({ message_alerts: true, security_alerts: true });
   const [savingPrefs, setSavingPrefs] = useState(false);
   const [savedMessage, setSavedMessage] = useState('');
   const navigate = useNavigate();
@@ -164,17 +142,15 @@ export default function NotificationsPage() {
           {activeTab === 'settings' ? (
             <div className="ws-box ntf-prefs">
               {prefsError && <LoadError compact error={prefsError} onRetry={reloadPrefs} what="your saved preferences" />}
-              {PREF_GROUPS.map((group) => (
-                <section key={group.category}>
-                  <h3 className="ws-group-head">{group.category}</h3>
-                  {group.items.map((item) => (
-                    <label key={item.id} className="ntf-pref">
-                      <span><b>{item.label}</b><small>{item.desc}</small></span>
-                      <input type="checkbox" role="switch" className="ws-switch" checked={Boolean(prefs[item.id])} onChange={() => togglePref(item.id)} />
-                    </label>
-                  ))}
-                </section>
-              ))}
+              <section>
+                <h3 className="ws-group-head">Tell me about</h3>
+                {PREFS.map((item) => (
+                  <label key={item.id} className="ntf-pref">
+                    <span><b>{item.label}</b><small>{item.desc}</small></span>
+                    <input type="checkbox" role="switch" className="ws-switch" checked={Boolean(prefs[item.id])} onChange={() => togglePref(item.id)} disabled={prefsLoading || Boolean(prefsError)} />
+                  </label>
+                ))}
+              </section>
               <div className="ntf-prefs-foot">
                 <button type="button" className="btn btn-primary btn-sm" onClick={handleSavePreferences} disabled={savingPrefs || prefsLoading || Boolean(prefsError)}>
                   {savingPrefs ? 'Saving…' : 'Save preferences'}

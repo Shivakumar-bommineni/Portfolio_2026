@@ -1,3 +1,5 @@
+const { visitorIp } = require('../utils/visitorIp');
+
 const requireRole = (...roles) => (req, res, next) => {
   if (!req.user || !roles.includes(req.user.role)) {
     return res.status(403).json({ success: false, message: 'Access denied: insufficient permissions' });
@@ -19,7 +21,7 @@ const auditLog = async (req, action, targetId = null, targetType = null, details
         targetId,
         targetType,
         JSON.stringify({ device: String(req.headers['user-agent'] || '').slice(0, 255), ...details }),
-        req.ip,
+        visitorIp(req),
       ]
     );
   } catch (err) {

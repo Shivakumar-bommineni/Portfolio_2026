@@ -1,14 +1,15 @@
 import React from 'react';
 import Field from '../components/Field';
+import TagsInput from '../components/TagsInput';
 import { PlusIcon, TrashIcon } from '../components/EditorIcons';
 
 export default function ProjectsTab({ data, onChange }) {
   const add = () => onChange([...data, { num: String(data.length + 1).padStart(2, '0'), title: '', company: '', desc: '', points: [], tags: [], github: '', live: '' }]);
   const remove = (i) => onChange(data.filter((_, j) => j !== i).map((p, j) => ({ ...p, num: String(j + 1).padStart(2, '0') })));
   const setP = (i, k) => (e) => { const updated = [...data]; updated[i] = { ...updated[i], [k]: e.target.value }; onChange(updated); };
-  const setTags = (i) => (e) => {
+  const setTags = (i) => (tags) => {
     const updated = [...data];
-    updated[i] = { ...updated[i], tags: e.target.value.split(',').map((t) => t.trim()).filter(Boolean) };
+    updated[i] = { ...updated[i], tags };
     onChange(updated);
   };
 
@@ -27,7 +28,7 @@ export default function ProjectsTab({ data, onChange }) {
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '.75rem', marginBottom: '.75rem' }}>
             <Field label="Project Title"><input className="form-input" value={p.title} onChange={setP(i, 'title')} placeholder="Real-Time Chat App" /></Field>
-            <Field label="Tags (comma-separated)"><input className="form-input" value={p.tags?.join(', ')} onChange={setTags(i)} placeholder="React, Node.js, Socket.io" /></Field>
+            <Field label="Tags (comma-separated)"><TagsInput value={p.tags} onChange={setTags(i)} placeholder="React, Node.js, Socket.io" /></Field>
             <Field label="Company" hint="Also shows the project on this job in Work History"><input className="form-input" value={p.company || ''} onChange={setP(i, 'company')} placeholder="CHRP-INDIA" /></Field>
             <Field label="GitHub URL"><input className="form-input" value={p.github} onChange={setP(i, 'github')} placeholder="https://github.com/..." type="url" /></Field>
             <Field label="Live Demo URL"><input className="form-input" value={p.live} onChange={setP(i, 'live')} placeholder="https://..." type="url" /></Field>

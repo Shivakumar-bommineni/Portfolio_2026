@@ -1,33 +1,65 @@
 const rateLimit = require('express-rate-limit');
+const { visitorIp } = require('../utils/visitorIp');
+const { readKnownDevice } = require('../utils/jwtHelper');
 
+const MINUTE = 60 * 1000;
 const makeMsg = (msg) => ({ success: false, message: msg });
 
+/**
+ * One limit per visitor plus a much higher one for everybody together: the visitor's address can be faked,
+ * the total cannot.
+ */
+const visitorAndTotal = ({ windowMs, perVisitor, total, message }) => [
+  rateLimit({ windowMs, max: total, keyGenerator: () => 'all', standardHeaders: false, legacyHeaders: false, message }),
+  rateLimit({ windowMs, max: perVisitor, keyGenerator: visitorIp, standardHeaders: true, legacyHeaders: false, message }),
+];
+
+const apiLimiter = visitorAndTotal({
+  windowMs: 15 * MINUTE, perVisitor: 300, total: 3000,
+  message: makeMsg('Too many requests. Please try again later.'),
+});
+
+const contactLimiter = visitorAndTotal({
+  windowMs: 60 * MINUTE, perVisitor: 5, total: 40,
+  message: makeMsg('Too many messages sent. Please try again later.'),
+});
+
+const chatLimiter = visitorAndTotal({
+  windowMs: MINUTE, perVisitor: 15, total: 120,
+  message: { error: 'Too many messages. Please wait a moment before trying again.' },
+});
+
 const otpLimiter = rateLimit({
-  windowMs: 10 * 60 * 1000,
+  windowMs: 10 * MINUTE,
   max: 3,
-  keyGenerator: (req) => `${req.ip}|${req.body?.phone || ''}`,
+  keyGenerator: (req) => `${visitorIp(req)}|${req.body?.phone || ''}`,
   message: makeMsg('Too many OTP requests. Please wait 10 minutes.'),
 });
 
 const loginLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
+  windowMs: 15 * MINUTE,
   max: 10,
-  // IP + identifier: an attacker elsewhere cannot lock a victim out
-  keyGenerator: (req) => `${req.ip}|${req.body?.identifier || req.body?.phone || ''}`,
+  // The owner's own browser has its own count, so attempts made elsewhere cannot use it up
+  keyGenerator: (req) => {
+    const device = readKnownDevice(req);
+    if (device) return `device|${device.jti}`;
+    return `${visitorIp(req)}|${String(req.body?.identifier || req.body?.phone || '').trim().toLowerCase()}`;
+  },
   message: makeMsg('Too many login attempts. Please try again in 15 minutes.'),
 });
 
 const refreshLimiter = rateLimit({
-  windowMs: 60 * 1000,
+  windowMs: MINUTE,
   max: 10,
+  keyGenerator: visitorIp,
   message: makeMsg('Too many token refresh requests.'),
 });
 
 const resetLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
+  windowMs: 15 * MINUTE,
   max: 5,
-  keyGenerator: (req) => `${req.ip}|${req.body?.phone || ''}`,
+  keyGenerator: (req) => `${visitorIp(req)}|${req.body?.phone || ''}`,
   message: makeMsg('Too many reset attempts. Please try again later.'),
 });
 
-module.exports = { resetLimiter, otpLimiter, loginLimiter, refreshLimiter };
+module.exports = { apiLimiter, contactLimiter, chatLimiter, resetLimiter, otpLimiter, loginLimiter, refreshLimiter };

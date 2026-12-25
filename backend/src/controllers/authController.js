@@ -9,6 +9,8 @@ const {
   verifySessionSelectionToken,
   setCookies,
   clearCookies,
+  readKnownDevice,
+  rememberDevice,
 } = require('../utils/jwtHelper');
 const { generateOTP, hashOTP, verifyOTP } = require('../utils/otpGenerator');
 const { sendOTPSMS } = require('../services/smsService');
@@ -16,6 +18,7 @@ const { createAndSendNotification } = require('../services/notificationService')
 const { openSession, endSessions, getSessionState } = require('../services/sessionService');
 const { auditLog } = require('../middleware/requireRole');
 const { verifyAccessToken } = require('../utils/jwtHelper');
+const { visitorIp } = require('../utils/visitorIp');
 
 const MAX_LOGIN_ATTEMPTS = 5;
 const LOCK_DURATION_MS = 30 * 60 * 1000;    // 30 minutes
@@ -25,8 +28,7 @@ const REFRESH_EXPIRY_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 const MAX_ACTIVE_SESSIONS = 1;
 
 function resolveClientLocationAndIp(req, clientProvidedLocation) {
-  // req.ip honours 'trust proxy' (1 hop) and cannot be spoofed via a client-supplied X-Forwarded-For
-  const ipAddress = req.ip || req.socket?.remoteAddress || '127.0.0.1';
+  const ipAddress = visitorIp(req);
 
   const vercelCity = req.headers['x-vercel-ip-city'];
   const vercelRegion = req.headers['x-vercel-ip-country-region'];
@@ -51,7 +53,7 @@ function resolveClientLocationAndIp(req, clientProvidedLocation) {
 
 /** Device details for a new session, cut to the column sizes. */
 function sessionDetails(req, { deviceId, deviceInfo, location }) {
-  const fallbackId = crypto.createHash('md5').update(`${req.ip}_${req.headers['user-agent']}`).digest('hex');
+  const fallbackId = crypto.createHash('md5').update(`${visitorIp(req)}_${req.headers['user-agent']}`).digest('hex');
   const { ipAddress, location: place } = resolveClientLocationAndIp(req, location);
   return {
     deviceId: String(deviceId || fallbackId).slice(0, 255),
@@ -199,12 +201,21 @@ const login = async (req, res) => {
 
     const user = result.rows[0];
 
-    if (user.locked_until && new Date(user.locked_until) > new Date()) {
+    // The lock is for strangers. A browser the owner signed in with before may still try, with its own limit
+    // (loginLimiter), so nobody can lock the owner out by typing wrong passwords.
+    const knownDevice = readKnownDevice(req)?.userId === user.id;
+    const locked = Boolean(user.locked_until) && new Date(user.locked_until) > new Date();
+
+    if (locked && !knownDevice) {
       const mins = Math.ceil((new Date(user.locked_until) - Date.now()) / 60000);
       return res.status(423).json({ success: false, message: `Account locked. Try again in ${mins} minute(s).` });
     }
 
     if (!(await bcrypt.compare(password, user.password_hash))) {
+      if (knownDevice) {
+        await logAuth(req, user, 'LOGIN_FAILED', { reason: 'wrong password' });
+        return res.status(401).json({ success: false, message: 'Invalid email or password' });
+      }
       // locked_until still set here means the lock has expired, so start counting again
       const attempts = (user.locked_until ? 0 : user.failed_login_attempts) + 1;
       const isLocked = attempts >= MAX_LOGIN_ATTEMPTS;
@@ -219,10 +230,13 @@ const login = async (req, res) => {
       return res.status(isLocked ? 423 : 401).json({ success: false, message: msg });
     }
 
-    await query(
-      'UPDATE users SET failed_login_attempts=0, locked_until=NULL, updated_at=NOW() WHERE id=$1',
-      [user.id]
-    );
+    if (!locked) { // while someone is guessing, the lock stays on for everybody else
+      await query(
+        'UPDATE users SET failed_login_attempts=0, locked_until=NULL, updated_at=NOW() WHERE id=$1',
+        [user.id]
+      );
+    }
+    if (!knownDevice) rememberDevice(res, user.id);
 
     // ── One device at a time ──────────────────────────────────────
     const details = sessionDetails(req, { deviceId, deviceInfo, location });

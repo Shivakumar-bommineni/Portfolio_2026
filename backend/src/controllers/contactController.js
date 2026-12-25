@@ -1,4 +1,5 @@
 const { query } = require('../config/database');
+const { visitorIp } = require('../utils/visitorIp');
 const { createAndSendNotification } = require('../services/notificationService');
 const { deliverByEmail } = require('./messageController');
 
@@ -40,7 +41,7 @@ exports.send = async (req, res) => {
     // Saved first, so nothing is lost when email is down
     const { rows } = await query(
       'INSERT INTO contact_messages (name, email, message, ip_address) VALUES ($1, $2, $3, $4) RETURNING *',
-      [name, email, message, String(req.ip || '').slice(0, 50)]
+      [name, email, message, visitorIp(req)]
     );
     res.json(SENT);
     tellOwner(rows[0]).catch((err) => console.error('Contact follow-up error:', err.message));

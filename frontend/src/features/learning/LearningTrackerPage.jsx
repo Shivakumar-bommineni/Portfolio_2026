@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ink } from '@/utils/accentTextColor';
 import DashSidebar from '@/layouts/sidebar/DashSidebar';
 import DashTopbar from '@/layouts/topbar/DashTopbar';
@@ -31,9 +31,10 @@ const EMPTY = { name: '', type: 'course', url: '', total_units: '', completed_un
 
 function Modal({ form, setForm, onSave, onClose, saving }) {
   const pct = form.total_units > 0 ? Math.min(100, Math.round((form.completed_units / form.total_units) * 100)) : 0;
+  // Only its buttons close this form: a click outside must not throw away what was typed
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 540 }}>
+    <div className="modal-overlay">
+      <div className="modal" style={{ maxWidth: 540 }}>
         <div style={{ fontWeight: 900, fontSize: '1.1rem', marginBottom: '1.5rem' }}>
           {form.id ? 'Edit Resource' : 'Add Learning Resource'}
         </div>
@@ -132,10 +133,23 @@ export default function LearningTrackerPage() {
     setResources((prev) => prev.filter((x) => x.id !== id));
   };
 
-  const quickProgress = async (res, delta) => {
-    const newCompleted = Math.max(0, Math.min(res.total_units || 999, (res.completed_units || 0) + delta));
-    const r = await learningAPI.update(res.id, { ...res, completed_units: newCompleted }).catch((err) => { toast(saveErrorText(err, 'update')); return null; });
-    if (r) setResources((prev) => prev.map((x) => x.id === res.id ? r.data.resource : x));
+  // + and − count at once on screen; the result is saved a moment after the last click
+  const latest = useRef([]);
+  latest.current = resources;
+  const timers = useRef({});
+  const queue = useRef(Promise.resolve()); // one save after the other, so an older number never wins
+  const quickProgress = (id, delta) => {
+    latest.current = latest.current.map((x) => (x.id === id
+      ? { ...x, completed_units: Math.max(0, Math.min(x.total_units || 9999, (x.completed_units || 0) + delta)) } : x));
+    setResources(latest.current);
+    clearTimeout(timers.current[id]);
+    timers.current[id] = setTimeout(() => {
+      queue.current = queue.current.then(async () => {
+        const item = latest.current.find((x) => x.id === id);
+        if (!item) return;
+        try { await learningAPI.update(id, item); } catch (err) { toast(saveErrorText(err, 'update')); reload(); }
+      });
+    }, 400);
   };
 
   const list = useListView(resources, {
@@ -217,9 +231,9 @@ export default function LearningTrackerPage() {
 
                     {/* Quick +/- */}
                     <div style={{ display: 'flex', gap: '.5rem', alignItems: 'center' }}>
-                      <button onClick={() => quickProgress(res, -1)} style={{ width: 28, height: 28, borderRadius: 7, border: '1.5px solid var(--border)', background: 'var(--surface-alt)', cursor: 'pointer', fontSize: '.9rem', fontWeight: 700, color: 'var(--text-sec)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>−</button>
+                      <button onClick={() => quickProgress(res.id, -1)} style={{ width: 28, height: 28, borderRadius: 7, border: '1.5px solid var(--border)', background: 'var(--surface-alt)', cursor: 'pointer', fontSize: '.9rem', fontWeight: 700, color: 'var(--text-sec)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>−</button>
                       <span style={{ fontSize: '.75rem', color: 'var(--text-muted)', flex: 1, textAlign: 'center' }}>Progress</span>
-                      <button onClick={() => quickProgress(res, 1)} style={{ width: 28, height: 28, borderRadius: 7, border: '1.5px solid var(--border)', background: 'var(--primary-lt)', cursor: 'pointer', fontSize: '.9rem', fontWeight: 700, color: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>+</button>
+                      <button onClick={() => quickProgress(res.id, 1)} style={{ width: 28, height: 28, borderRadius: 7, border: '1.5px solid var(--border)', background: 'var(--primary-lt)', cursor: 'pointer', fontSize: '.9rem', fontWeight: 700, color: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>+</button>
                     </div>
 
                     {res.notes && <div style={{ fontSize: '.78rem', color: 'var(--text-muted)', lineHeight: 1.5, background: 'var(--surface-alt)', borderRadius: 8, padding: '.5rem .75rem' }}><div className="ws-clamp">{res.notes}</div></div>}

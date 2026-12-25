@@ -2,6 +2,22 @@ const { pool } = require('../config/database');
 const { getIO } = require('./socketService');
 const { sendPushNotification } = require('./firebaseService');
 
+// The switch of each kind of notification (Notifications → Preferences). Other kinds are always sent.
+const SWITCH_OF = { Message: 'message_alerts', Security: 'security_alerts' };
+
+async function isSwitchedOff(userId, type) {
+  const column = SWITCH_OF[type];
+  if (!column) return false;
+  try {
+    const { rows } = await pool.query(`SELECT ${column} AS wanted FROM user_notification_settings WHERE user_id = $1`, [userId]);
+    return rows[0]?.wanted === false;
+  } catch (err) {
+    console.error('[NotificationService] settings not read, sending anyway:', err.message);
+    return false;
+  }
+}
+
+/** Returns the notification, or null when the user switched this kind off. `always` ignores the switch (the test button). */
 async function createAndSendNotification({
   userId,
   title,
@@ -11,10 +27,13 @@ async function createAndSendNotification({
   performedBy = 'system',
   sourceType = 'system.general',
   metadata = {},
+  always = false,
 }) {
   if (!userId) {
     throw new Error('userId is required to create a notification');
   }
+
+  if (!always && await isSwitchedOff(userId, type)) return null;
 
   // 1. Insert into Database
   const insertQuery = `

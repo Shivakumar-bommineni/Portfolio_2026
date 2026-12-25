@@ -271,6 +271,8 @@ const setup = async (closePool = false) => {
       );
     `);
 
+    await client.query(`ALTER TABLE user_notification_settings ADD COLUMN IF NOT EXISTS message_alerts BOOLEAN DEFAULT TRUE;`);
+
     // Messages from the public contact form
     await client.query(`
       CREATE TABLE IF NOT EXISTS contact_messages (

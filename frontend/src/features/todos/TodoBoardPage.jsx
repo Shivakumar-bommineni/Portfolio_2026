@@ -35,9 +35,10 @@ const dueTime = (t) => (t.due_date ? new Date(t.due_date).getTime() : Infinity);
 const EMPTY = { title: '', description: '', priority: 'medium', status: 'todo', due_date: '', tags: '' };
 
 function TaskModal({ form, setForm, onSave, onClose, saving }) {
+  // Only its buttons close this form: a click outside must not throw away what was typed
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 500 }}>
+    <div className="modal-overlay">
+      <div className="modal" style={{ maxWidth: 500 }}>
         <div style={{ fontWeight: 900, fontSize: '1.1rem', marginBottom: '1.5rem' }}>
           {form.id ? 'Edit Task' : 'Add Task'}
         </div>

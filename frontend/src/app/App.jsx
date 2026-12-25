@@ -10,6 +10,7 @@ import { SocketProvider } from '@/context/SocketProvider';
 import NotificationToast from '@/features/notifications/components/NotificationToast';
 import ForceLogoutListener from '@/features/auth/components/ForceLogoutListener';
 import AppRoutes from '@/routes/AppRoutes';
+import '@/utils/unsaved'; // must listen for Back before the router does
 import PwaInstallPrompt from '@/components/pwa/PwaInstallPrompt';
 
 // Only for the owner after login, so visitors never download it

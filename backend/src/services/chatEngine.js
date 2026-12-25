@@ -21,6 +21,9 @@ const tokenize = (text) =>
     .toLowerCase()
     .replace(/['’](s|m|re|ve|ll|d|t)\b/g, '') // "Shivakumar's" → "shivakumar"
     .replace(/\.js\b/g, '')
+    .replace(/\b(node|react|next|express|vue|angular|nest)\s?js\b/g, '$1') // "nodejs", "node js"
+    .replace(/\bpostgres\b/g, 'postgresql')
+    .replace(/\b(html|css)\d\b/g, '$1')
     .replace(/[^a-z0-9#+\s]/g, ' ')
     .split(/\s+/)
     .filter((w) => w && !STOP.has(w))
@@ -69,6 +72,35 @@ function search(docs, query, limit = 3) {
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score);
   return scored.slice(0, limit);
+}
+
+/* ── "does he know X?" ─────────────────────────────────────────────────── */
+const LEVELS = /^(beginner|intermediate|advanced|expert)$/i;
+// Words around a skill that ask nothing else: "is he good at …", "experience with …"
+const AROUND_SKILL = new Set(tokenize('have has had good great experience experienced work working worked use used using familiar skill skilled ' +
+  'proficient strong knowledge comfortable expertise expert professional level developer development code coding write into also well technology'));
+
+/** The skills named in the question, and whether it asks about anything else. */
+function findSkills(kb, query) {
+  const q = new Set(tokenize(query));
+  const found = [];
+  kb.skills.forEach((row) => row.value.split(/[,;](?![^(]*\))/).map((x) => x.trim()).filter(Boolean).forEach((name) => {
+    // "PostgreSQL (Npgsql)" and "Git/GitHub" can be asked for by either name
+    const words = name.split(/[()/,]/).map((x) => x.trim()).filter((x) => x && !LEVELS.test(x)).map(tokenize)
+      .filter((t) => t.length && t.every((w) => q.has(w)));
+    if (words.length) found.push({ name: name.replace(/\s*\((beginner|intermediate|advanced|expert)\)$/i, ''), label: row.label, tokens: words.flat() });
+  }));
+  const named = new Set(found.flatMap((f) => f.tokens));
+  return { found, onlySkills: [...q].every((w) => named.has(w) || AROUND_SKILL.has(w)) };
+}
+
+function skillAnswer(kb, docs, found) {
+  const tokens = new Set(found.flatMap((f) => f.tokens));
+  const names = [...new Map(found.map((f) => [f.name.toLowerCase(), `**${f.name}** (${f.label})`])).values()];
+  const usedIn = [...new Set(docs
+    .filter((d) => d.section === 'Project' && [...tokens].some((t) => d.tokens.has(t)))
+    .map((d) => cleanTitle(d.title)))].slice(0, 4);
+  return `Yes, ${kb.name} works with ${names.join(', ')}.${usedIn.length ? `\n\n**Used in:**\n${bullets(usedIn)}` : ''}`;
 }
 
 /* ── composed answers ──────────────────────────────────────────────────── */
@@ -145,6 +177,9 @@ function answer(kb, query) {
   const hits = search(docs, q, 3);
   const intent = INTENTS.find(([, re]) => re.test(q))?.[0];
 
+  const { found, onlySkills } = findSkills(kb, q);
+  if (found.length && onlySkills && !['projects', 'years', 'contact'].includes(intent)) return skillAnswer(kb, docs, found);
+
   // If an intent matched, but the question also carries a distinctive term that hits a doc, prefer detail.
   const specific = hits.length && hits[0].score >= 2.4;
   const generic = ['years', 'skills', 'projects', 'experience', 'about', 'greet', 'contact', 'availability'];
@@ -171,6 +206,8 @@ function answer(kb, query) {
     const out = intent === 'greet' ? GREETING(kb) : intent === 'years' ? years(kb) : A[intent === 'certs' ? 'certs' : intent](kb);
     if (out) return out;
   }
+  // Common skills appear everywhere, so they score low above; never deny one that is on the resume
+  if (found.length) return `${skillAnswer(kb, docs, found)}\n\nI couldn't find the rest of your question in his resume or portfolio.`;
   return FALLBACK(kb);
 }
 

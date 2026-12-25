@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import DashSidebar from '@/layouts/sidebar/DashSidebar';
 import DashTopbar from '@/layouts/topbar/DashTopbar';
 import { portfolioAPI } from '@/services/api';
 import useLoader from '@/hooks/useLoader';
+import useUnsavedChanges from '@/hooks/useUnsavedChanges';
 import LoadError from '@/components/feedback/LoadError';
 import { saveErrorText } from '@/utils/apiError';
 import { DEFAULT_CONFIG } from '@/features/portfolio/config/defaultPortfolio';
@@ -25,6 +26,7 @@ export default function PortfolioEditorPage() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
+  const [savedJson, setSavedJson] = useState('');
   const [updated, setUpdated] = useState(false); // newer built-in content was added to the saved one
 
   // If the saved portfolio can't be loaded, the editor stays closed: opening it with the
@@ -44,7 +46,11 @@ export default function PortfolioEditorPage() {
             }
           : JSON.parse(JSON.stringify(DEFAULT_CONFIG));
         setConfig(merged);
+        setSavedJson(JSON.stringify(merged));
   });
+
+  const dirty = useMemo(() => Boolean(config) && JSON.stringify(config) !== savedJson, [config, savedJson]);
+  useUnsavedChanges(dirty);
 
   const handleSave = async () => {
     if (!config) return;
@@ -53,6 +59,7 @@ export default function PortfolioEditorPage() {
     setSaved(false);
     try {
       await portfolioAPI.save(config);
+      setSavedJson(JSON.stringify(config));
       setSaved(true);
       setUpdated(false);
       setTimeout(() => setSaved(false), 3000);
@@ -91,7 +98,7 @@ export default function PortfolioEditorPage() {
     <div className="dash-layout">
       <DashSidebar active="portfolio-editor" />
       <div className="dash-main">
-        <DashTopbar wide title="Portfolio Editor" subtitle="Changes go live when you save">
+        <DashTopbar wide title="Portfolio Editor" subtitle={dirty ? <span style={{ color: 'var(--warn)' }}>● Unsaved changes</span> : 'Changes go live when you save'}>
           <a href="/" target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm"><EyeIcon /> Preview</a>
           <button className="btn btn-primary btn-sm" onClick={handleSave} disabled={saving}>
             {saving ? 'Saving…' : saved ? '✓ Saved!' : <><SaveIcon /> Save All</>}

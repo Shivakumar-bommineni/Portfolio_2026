@@ -4,6 +4,7 @@ import DashTopbar from '@/layouts/topbar/DashTopbar';
 import { Download, RotateCcw } from 'lucide-react';
 import { resumeAPI } from '@/services/api';
 import useLoader from '@/hooks/useLoader';
+import useUnsavedChanges from '@/hooks/useUnsavedChanges';
 import LoadError from '@/components/feedback/LoadError';
 import { saveErrorText } from '@/utils/apiError';
 import { DEFAULT_RESUME } from './config/defaultResume';
@@ -100,12 +101,7 @@ export default function ResumeBuilderPage() {
   }, [handleSave]);
 
   /* warn before leaving with unsaved edits */
-  useEffect(() => {
-    if (!dirty) return undefined;
-    const onUnload = (e) => { e.preventDefault(); e.returnValue = ''; };
-    window.addEventListener('beforeunload', onUnload);
-    return () => window.removeEventListener('beforeunload', onUnload);
-  }, [dirty]);
+  useUnsavedChanges(ready && dirty);
 
   /* fit A4 sheet to the available width + measure its height */
   useEffect(() => {

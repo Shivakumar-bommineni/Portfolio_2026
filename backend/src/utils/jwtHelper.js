@@ -27,12 +27,30 @@ const VERIFY_OPTIONS = { ...TOKEN_OPTIONS, algorithms: ['HS256'] };
 
 const verifyAccessToken = (token) => jwt.verify(token, process.env.JWT_ACCESS_SECRET, VERIFY_OPTIONS);
 
-const verifyRefreshToken = (token) => jwt.verify(token, process.env.JWT_REFRESH_SECRET, VERIFY_OPTIONS);
+const verifyRefreshToken = (token) => {
+  const decoded = jwt.verify(token, process.env.JWT_REFRESH_SECRET, VERIFY_OPTIONS);
+  if (decoded.purpose) throw new Error('Wrong token type');
+  return decoded;
+};
 
 const verifySessionSelectionToken = (token) => {
   const decoded = jwt.verify(token, process.env.JWT_ACCESS_SECRET, VERIFY_OPTIONS);
   if (decoded.purpose !== 'session_selection') throw new Error('Wrong token type');
   return decoded;
+};
+
+// Marks a browser the owner has signed in with. It gives no access: the password is still needed.
+const KNOWN_DEVICE_COOKIE = 'cp_known_device';
+const KNOWN_DEVICE_DAYS = 180;
+
+/** { userId, jti } of a browser that signed in before, or null. */
+const readKnownDevice = (req) => {
+  try {
+    const decoded = jwt.verify(req.cookies[KNOWN_DEVICE_COOKIE], process.env.JWT_REFRESH_SECRET, VERIFY_OPTIONS);
+    return decoded.purpose === 'known_device' ? decoded : null;
+  } catch {
+    return null;
+  }
 };
 
 const isProd = () => process.env.NODE_ENV === 'production';
@@ -74,6 +92,17 @@ const setCookies = (res, accessToken, refreshToken) => {
   });
 };
 
+const rememberDevice = (res, userId) => {
+  const token = jwt.sign({ userId, purpose: 'known_device' }, process.env.JWT_REFRESH_SECRET, {
+    ...TOKEN_OPTIONS, expiresIn: `${KNOWN_DEVICE_DAYS}d`, jwtid: crypto.randomUUID(),
+  });
+  res.cookie(KNOWN_DEVICE_COOKIE, token, {
+    httpOnly: true, secure: isProd(), sameSite: isProd() ? 'none' : 'lax', path: '/api/auth',
+    maxAge: KNOWN_DEVICE_DAYS * 24 * 60 * 60 * 1000,
+  });
+};
+
+// The known-device cookie stays: it only says that this browser has signed in before
 const clearCookies = (res) => {
   const base = { httpOnly: true, secure: isProd(), sameSite: isProd() ? 'none' : 'lax' };
   ['access_token', 'cp_access_token', 'cp_user'].forEach((name) => res.clearCookie(name, { ...base, path: '/' }));
@@ -90,5 +119,7 @@ module.exports = {
   verifyRefreshToken,
   verifySessionSelectionToken,
   setCookies,
+  readKnownDevice,
+  rememberDevice,
   clearCookies,
 };

@@ -70,8 +70,9 @@ function IQModal({ q, onClose, onSave }) {
     }
   };
 
+  // Only its buttons close this form: a click outside must not throw away what was typed
   return (
-    <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="modal-overlay">
       <div className="modal">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem' }}>
           <div className="modal-title" style={{ margin: 0 }}>{q ? 'Edit Question' : 'Add Interview Question'}</div>

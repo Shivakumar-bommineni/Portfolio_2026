@@ -18,9 +18,10 @@ import { isGone, saveErrorText } from '@/utils/apiError';
 const EMPTY = { url: '', title: '', description: '', tags: '' };
 
 function Modal({ form, setForm, onSave, onClose, saving }) {
+  // Only its buttons close this form: a click outside must not throw away what was typed
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 480 }}>
+    <div className="modal-overlay">
+      <div className="modal" style={{ maxWidth: 480 }}>
         <div style={{ fontWeight: 900, fontSize: '1.1rem', marginBottom: '1.5rem' }}>
           {form.id ? 'Edit Bookmark' : 'Add Bookmark'}
         </div>

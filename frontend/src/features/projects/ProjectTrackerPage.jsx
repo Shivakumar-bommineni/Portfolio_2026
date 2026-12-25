@@ -34,9 +34,10 @@ const PAY_META = {
 const EMPTY = { name: '', client: '', description: '', status: 'planning', start_date: '', end_date: '', rate: '', rate_type: 'fixed', payment_status: 'unpaid', total_amount: '', tech_stack: '' };
 
 function Modal({ form, setForm, onSave, onClose, saving }) {
+  // Only its buttons close this form: a click outside must not throw away what was typed
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 560 }}>
+    <div className="modal-overlay">
+      <div className="modal" style={{ maxWidth: 560 }}>
         <div style={{ fontWeight: 900, fontSize: '1.1rem', marginBottom: '1.5rem' }}>
           {form.id ? 'Edit Project' : 'Add Project'}
         </div>
