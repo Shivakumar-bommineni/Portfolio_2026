@@ -148,3 +148,23 @@ html[data-dash-collapsed] .dash-collapse-btn { order: 0; }
 .dsh-foot strong { display: block; font-size: .95rem; color: var(--text); }
 .dsh-foot .btn { flex: none; }
 @media (max-width: 560px) { .dsh-foot { flex-wrap: wrap; } .dsh-foot .btn { width: 100%; } }
+
+/* Sidebar modules: a heading that opens to show its pages */
+.dash-module { display: flex; flex-direction: column; width: 100%; }
+.dash-nav > * { flex-shrink: 0; }
+.dash-module-head.here { color: var(--text); font-weight: 800; }
+.dash-module-head.here .dash-nav-icon { color: var(--primary); }
+.dash-module-head .dash-chevron { flex-shrink: 0; opacity: .6; transition: transform .3s cubic-bezier(.16,1,.3,1); }
+.dash-module-head.shut .dash-chevron { transform: rotate(-90deg); }
+/* Pages of a closed module are out of the keyboard order too */
+.dash-group-inner { visibility: visible; transition: visibility .32s; }
+.dash-group.shut > .dash-group-inner { visibility: hidden; }
+.dash-sub { margin-left: 1.55rem; padding-left: .45rem; border-left: 1px solid var(--border); }
+.dash-sub .dash-nav-icon { width: 24px; height: 24px; }
+/* Narrow rail: no headings, every page as an icon */
+@media (min-width: 901px) {
+  html[data-dash-collapsed] .dash-module { align-items: center; }
+  html[data-dash-collapsed] .dash-module-head { display: none; }
+  html[data-dash-collapsed] .dash-group.shut > .dash-group-inner { visibility: visible; }
+  html[data-dash-collapsed] .dash-sub { margin-left: 0; padding-left: 0; border-left: 0; }
+}

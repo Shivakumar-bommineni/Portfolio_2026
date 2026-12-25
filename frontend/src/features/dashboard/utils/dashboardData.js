@@ -1,5 +1,5 @@
 import api from '@/services/httpClient';
-import { bookmarkAPI, interviewAPI, learningAPI, notesAPI, portfolioAPI, projectAPI, todoAPI } from '@/services/api';
+import { bookmarkAPI, interviewAPI, learningAPI, notesAPI, portfolioAPI, prepAPI, projectAPI, todoAPI } from '@/services/api';
 
 /** What the dashboard reads: name → [request, how to get the list out of the answer]. */
 const SOURCES = {
@@ -10,6 +10,7 @@ const SOURCES = {
   bookmarks: [() => bookmarkAPI.getAll(), (d) => d.bookmarks],
   projects: [() => projectAPI.getAll(), (d) => d.projects],
   portfolio: [() => portfolioAPI.get(), (d) => (d.config || d.portfolio)?.projects],
+  prep: [() => prepAPI.get(), (d) => d],
 };
 
 export const EMPTY_DATA = Object.fromEntries(Object.keys(SOURCES).map((k) => [k, []]));

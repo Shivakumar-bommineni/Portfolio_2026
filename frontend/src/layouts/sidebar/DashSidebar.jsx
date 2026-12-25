@@ -5,7 +5,14 @@ import { useNotifications } from '@/context/NotificationContext';
 import useUnreadMessages from '@/features/messages/useUnreadMessages';
 import useSignOut from '@/hooks/useSignOut';
 import useCardSpotlight from '@/hooks/useCardSpotlight';
-import { DEV_LINKS, visibleNavItems } from './sidebarLinks';
+import { DEV_LINKS, groupNavItems, visibleNavItems } from './sidebarLinks';
+
+const OPEN_KEY = 'dashSidebarModules';
+const readOpen = () => {
+  try { return JSON.parse(localStorage.getItem(OPEN_KEY)) || {}; } catch { return {}; }
+};
+const badge = (n) => <span className="dash-nav-count">{n > 99 ? '99+' : n}</span>;
+const chevron = <svg className="dash-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9"/></svg>;
 
 /** Left menu shared by every workspace page. `active` is the key of the current page in sidebarLinks.jsx. */
 export default function DashSidebar({ active }) {
@@ -23,8 +30,17 @@ export default function DashSidebar({ active }) {
     localStorage.setItem('dashSidebarCollapsed', collapsed ? '1' : '0');
     return () => document.documentElement.removeAttribute('data-dash-collapsed');
   }, [collapsed]);
-  const [shut, setShut] = useState({});
-  const flip = (k) => setShut((o) => ({ ...o, [k]: !o[k] }));
+  const { single, modules } = groupNavItems(visibleNavItems(user));
+  // Modules start closed and remember what was opened. The one holding the current page is opened on arrival.
+  const [open, setOpen] = useState(() => {
+    const current = modules.find((m) => m.items.some((i) => i.key === active));
+    return current ? { ...readOpen(), [current.key]: true } : readOpen();
+  });
+  // Only clicks are remembered, not the automatic opening above
+  const toggle = (k, isOpen) => {
+    setOpen((o) => ({ ...o, [k]: !isOpen }));
+    localStorage.setItem(OPEN_KEY, JSON.stringify({ ...readOpen(), [k]: !isOpen }));
+  };
 
   const handleLogout = () => { setMobileOpen(false); signOut(); };
 
@@ -32,6 +48,20 @@ export default function DashSidebar({ active }) {
     setMobileOpen(false);
     navigate(to);
   };
+
+  const navItem = (item) => (
+    <button
+      key={item.key}
+      title={item.label}
+      className={`dash-nav-item ${active === item.key ? 'active' : ''}`}
+      aria-current={active === item.key ? 'page' : undefined}
+      onClick={() => handleNav(item.to)}
+    >
+      <span className="dash-nav-icon">{item.icon}</span>
+      <span className="dash-nav-text">{item.label}</span>
+      {counts[item.key] > 0 ? badge(counts[item.key]) : active === item.key && <span className="dash-nav-pip" />}
+    </button>
+  );
 
   return (
     <>
@@ -100,29 +130,31 @@ export default function DashSidebar({ active }) {
 
         {/* Nav */}
         <nav className="dash-nav">
-          <button type="button" className={`dash-nav-label dash-group-head${shut.main ? ' shut' : ''}`} onClick={() => flip('main')} aria-expanded={!shut.main}>
-            <span>Main Menu</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-          </button>
-          <div className={`dash-group${shut.main ? ' shut' : ''}`}><div className="dash-group-inner">
-          {visibleNavItems(user).map((item) => (
-            <button
-              key={item.key}
-              title={item.label}
-              className={`dash-nav-item ${active === item.key ? 'active' : ''}`}
-              aria-current={active === item.key ? 'page' : undefined}
-              onClick={() => handleNav(item.to)}
-            >
-              <span className="dash-nav-icon">{item.icon}</span>
-              <span className="dash-nav-text">{item.label}</span>
-              {counts[item.key] > 0 ? <span className="dash-nav-count">{counts[item.key] > 99 ? '99+' : counts[item.key]}</span> : active === item.key && <span className="dash-nav-pip" />}
-            </button>
-          ))}
-          </div></div>
+          {single.map(navItem)}
 
-          <button type="button" className={`dash-nav-label dash-group-head${shut.links ? ' shut' : ''}`} onClick={() => flip('links')} aria-expanded={!shut.links}>
-            <span>Quick Links</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          {modules.map((m) => {
+            const isOpen = Boolean(open[m.key]);
+            const waiting = m.items.reduce((n, i) => n + (counts[i.key] || 0), 0);
+            const here = m.items.some((i) => i.key === active);
+            return (
+              <div key={m.key} className="dash-module">
+                <button type="button" className={`dash-nav-item dash-module-head${isOpen ? '' : ' shut'}${here ? ' here' : ''}`} onClick={() => toggle(m.key, isOpen)} aria-expanded={isOpen}>
+                  <span className="dash-nav-icon">{m.icon}</span>
+                  <span className="dash-nav-text">{m.label}</span>
+                  {!isOpen && waiting > 0 && badge(waiting)}
+                  {chevron}
+                </button>
+                <div className={`dash-group${isOpen ? '' : ' shut'}`}><div className="dash-group-inner dash-sub">
+                  {m.items.map(navItem)}
+                </div></div>
+              </div>
+            );
+          })}
+
+          <button type="button" className={`dash-nav-label dash-group-head${open.links === false ? ' shut' : ''}`} onClick={() => toggle('links', open.links !== false)} aria-expanded={open.links !== false}>
+            <span>Quick Links</span><svg className="dash-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
-          <div className={`dash-group${shut.links ? ' shut' : ''}`}><div className="dash-group-inner">
+          <div className={`dash-group${open.links === false ? ' shut' : ''}`}><div className="dash-group-inner">
           {DEV_LINKS.map((r) => (
             <a
               key={r.label}

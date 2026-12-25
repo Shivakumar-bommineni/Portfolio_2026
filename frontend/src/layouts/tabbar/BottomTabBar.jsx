@@ -8,7 +8,7 @@ import useMediaQuery, { PHONE } from '@/hooks/useMediaQuery';
 import useUnreadMessages from '@/features/messages/useUnreadMessages';
 import useSignOut from '@/hooks/useSignOut';
 import Sheet from '@/components/ui/Sheet';
-import { DEV_LINKS, visibleNavItems } from '../sidebar/sidebarLinks';
+import { DEV_LINKS, groupNavItems, visibleNavItems } from '../sidebar/sidebarLinks';
 
 const TAB_COUNT = 4; // plus "More"
 const TYPING = 'input:not([type="checkbox"]):not([type="radio"]):not([type="color"]), textarea, select';
@@ -33,6 +33,8 @@ function Bar({ items, pathname, user }) {
 
   const tabs = [...items.filter((i) => i.tab), ...items.filter((i) => !i.tab)].slice(0, TAB_COUNT);
   const rest = items.filter((i) => !tabs.includes(i));
+  const { single, modules } = groupNavItems(rest);
+  const groups = [...(single.length ? [{ key: 'single', items: single }] : []), ...modules];
   const at = tabs.findIndex((t) => t.to === pathname);
   const current = at === -1 ? TAB_COUNT : at;
   const counts = { messages: unreadMessages, notifications: unreadCount };
@@ -73,14 +75,19 @@ function Bar({ items, pathname, user }) {
       </nav>
 
       <Sheet open={more} onClose={() => setMore(false)} title="More">
-        <div className="ws-more-grid">
-          {rest.map((r) => (
-            <button key={r.key} type="button" onClick={() => go(r.to)} aria-current={r.to === pathname ? 'page' : undefined}>
-              <span className="ws-more-icon">{r.icon}{counts[r.key] > 0 && <em>{counts[r.key] > 9 ? '9+' : counts[r.key]}</em>}</span>
-              <span>{r.label}</span>
-            </button>
-          ))}
-        </div>
+        {groups.map((g) => (
+          <div key={g.key}>
+            {g.label && <h3 className="ws-group-head">{g.label}</h3>}
+            <div className="ws-more-grid">
+              {g.items.map((r) => (
+                <button key={r.key} type="button" onClick={() => go(r.to)} aria-current={r.to === pathname ? 'page' : undefined}>
+                  <span className="ws-more-icon">{r.icon}{counts[r.key] > 0 && <em>{counts[r.key] > 9 ? '9+' : counts[r.key]}</em>}</span>
+                  <span>{r.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
         <h3 className="ws-group-head">Quick links</h3>
         <div className="ws-more-links">
           {DEV_LINKS.map((l) => (

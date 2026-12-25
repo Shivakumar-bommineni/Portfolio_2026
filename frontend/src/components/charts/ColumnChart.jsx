@@ -7,8 +7,8 @@ const niceMax = (value) => {
   return Math.max(2, top);
 };
 
-/** Columns over time. data: [{ key, label, title, value, details }]; hover, touch or the arrow keys show the details. */
-export default function ColumnChart({ data, label }) {
+/** Columns over time. data: [{ key, label, title, value, details }]; hover, touch or the arrow keys show the details. `unit` is the word after the number. */
+export default function ColumnChart({ data, label, unit = 'added' }) {
   const [at, setAt] = useState(null);
   const top = niceMax(Math.max(...data.map((d) => d.value)));
   const tip = at !== null && data[at];
@@ -32,7 +32,7 @@ export default function ColumnChart({ data, label }) {
         </div>
         {tip && (
           <div className="cht-tip" role="status" style={{ '--x': `${((at + 0.5) / data.length) * 100}%`, '--shift': `${-((at + 0.5) / data.length) * 100}%` }}>
-            <b>{tip.value} added</b><span>{tip.title}</span>{tip.details && <span>{tip.details}</span>}
+            <b>{tip.value} {unit}</b><span>{tip.title}</span>{tip.details && <span>{tip.details}</span>}
           </div>
         )}
       </div>

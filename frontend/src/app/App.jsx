@@ -3,6 +3,7 @@ import { BrowserRouter, useLocation } from 'react-router-dom';
 import ErrorBoundary from '@/components/feedback/ErrorBoundary';
 import SystemStatus from '@/components/feedback/SystemStatus';
 import LoginOpening from '@/features/auth/components/LoginOpening';
+import SingleTab from '@/components/feedback/SingleTab';
 import ConfirmDialog from '@/components/feedback/ConfirmDialog';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { NotificationProvider } from '@/context/NotificationContext';
@@ -44,7 +45,7 @@ export default function App() {
             <ErrorBoundary fallback={null}><WorkspaceParts /></ErrorBoundary>
             <PageBoundary>
               <Suspense fallback={<div className="full-loader"><div className="spinner" /></div>}>
-                <AppRoutes />
+                <SingleTab><AppRoutes /></SingleTab>
               </Suspense>
             </PageBoundary>
           </BrowserRouter>

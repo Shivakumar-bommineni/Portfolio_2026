@@ -27,3 +27,13 @@
 @media (max-width: 1180px) { .sys-toasts { bottom: 84px; } }
 @media (max-width: 760px) { .sys-status { bottom: 76px; } .sys-toasts { bottom: 146px; right: 12px; width: calc(100vw - 24px); } .sys-status, .sys-pill { width: calc(100vw - 24px); } .sys-text { flex: 1; } }
 @media (prefers-reduced-motion: reduce) { .sys-pill, .sys-toast, .sys-dot { animation: none; } }
+
+/* ── The dashboard is open in another tab ────────────────────────────── */
+.tab-lock { width: min(440px, calc(100vw - 32px)); max-width: none; margin: auto; padding: 2rem 1.5rem; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); box-shadow: 0 24px 70px rgba(2, 6, 23, .3); color: var(--text); text-align: center; animation: sysIn .3s ease; }
+.tab-lock::backdrop { background: var(--bg); }
+.tab-lock .ws-tile { width: 56px; height: 56px; margin: 0 auto 1rem; border-radius: 16px; }
+.tab-lock h1 { margin: 0 0 .5rem; font-size: 1.2rem; font-weight: 800; }
+.tab-lock p { margin: 0 0 1.5rem; color: var(--text-sec); font-size: .9rem; line-height: 1.6; }
+.tab-lock > div { display: flex; flex-wrap: wrap; justify-content: center; gap: .65rem; }
+.tab-lock .btn { flex: 1 1 150px; width: auto; }
+@media (prefers-reduced-motion: reduce) { .tab-lock { animation: none; } }

@@ -74,6 +74,12 @@ export const todoAPI = {
   delete: (id) => api.delete(`/todos/${id}`),
 };
 
+export const prepAPI = {
+  get: () => api.get('/prep'),
+  rate: (key, rating, today) => api.put(`/prep/reviews/${encodeURIComponent(key)}`, { rating, today }),
+  setTask: (day, task, done, today) => api.put(`/prep/days/${day}`, { task, done, today }),
+};
+
 export const bookmarkAPI = {
   getAll: () => api.get('/bookmarks'),
   create: (data) => api.post('/bookmarks', data),

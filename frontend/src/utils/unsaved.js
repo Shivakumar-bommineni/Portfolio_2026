@@ -3,6 +3,7 @@ import { askConfirm } from './confirm';
 // The page with unsaved edits: its place in the browser history, or null when everything is saved
 let pageIndex = null;
 export const setUnsaved = (value) => { pageIndex = value ? window.history.state?.idx ?? 0 : null; };
+export const hasUnsaved = () => pageIndex !== null;
 
 /** true when nothing would be lost, or the person chose to leave anyway. */
 export const canLeave = async () => pageIndex === null || askConfirm({

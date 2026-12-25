@@ -289,6 +289,39 @@ const setup = async (closePool = false) => {
     `);
     await client.query(`CREATE INDEX IF NOT EXISTS idx_contact_messages_created ON contact_messages(created_at DESC);`);
 
+    // Daily Prep: ticked tasks per plan day, ratings per question, and what was done on each date
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS prep_days (
+        user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        plan_day INTEGER NOT NULL,
+        tasks TEXT[] NOT NULL DEFAULT '{}',
+        started_on DATE,
+        completed_on DATE,
+        PRIMARY KEY (user_id, plan_day)
+      );
+    `);
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS prep_reviews (
+        user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        question_key VARCHAR(80) NOT NULL,
+        rating VARCHAR(10) NOT NULL,
+        interval_days INTEGER NOT NULL,
+        base_days INTEGER NOT NULL DEFAULT 0,
+        times INTEGER NOT NULL DEFAULT 1,
+        due_on DATE NOT NULL,
+        last_on DATE NOT NULL,
+        PRIMARY KEY (user_id, question_key)
+      );
+    `);
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS prep_activity (
+        user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        day DATE NOT NULL,
+        items TEXT[] NOT NULL DEFAULT '{}',
+        PRIMARY KEY (user_id, day)
+      );
+    `);
+
     await client.query('COMMIT');
     console.log('✅ Database tables created/updated successfully');
   } catch (err) {

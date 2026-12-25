@@ -17,6 +17,7 @@ import DashTopbar from '@/layouts/topbar/DashTopbar';
 import { shownUser } from '@/layouts/topbar/shownUser';
 import ActionCard from './components/ActionCard';
 import AddedChart from './components/AddedChart';
+import PrepStrip from './components/PrepStrip';
 import DashCard, { CardEmpty } from './components/DashCard';
 import { EMPTY_DATA, PAYMENTS, loadDashboard, masteryByCategory, paymentOf, sumAmount } from './utils/dashboardData';
 
@@ -127,6 +128,8 @@ export default function DashboardPage() {
           </div>
 
           {(error || data.problem) && <LoadError compact error={error || data.problem} onRetry={reload} what={error ? 'your numbers' : 'some of your numbers'} />}
+
+          <PrepStrip prep={data.prep} />
 
           {/* Number cards: each one opens its list, already filtered */}
           <div className="ws-stats dsh-kpis">

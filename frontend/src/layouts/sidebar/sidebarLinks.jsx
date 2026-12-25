@@ -1,3 +1,5 @@
+import { Briefcase, GraduationCap, Inbox, Library, UserRound } from 'lucide-react';
+
 /**
  * The menu of the workspace: the sidebar, and the bottom bar on phones. Add or remove a page here (its route is in routes/AppRoutes.jsx).
  * tab: true shows the page as one of the four phone tabs, `short` is its label there; the other pages are under "More".
@@ -34,6 +36,14 @@ export const NAV_ITEMS = [
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
         <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/>
         <line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+      </svg>
+    ),
+  },
+  {
+    key: 'prep', to: '/prep', label: 'Daily Prep',
+    icon: (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
       </svg>
     ),
   },
@@ -110,6 +120,27 @@ export const NAV_ITEMS = [
 
 /** The menu items this user may open. */
 export const visibleNavItems = (user) => NAV_ITEMS.filter((item) => !item.ownerOnly || user?.role === 'super_admin');
+
+/**
+ * The main modules of the menu, each with the pages inside it (keys of NAV_ITEMS).
+ * To move a page, move its key. A page listed in no module is shown on its own, above the modules.
+ */
+const NAV_MODULES = [
+  { key: 'preparation', label: 'Interview Preparation', icon: <GraduationCap size={16} />, items: ['prep', 'interview', 'learning'] },
+  { key: 'library', label: 'Notes & Bookmarks', icon: <Library size={16} />, items: ['notes', 'bookmarks'] },
+  { key: 'work', label: 'Work', icon: <Briefcase size={16} />, items: ['todos', 'projects'] },
+  { key: 'career', label: 'Resume & Portfolio', icon: <UserRound size={16} />, items: ['resume', 'portfolio-editor'] },
+  { key: 'inbox', label: 'Inbox & Activity', icon: <Inbox size={16} />, items: ['messages', 'notifications', 'activity'] },
+];
+
+/** Splits menu items into the ones shown on their own (`single`) and the `modules` with what is inside. Empty modules are left out. */
+export function groupNavItems(items) {
+  const modules = NAV_MODULES
+    .map((m) => ({ ...m, items: m.items.map((k) => items.find((i) => i.key === k)).filter(Boolean) }))
+    .filter((m) => m.items.length > 0);
+  const single = items.filter((i) => !NAV_MODULES.some((m) => m.items.includes(i.key)));
+  return { single, modules };
+}
 
 /** "Quick Links" at the bottom of the menu. */
 export const DEV_LINKS = [

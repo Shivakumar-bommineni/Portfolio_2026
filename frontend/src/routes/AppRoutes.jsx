@@ -10,6 +10,7 @@ const LoginPage = lazyPage(() => import('@/features/auth/LoginPage'));
 const DashboardPage = lazyPage(() => import('@/features/dashboard/DashboardPage'));
 const NotesPage = lazyPage(() => import('@/features/notes/NotesPage'));
 const InterviewPrepPage = lazyPage(() => import('@/features/interview-prep/InterviewPrepPage'));
+const DailyPrepPage = lazyPage(() => import('@/features/daily-prep/DailyPrepPage'));
 const ResumeBuilderPage = lazyPage(() => import('@/features/resume-builder/ResumeBuilderPage'));
 const PortfolioEditorPage = lazyPage(() => import('@/features/portfolio-editor/PortfolioEditorPage'));
 const AdminDashboardPage = lazyPage(() => import('@/features/admin/AdminDashboardPage'));
@@ -45,6 +46,9 @@ export default function AppRoutes() {
       } />
       <Route path="/interview" element={
         <ProtectedRoute><InterviewPrepPage /></ProtectedRoute>
+      } />
+      <Route path="/prep" element={
+        <ProtectedRoute><DailyPrepPage /></ProtectedRoute>
       } />
       <Route path="/resume" element={
         <ProtectedRoute><ResumeBuilderPage /></ProtectedRoute>
