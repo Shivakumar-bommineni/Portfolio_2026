@@ -12,6 +12,7 @@ import DashSidebar from '@/layouts/sidebar/DashSidebar';
 import DashTopbar from '@/layouts/topbar/DashTopbar';
 import { interviewAPI, notesAPI, prepAPI } from '@/services/api';
 import { saveErrorText } from '@/utils/apiError';
+import { dayText } from '@/utils/taskDates';
 import { toast } from '@/utils/toast';
 import PlanOverview from './components/PlanOverview';
 import QuestionList from './components/QuestionList';
@@ -31,13 +32,15 @@ export default function DailyPrepPage() {
   const [prep, setPrep] = useState(EMPTY_PREP);
   const [own, setOwn] = useState([]);
   const [notes, setNotes] = useState({}); // edited topic notes by topic
+  const [mocks, setMocks] = useState(null); // null: not known to this server
   const [range, setRange] = useState('days');
   const [saving, setSaving] = useState(() => new Set());
 
   // Your own questions and notes are extras: without them the plan still works
   const { loading, error, reload } = useLoader(
-    () => Promise.all([prepAPI.get(), interviewAPI.getAll().catch(() => null), notesAPI.getAll().catch(() => null)]),
-    ([progress, questions, saved]) => {
+    () => Promise.all([prepAPI.get(), interviewAPI.getAll().catch(() => null), notesAPI.getAll().catch(() => null), prepAPI.getMocks().catch(() => null)]),
+    ([progress, questions, saved, scores]) => {
+      setMocks(scores?.data.mocks || null);
       setPrep({ ...EMPTY_PREP, ...progress.data });
       setOwn((questions?.data.questions || []).filter((q) => !q.is_mastered).map((q, i) => ({
         key: `own:${q.id}`, question: q.question, answer: q.answer || '', skill: q.category || 'General', topic: 'My question', order: QUESTIONS.length + i,
@@ -114,6 +117,13 @@ export default function DailyPrepPage() {
                     )}>
                       <ColumnChart key={range} data={activityChart(prep.activity, today, range)} label="Tasks and questions done" unit="done" />
                     </DashCard>
+                    {mocks && (
+                      <DashCard title="Mock interview" note="Random questions against the clock" to="/mock-interview">
+                        {mocks.length === 0 ? <CardEmpty>No score yet. Try one with 5 questions.</CardEmpty> : (
+                          <ul className="prep-mocks">{mocks.slice(0, 3).map((m) => <li key={m.id}><b>{m.score}%</b><span>{m.focus}, {m.total} questions</span><small>{dayText(m.taken_on, { day: 'numeric', month: 'short' })}</small></li>)}</ul>
+                        )}
+                      </DashCard>
+                    )}
                     <DashCard title="Weakest topics" note="From your own ratings">
                       {ready.weakest.length === 0 ? <CardEmpty>Rate some questions and your weak spots show up here.</CardEmpty> : (
                         <BarList rows={ready.weakest.map((t) => ({ key: t.slug, label: t.title, value: t.percent, max: 100, text: `${t.percent}%`, to: `/prep?day=${PLAN.find((p) => p.topic?.slug === t.slug).day}` }))} />

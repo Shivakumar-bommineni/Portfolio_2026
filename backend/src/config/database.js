@@ -3,7 +3,10 @@ require("dotenv").config({ path: path.resolve(__dirname, "../../.env") });
 require("dotenv").config({ path: path.resolve(__dirname, "../.env") });
 require("dotenv").config();
 
-const { Pool } = require("pg");
+const { Pool, types } = require("pg");
+
+// A DATE stays the text "2026-12-31". The driver would make it a time, which can be the day before in another time zone
+types.setTypeParser(types.builtins.DATE, (value) => value);
 
 const isProduction = process.env.NODE_ENV === "production";
 

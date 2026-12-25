@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { ChevronDown, ExternalLink, KeyRound, LogOut, Moon, MonitorSmartphone, PenSquare, Sun } from 'lucide-react';
+import { ChevronDown, ExternalLink, KeyRound, LogOut, Moon, MonitorSmartphone, PenSquare, ShieldCheck, Sun } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import useMediaQuery, { PHONE } from '@/hooks/useMediaQuery';
@@ -44,6 +44,7 @@ export default function ProfileMenu() {
       <div className="ws-menu">
         <button type="button" onClick={pick(() => setDialog('devices'))}><MonitorSmartphone size={18} /> Active devices</button>
         <button type="button" onClick={pick(() => setDialog('password'))}><KeyRound size={18} /> Change password</button>
+        {user?.role === 'super_admin' && <button type="button" onClick={pick(() => navigate('/security'))}><ShieldCheck size={18} /> Security &amp; backup</button>}
         <button type="button" onClick={pick(() => navigate('/portfolio-editor'))}><PenSquare size={18} /> Edit portfolio</button>
         <a href="/" target="_blank" rel="noreferrer" onClick={() => setOpen(false)}><ExternalLink size={18} /> View public portfolio</a>
         <button type="button" onClick={toggle}>{theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />} {theme === 'dark' ? 'Light mode' : 'Dark mode'}</button>

@@ -1,9 +1,10 @@
-import { errorText } from '@/utils/apiError';
+import { errorText, isGone } from '@/utils/apiError';
 import { isUnreachable } from '@/services/apiStatus';
 import ErrorFigure from './ErrorFigure';
 
 /** Shown in place of a page's content when it could not be loaded. */
 export default function LoadError({ error, onRetry, what = 'this page', compact = false }) {
+  const missing = isGone(error); // usually this site is newer than the server
   const waiting = isUnreachable(error);
   return (
     <div className={`load-error${compact ? ' is-compact' : ''}`} role="alert">
@@ -17,7 +18,7 @@ export default function LoadError({ error, onRetry, what = 'this page', compact 
       <div className="load-error-body">
         <div className="load-error-title">Couldn't load {what}</div>
         <div className="load-error-text">
-          {errorText(error, 'The server had a problem answering.')}
+          {missing ? 'The server does not know this yet. Deploy the latest backend, then try again.' : errorText(error, 'The server had a problem answering.')}
           {waiting && ' This page loads by itself as soon as the server is back.'}
         </div>
       </div>

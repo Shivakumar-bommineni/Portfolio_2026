@@ -24,11 +24,14 @@ const TABS = [
 ];
 
 const PAGE_SIZE = 20;
-const TYPES = [['Message', 'Messages'], ['Security', 'Security'], ['Approval', 'Approvals'], ['Warning', 'Warnings'], ['Info', 'General']];
+const TYPES = [['Message', 'Messages'], ['Security', 'Security'], ['Approval', 'Approvals'], ['Reminder', 'Reminders'], ['Warning', 'Warnings'], ['Info', 'General']];
+
+const hourText = (h) => new Date(2000, 0, 1, h).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
 
 const PREFS = [
   { id: 'message_alerts', label: 'New messages', desc: 'When someone writes to you from your portfolio. The message is always in your inbox, also when this is off.' },
   { id: 'security_alerts', label: 'Sign-ins and security', desc: 'When your account is opened on a device or your password changes. The Activity Log always records it.' },
+  { id: 'daily_reminder', label: 'Daily reminder', desc: 'Once a day: today\'s prep, tasks that are due, follow-ups and interviews.' },
 ];
 
 export default function NotificationsPage() {
@@ -92,7 +95,7 @@ export default function NotificationsPage() {
     if (prefsLoading || prefsError) return;
     setSavingPrefs(true);
     try {
-      await notificationAPI.updateSettings(prefs);
+      await notificationAPI.updateSettings({ ...prefs, time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone });
       setSavedMessage('Preferences saved successfully!');
       setTimeout(() => setSavedMessage(''), 3000);
     } catch (err) {
@@ -144,12 +147,26 @@ export default function NotificationsPage() {
               {prefsError && <LoadError compact error={prefsError} onRetry={reloadPrefs} what="your saved preferences" />}
               <section>
                 <h3 className="ws-group-head">Tell me about</h3>
-                {PREFS.map((item) => (
+                {PREFS.filter((item) => prefs[item.id] !== undefined).map((item) => (
                   <label key={item.id} className="ntf-pref">
                     <span><b>{item.label}</b><small>{item.desc}</small></span>
                     <input type="checkbox" role="switch" className="ws-switch" checked={Boolean(prefs[item.id])} onChange={() => togglePref(item.id)} disabled={prefsLoading || Boolean(prefsError)} />
                   </label>
                 ))}
+                {prefs.daily_reminder && prefs.reminder_hour !== undefined && (
+                  <>
+                    <label className="ntf-pref">
+                      <span><b>Reminder time</b><small>In your own time zone. If the server was asleep, it comes when the server wakes up.</small></span>
+                      <select className="filter-select" value={prefs.reminder_hour} onChange={(e) => setPrefs((prev) => ({ ...prev, reminder_hour: Number(e.target.value) }))}>
+                        {Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{hourText(h)}</option>)}
+                      </select>
+                    </label>
+                    <label className="ntf-pref">
+                      <span><b>Also by email</b><small>{prefs.email_ready ? 'To the address you sign in with. It uses the same mail settings as your contact form.' : 'Email is not set up on the server yet (SMTP settings on Render).'}</small></span>
+                      <input type="checkbox" role="switch" className="ws-switch" checked={Boolean(prefs.reminder_email)} onChange={() => togglePref('reminder_email')} disabled={!prefs.email_ready && !prefs.reminder_email} />
+                    </label>
+                  </>
+                )}
               </section>
               <div className="ntf-prefs-foot">
                 <button type="button" className="btn btn-primary btn-sm" onClick={handleSavePreferences} disabled={savingPrefs || prefsLoading || Boolean(prefsError)}>

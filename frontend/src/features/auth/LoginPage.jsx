@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ChevronLeft, CircleAlert, Eye, EyeOff, Lock, Mail, Moon, Sun } from 'lucide-react';
+import { ChevronLeft, CircleAlert, Eye, EyeOff, KeyRound, Lock, Mail, Moon, Sun } from 'lucide-react';
 import { playLoginOpening } from './components/LoginOpening';
 import { errorText } from '@/utils/apiError';
 import { authAPI } from '@/services/api';
@@ -8,6 +8,7 @@ import { useAuth } from '@/context/AuthContext';
 import { roleHome } from '@/routes/RoleRoute';
 import { useTheme } from '@/context/ThemeContext';
 import LoginBrand from './components/LoginBrand';
+import TwoStepFields from './components/TwoStepFields';
 import SessionSelectionScreen from './components/SessionSelectionScreen';
 import { getDeviceId, getDeviceInfo, getUserPinpointLocation } from '@/utils/device';
 import './LoginPage.css';
@@ -22,6 +23,8 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [sessionSelectionData, setSessionSelectionData] = useState(null);
+  const [askCode, setAskCode] = useState(false); // the password was right, two-step login is on
+  const [code, setCode] = useState('');
   const [caps, setCaps] = useState(false);
   const [shake, setShake] = useState(false);
   const pageRef = useRef(null);
@@ -62,6 +65,7 @@ export default function LoginPage() {
     e.preventDefault();
     if (!email || !password) { fail('Please fill in all fields'); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { fail('Enter a valid email address'); return; }
+    if (askCode && !code.trim()) { fail('Enter the code'); return; }
 
     setLoading(true);
     setError('');
@@ -75,6 +79,7 @@ export default function LoginPage() {
       const res = await authAPI.login({
         identifier: email.trim().toLowerCase(),
         password,
+        ...(askCode && { code: code.trim() }),
         deviceId,
         deviceInfo,
         location,
@@ -84,18 +89,24 @@ export default function LoginPage() {
       login(res.data.user);
       navigate(roleHome(), { replace: true });
     } catch (err) {
-      if (err.response?.status === 409 || err.response?.data?.requiresSessionSelection) {
+      if (err.response?.data?.requiresTwoStep) {
+        setAskCode(true);
+      } else if (err.response?.status === 409 || err.response?.data?.requiresSessionSelection) {
         setSessionSelectionData({
           token: err.response.data.sessionSelectionToken,
           sessions: err.response.data.activeSessions || [],
         });
+        backToPassword(); // the code is used up: coming back from the device list starts again
       } else {
+        setCode('');
         fail(errorText(err, 'Login failed. Please try again.').replace(/phone( number)?/gi, 'email'));
       }
     } finally {
       setLoading(false);
     }
   };
+
+  const backToPassword = () => { setAskCode(false); setCode(''); setError(''); };
 
   const handleSessionSelectionSuccess = (userData) => {
     playLoginOpening(userData);
@@ -132,15 +143,16 @@ export default function LoginPage() {
           <div className={`lx-card${shake ? ' lx-shake' : ''}`} ref={cardRef}>
             <span className="lx-glare" aria-hidden="true" />
             <h1>
-              {['Owner', 'Login'].map((w, i) => <span key={w} className="lx-word" style={{ '--w': i }}>{w}</span>)}
+              {(askCode ? ['Two-step', 'Login'] : ['Owner', 'Login']).map((w, i) => <span key={w} className="lx-word" style={{ '--w': i }}>{w}</span>)}
             </h1>
-            <p className="lx-sub lx-rise">Sign in to open your dashboard.</p>
+            <p className="lx-sub lx-rise">{askCode ? 'Your password is right. One more step.' : 'Sign in to open your dashboard.'}</p>
 
             {error && (
               <div className="lx-error" role="alert"><CircleAlert size={17} aria-hidden="true" /><span>{error}</span></div>
             )}
 
             <form className="lx-form" noValidate onSubmit={handleSubmit}>
+              {askCode ? <TwoStepFields code={code} onCode={setCode} disabled={loading} /> : (<>
               <div className="lx-rise" style={{ '--r': 1 }}>
                 <label htmlFor="login-email">Email</label>
                 <div className="lx-field">
@@ -192,13 +204,15 @@ export default function LoginPage() {
                 </div>
                 {caps && <small className="lx-hint" role="status">Caps Lock is on</small>}
               </div>
+              </>)}
 
               <div className="lx-rise" style={{ '--r': 3, display: 'grid' }}>
                 <button className="login-btn-submit" type="submit" disabled={loading}>
                   {loading
-                    ? <><span className="spinner" aria-hidden="true" /><span>Checking your details…</span></>
-                    : <><Lock size={16} aria-hidden="true" /><span>Sign In Securely</span></>}
+                    ? <><span className="spinner" aria-hidden="true" /><span>{askCode ? 'Checking the code…' : 'Checking your details…'}</span></>
+                    : <>{askCode ? <KeyRound size={16} aria-hidden="true" /> : <Lock size={16} aria-hidden="true" />}<span>{askCode ? 'Verify and Open' : 'Sign In Securely'}</span></>}
                 </button>
+                {askCode && <button type="button" className="lx-link" onClick={backToPassword} disabled={loading}>Back to email and password</button>}
               </div>
             </form>
             {loading && <span className="lx-scan" aria-hidden="true" />}

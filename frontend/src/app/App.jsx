@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, useLocation } from 'react-router-dom';
 import ErrorBoundary from '@/components/feedback/ErrorBoundary';
 import SystemStatus from '@/components/feedback/SystemStatus';
@@ -11,15 +11,18 @@ import { SocketProvider } from '@/context/SocketProvider';
 import NotificationToast from '@/features/notifications/components/NotificationToast';
 import ForceLogoutListener from '@/features/auth/components/ForceLogoutListener';
 import AppRoutes from '@/routes/AppRoutes';
+import { markOwnDevice } from '@/utils/countVisit';
 import '@/utils/unsaved'; // must listen for Back before the router does
 import PwaInstallPrompt from '@/components/pwa/PwaInstallPrompt';
 
 // Only for the owner after login, so visitors never download it
 const BottomTabBar = lazy(() => import('@/layouts/tabbar/BottomTabBar'));
+const SearchDialog = lazy(() => import('@/features/search/SearchDialog'));
 const TextTips = lazy(() => import('@/layouts/TextTips'));
 function WorkspaceParts() {
   const { user } = useAuth();
-  return user ? <Suspense fallback={null}><BottomTabBar /><TextTips /></Suspense> : null;
+  useEffect(() => { if (user) markOwnDevice(); }, [user]);
+  return user ? <Suspense fallback={null}><BottomTabBar /><TextTips /><SearchDialog /></Suspense> : null;
 }
 
 /** A crash on one page stays on that page; going to another page clears it. */
@@ -33,7 +36,8 @@ export default function App() {
     <AuthProvider>
       <NotificationProvider>
         <SocketProvider>
-          <BrowserRouter>
+          {/* false: a page change happens at once. Otherwise signing out shows the login page before the portfolio */}
+          <BrowserRouter useTransitions={false}>
             <SystemStatus />
             <ForceLogoutListener />
             <ErrorBoundary fallback={null}>

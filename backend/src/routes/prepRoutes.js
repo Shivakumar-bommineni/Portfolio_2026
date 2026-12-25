@@ -1,9 +1,12 @@
 const express = require('express');
 const { authenticate } = require('../middleware/authenticate');
-const { getAll, rate, setTask } = require('../controllers/prepController');
+const { getAll, rate, setTask, getMocks, addMock, removeMock } = require('../controllers/prepController');
 const router = express.Router();
 router.use(authenticate);
 router.get('/', getAll);
 router.put('/reviews/:key', rate);
 router.put('/days/:day', setTask);
+router.get('/mocks', getMocks);
+router.post('/mocks', addMock);
+router.delete('/mocks/:id', removeMock);
 module.exports = router;

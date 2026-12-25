@@ -3,8 +3,9 @@ const { body } = require('express-validator');
 const router = express.Router();
 const { validate } = require('../middleware/validateRequest');
 const { authenticate } = require('../middleware/authenticate');
-const { resetLimiter, otpLimiter, loginLimiter, refreshLimiter } = require('../middleware/rateLimiter');
+const { resetLimiter, otpLimiter, loginLimiter, refreshLimiter, twoStepLimiter } = require('../middleware/rateLimiter');
 const ctrl = require('../controllers/authController');
+const twoStep = require('../controllers/twoStepController');
 
 const phoneRule = body('phone')
   .trim()
@@ -66,6 +67,13 @@ router.post('/forgot-password/reset',
   validate,
   ctrl.resetPassword
 );
+
+// Two-step login: password plus a code from the phone
+router.get('/two-step', authenticate, twoStep.status);
+router.post('/two-step/setup', authenticate, twoStepLimiter, twoStep.setup);
+router.post('/two-step/enable', authenticate, twoStepLimiter, twoStep.enable);
+router.post('/two-step/disable', authenticate, twoStepLimiter, twoStep.disable);
+router.post('/two-step/recovery-codes', authenticate, twoStepLimiter, twoStep.newRecoveryCodes);
 
 router.post('/refresh', refreshLimiter, ctrl.refreshToken);
 // No authenticate here: logout must work after the access token has expired

@@ -5,6 +5,7 @@ require('dotenv').config();
 
 const bcrypt = require('bcryptjs');
 const { pool, query } = require('../config/database');
+const { turnOff } = require('../services/twoStepService');
 
 /**
  * Owner account seed. This app has a single owner (super_admin); credentials come
@@ -13,6 +14,7 @@ const { pool, query } = require('../config/database');
  *   SUPER_ADMIN_PHONE, SUPER_ADMIN_NAME     (optional)
  * The password is used when the account is created. To overwrite it later from env,
  * set SUPER_ADMIN_RESET_PASSWORD=true for one start, then remove it.
+ * Phone and recovery codes lost: SUPER_ADMIN_RESET_2FA=true for one start turns the two-step login off.
  */
 const seed = async (closePool = false) => {
   const email = (process.env.SUPER_ADMIN_EMAIL || '').trim().toLowerCase();
@@ -47,6 +49,10 @@ const seed = async (closePool = false) => {
         );
         await query('DELETE FROM refresh_tokens WHERE user_id = $1', [existing.rows[0].id]);
         console.log('ℹ️  Owner password reset from environment. Remove SUPER_ADMIN_RESET_PASSWORD now.');
+      }
+      if (process.env.SUPER_ADMIN_RESET_2FA === 'true') {
+        await turnOff(existing.rows[0].id);
+        console.log('ℹ️  Two-step login turned off from environment. Remove SUPER_ADMIN_RESET_2FA now.');
       }
       console.log('ℹ️  Owner account verified / synced from environment.');
       return;

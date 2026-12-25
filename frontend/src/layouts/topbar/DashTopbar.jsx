@@ -1,7 +1,8 @@
 import { createPortal } from 'react-dom';
-import { Moon, Plus, Sun } from 'lucide-react';
+import { Moon, Plus, Search, Sun } from 'lucide-react';
 import { useTheme } from '@/context/ThemeContext';
 import NotificationBell from '@/features/notifications/components/NotificationBell';
+import { openSearch } from '@/features/search/openSearch';
 import ProfileMenu from './ProfileMenu';
 
 /**
@@ -26,6 +27,7 @@ export default function DashTopbar({ title, subtitle, add, wide = false, childre
           </div>
         )}
         <div className="ws-tools">
+          <button type="button" className="ws-icon-btn" onClick={openSearch} aria-label="Search everything" title="Search everything (Ctrl+K)"><Search size={19} /></button>
           <NotificationBell />
           <button type="button" className="ws-icon-btn ws-theme" onClick={toggle} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
             {theme === 'dark' ? <Sun size={19} /> : <Moon size={19} />}

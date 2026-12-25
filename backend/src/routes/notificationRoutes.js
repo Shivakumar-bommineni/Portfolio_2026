@@ -7,8 +7,6 @@ const {
   markRead,
   markAllRead,
   dismiss,
-  registerPushToken,
-  unregisterPushToken,
   getSettings,
   updateSettings,
   sendTestNotification,
@@ -24,8 +22,6 @@ router.put('/settings', updateSettings);
 router.put('/:id/read', markRead);
 router.put('/read-all', markAllRead);
 router.delete('/:id', dismiss);
-router.post('/push-token', registerPushToken);
-router.delete('/push-token', unregisterPushToken);
 router.post('/test', sendTestNotification);
 
 module.exports = router;

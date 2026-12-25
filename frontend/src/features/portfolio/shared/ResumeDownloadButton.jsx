@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { countVisit } from '@/utils/countVisit';
 
 const DownloadIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -19,6 +20,7 @@ export default function ResumeDownloadButton({ className = '', style, children =
     try {
       const { downloadLatestResume } = await import('@/features/resume-builder/utils/publicResume');
       await downloadLatestResume();
+      countVisit('resume');
       setState('idle');
     } catch {
       setState('error');

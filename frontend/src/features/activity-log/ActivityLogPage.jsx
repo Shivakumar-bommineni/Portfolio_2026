@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { History, KeyRound, LogIn, LogOut, Pencil, Plus, RefreshCw, ShieldAlert, Trash2 } from 'lucide-react';
+import { DatabaseBackup, History, KeyRound, LogIn, LogOut, Pencil, Plus, RefreshCw, ShieldAlert, Trash2 } from 'lucide-react';
 import DashSidebar from '@/layouts/sidebar/DashSidebar';
 import DashTopbar from '@/layouts/topbar/DashTopbar';
 import api from '@/services/httpClient';
@@ -15,9 +15,14 @@ import { fullDate, timeAgo } from '@/utils/timeAgo';
 
 const PAGE_SIZE = 25;
 const TYPES = [['alerts', 'Alerts'], ['signins', 'Sign-ins'], ['changes', 'Changes']]; // the server sorts them, see getAuditLogs
-const ALERTS = ['LOGIN_FAILED', 'ACCOUNT_LOCKED', 'LOGIN_BLOCKED_OTHER_DEVICE', 'CHANGE_PASSWORD_FAILED'];
+const ALERTS = ['LOGIN_FAILED', 'ACCOUNT_LOCKED', 'LOGIN_BLOCKED_OTHER_DEVICE', 'CHANGE_PASSWORD_FAILED', 'TWO_STEP_FAILED', 'LOGIN_RECOVERY_CODE', 'TWO_STEP_DISABLED'];
+const NAMES = {
+  TWO_STEP_FAILED: 'Two-step check failed', TWO_STEP_ENABLED: 'Two-step login turned on', TWO_STEP_DISABLED: 'Two-step login turned off',
+  TWO_STEP_NEW_RECOVERY_CODES: 'New recovery codes made', LOGIN_RECOVERY_CODE: 'Recovery code used to sign in',
+};
 
 const label = (action) => {
+  if (NAMES[action]) return NAMES[action];
   const text = action.replace(/_/g, ' ').toLowerCase();
   return text.charAt(0).toUpperCase() + text.slice(1);
 };
@@ -25,7 +30,8 @@ const label = (action) => {
 /** Icon and colour of an activity. */
 const lookOf = (action) => {
   if (ALERTS.includes(action)) return [ShieldAlert, '#ef4444'];
-  if (/PASSWORD/.test(action)) return [KeyRound, '#f59e0b'];
+  if (/PASSWORD|TWO_STEP/.test(action)) return [KeyRound, '#f59e0b'];
+  if (/^BACKUP/.test(action)) return [DatabaseBackup, '#3b82f6'];
   if (/LOGOUT|SIGN_OUT/.test(action)) return [LogOut, '#64748b'];
   if (/LOGIN|SESSION/.test(action)) return [LogIn, '#10b981'];
   if (/DELETE|REMOVE/.test(action)) return [Trash2, '#ef4444'];

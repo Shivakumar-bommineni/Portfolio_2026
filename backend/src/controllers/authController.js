@@ -18,6 +18,7 @@ const { createAndSendNotification } = require('../services/notificationService')
 const { openSession, endSessions, getSessionState } = require('../services/sessionService');
 const { auditLog } = require('../middleware/requireRole');
 const { verifyAccessToken } = require('../utils/jwtHelper');
+const { checkCode } = require('../services/twoStepService');
 const { visitorIp } = require('../utils/visitorIp');
 
 const MAX_LOGIN_ATTEMPTS = 5;
@@ -184,9 +185,33 @@ const register = async (req, res) => {
   }
 };
 
+/**
+ * Counts a login attempt before anything is checked, in one statement: many guesses sent at the same moment cannot
+ * pass on an old count. Returns the number of this attempt, or null while the account is locked.
+ */
+const claimAttempt = async (userId) => {
+  const { rows } = await query(
+    `UPDATE users SET
+       failed_login_attempts = CASE WHEN locked_until IS NULL THEN failed_login_attempts ELSE 0 END + 1,
+       locked_until = CASE WHEN CASE WHEN locked_until IS NULL THEN failed_login_attempts ELSE 0 END + 1 >= $2 THEN $3::timestamptz END
+     WHERE id = $1 AND (locked_until IS NULL OR locked_until <= NOW())
+     RETURNING failed_login_attempts`,
+    [userId, MAX_LOGIN_ATTEMPTS, new Date(Date.now() + LOCK_DURATION_MS)]
+  );
+  return rows[0]?.failed_login_attempts ?? null;
+};
+
+/** Takes back one counted attempt: the password was right and only the code is still missing. */
+const releaseAttempt = (userId) => query(
+  `UPDATE users SET failed_login_attempts = GREATEST(failed_login_attempts - 1, 0),
+     locked_until = CASE WHEN failed_login_attempts - 1 >= $2 THEN locked_until END
+   WHERE id = $1`,
+  [userId, MAX_LOGIN_ATTEMPTS]
+);
+
 const login = async (req, res) => {
   try {
-    const { password, deviceId, deviceInfo, location } = req.body;
+    const { password, code, deviceId, deviceInfo, location } = req.body;
     // Owner signs in with email (phone is still accepted)
     const identifier = String(req.body.identifier || req.body.phone || '').trim();
 
@@ -211,23 +236,48 @@ const login = async (req, res) => {
       return res.status(423).json({ success: false, message: `Account locked. Try again in ${mins} minute(s).` });
     }
 
-    if (!(await bcrypt.compare(password, user.password_hash))) {
+    const attempts = knownDevice ? 0 : await claimAttempt(user.id);
+    if (attempts === null) {
+      return res.status(423).json({ success: false, message: 'Account locked. Try again in 30 minute(s).' });
+    }
+
+    // A wrong password or a wrong code: both count towards the lock
+    const refuse = async (action, reason, text) => {
       if (knownDevice) {
-        await logAuth(req, user, 'LOGIN_FAILED', { reason: 'wrong password' });
-        return res.status(401).json({ success: false, message: 'Invalid email or password' });
+        await logAuth(req, user, action, { reason });
+        return res.status(401).json({ success: false, message: text });
       }
-      // locked_until still set here means the lock has expired, so start counting again
-      const attempts = (user.locked_until ? 0 : user.failed_login_attempts) + 1;
       const isLocked = attempts >= MAX_LOGIN_ATTEMPTS;
-      await query(
-        'UPDATE users SET failed_login_attempts=$1, locked_until=$2 WHERE id=$3',
-        [attempts, isLocked ? new Date(Date.now() + LOCK_DURATION_MS) : null, user.id]
-      );
-      await logAuth(req, user, isLocked ? 'ACCOUNT_LOCKED' : 'LOGIN_FAILED', { reason: 'wrong password' });
+      await logAuth(req, user, isLocked ? 'ACCOUNT_LOCKED' : action, { reason });
       const msg = isLocked
         ? 'Account locked for 30 minutes due to repeated failed attempts.'
-        : `Invalid email or password. ${MAX_LOGIN_ATTEMPTS - attempts} attempt(s) remaining.`;
+        : `${text}. ${MAX_LOGIN_ATTEMPTS - attempts} attempt(s) remaining.`;
       return res.status(isLocked ? 423 : 401).json({ success: false, message: msg });
+    };
+
+    if (!(await bcrypt.compare(password, user.password_hash))) {
+      return await refuse('LOGIN_FAILED', 'wrong password', 'Invalid email or password');
+    }
+
+    // ── Second step: a code from the phone ────────────────────────
+    // Nothing below (session, cookies, attempt counter) happens before the code is right.
+    if (user.two_step_enabled) {
+      if (!code) {
+        if (!knownDevice) await releaseAttempt(user.id);
+        return res.status(403).json({ success: false, requiresTwoStep: true, message: 'Enter the code from your authenticator app.' });
+      }
+      const { ok, recoveryLeft } = await checkCode(user, code);
+      if (!ok) return await refuse('TWO_STEP_FAILED', 'wrong code', 'That code is not correct or was already used');
+      if (recoveryLeft !== undefined) {
+        await logAuth(req, user, 'LOGIN_RECOVERY_CODE', { recoveryLeft });
+        createAndSendNotification({
+          userId: user.id,
+          title: 'Security Alert: Recovery Code Used',
+          message: `A recovery code was used to sign in. ${recoveryLeft} left.`,
+          type: 'Security',
+          metadata: { action: 'two_step' },
+        }).catch(() => {});
+      }
     }
 
     if (!locked) { // while someone is guessing, the lock stays on for everybody else

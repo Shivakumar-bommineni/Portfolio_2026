@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 const byDate = (key) => (a, b) => new Date(b[key] || 0) - new Date(a[key] || 0);
@@ -19,6 +19,13 @@ export const sortByText = (field, label = 'Name A–Z') => ({ key: 'az', label, 
 export default function useListView(items, { text, filters = {}, sorts = [SORT_NEWEST], sizes = [12, 24, 48] }) {
   const [params, setParams] = useSearchParams();
   const [search, setSearchText] = useState('');
+  // ?q=… starts a search, then leaves the address
+  const asked = params.get('q');
+  useEffect(() => {
+    if (!asked) return;
+    setSearchText(asked);
+    setParams((old) => { const next = new URLSearchParams(old); next.delete('q'); next.delete('page'); return next; }, { replace: true });
+  }, [asked, setParams]);
   const [pageSize, setSize] = useState(sizes[0]);
   const sort = sorts.find((s) => s.key === params.get('sort')) || sorts[0];
   const query = search.trim().toLowerCase();

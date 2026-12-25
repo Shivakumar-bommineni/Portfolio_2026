@@ -6,6 +6,7 @@ const VERB = { POST: 'CREATE', PUT: 'UPDATE', DELETE: 'DELETE' };
 const NAME = {
   notes: 'NOTE', interview: 'INTERVIEW_QUESTION', resume: 'RESUME', portfolio: 'PORTFOLIO',
   learning: 'LEARNING_ITEM', todos: 'TODO', bookmarks: 'BOOKMARK', projects: 'PROJECT', messages: 'MESSAGE',
+  jobs: 'JOB_APPLICATION', 'resume-versions': 'RESUME_VERSION', snippets: 'CODE_SNIPPET',
 };
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 

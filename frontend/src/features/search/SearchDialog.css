@@ -1,0 +1,15 @@
+.srch-back { position: fixed; inset: 0; z-index: 1200; display: flex; justify-content: center; align-items: flex-start; padding: 11vh 1rem 1rem; background: rgba(2, 6, 23, .62); backdrop-filter: blur(4px); animation: wsFadeIn .15s ease; }
+.srch { display: flex; flex-direction: column; width: 100%; max-width: 620px; max-height: 72vh; overflow: hidden; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); box-shadow: 0 24px 70px rgba(2, 6, 23, .45); color: var(--text); animation: srchIn .22s var(--glide); }
+.srch:focus { outline: none; }
+.srch-top { display: flex; align-items: center; gap: .75rem; padding: .3rem .6rem .3rem 1.1rem; border-bottom: 1px solid var(--border); color: var(--text-muted); }
+.srch-top input { flex: 1; min-width: 0; height: 52px; border: 0; outline: 0; background: none; color: var(--text); font: 500 1rem var(--font-sans); } .srch-top input::placeholder { color: var(--text-muted); }
+.srch-top button { min-height: 36px; padding: 0 .75rem; border: 0; border-radius: 9px; background: none; color: var(--text-sec); font: 600 .82rem var(--font-sans); cursor: pointer; } .srch-top button:is(:hover, :focus-visible) { background: var(--surface-alt); outline: none; color: var(--primary); }
+.srch ul { flex: 1; min-height: 0; margin: 0; overflow-y: auto; padding: .45rem; list-style: none; overscroll-behavior: contain; }
+.srch li { display: flex; align-items: center; gap: .75rem; min-height: 44px; padding: .4rem .75rem; border-radius: 10px; font-size: .9rem; cursor: pointer; }
+.srch li .ws-cut { flex: 1; } .srch li small { flex: none; color: var(--text-muted); font-size: .77rem; }
+.srch li[aria-selected="true"] { background: color-mix(in srgb, var(--primary) 15%, transparent); }
+.srch-icon { display: grid; color: var(--primary); }
+.srch > p { padding: .65rem 1.2rem; border-top: 1px solid var(--border); color: var(--text-muted); font-size: .79rem; }
+@keyframes srchIn { from { opacity: 0; transform: translateY(-10px) scale(.98); } }
+@media (max-width: 640px) { .srch-back { padding: .75rem; } .srch { max-height: calc(100dvh - 1.5rem); } }
+@media (prefers-reduced-motion: reduce) { .srch, .srch-back { animation: none; } }

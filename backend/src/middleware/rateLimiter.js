@@ -24,6 +24,11 @@ const contactLimiter = visitorAndTotal({
   message: makeMsg('Too many messages sent. Please try again later.'),
 });
 
+const visitLimiter = visitorAndTotal({
+  windowMs: 15 * MINUTE, perVisitor: 20, total: 1000,
+  message: makeMsg('Too many visits counted.'),
+});
+
 const chatLimiter = visitorAndTotal({
   windowMs: MINUTE, perVisitor: 15, total: 120,
   message: { error: 'Too many messages. Please wait a moment before trying again.' },
@@ -55,6 +60,21 @@ const refreshLimiter = rateLimit({
   message: makeMsg('Too many token refresh requests.'),
 });
 
+// Signed-in owner: password and code checks of the two-step settings
+const twoStepLimiter = rateLimit({
+  windowMs: 15 * MINUTE,
+  max: 15,
+  keyGenerator: (req) => req.user.userId,
+  message: makeMsg('Too many attempts. Please try again in 15 minutes.'),
+});
+
+const backupLimiter = rateLimit({
+  windowMs: 15 * MINUTE,
+  max: 20,
+  keyGenerator: (req) => req.user.userId,
+  message: makeMsg('Too many backups in a short time. Please try again in 15 minutes.'),
+});
+
 const resetLimiter = rateLimit({
   windowMs: 15 * MINUTE,
   max: 5,
@@ -62,4 +82,4 @@ const resetLimiter = rateLimit({
   message: makeMsg('Too many reset attempts. Please try again later.'),
 });
 
-module.exports = { apiLimiter, contactLimiter, chatLimiter, resetLimiter, otpLimiter, loginLimiter, refreshLimiter };
+module.exports = { apiLimiter, contactLimiter, visitLimiter, chatLimiter, resetLimiter, otpLimiter, loginLimiter, refreshLimiter, twoStepLimiter, backupLimiter };

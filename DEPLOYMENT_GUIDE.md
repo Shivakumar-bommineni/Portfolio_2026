@@ -278,14 +278,14 @@ The frontend built with Vite and React can be hosted globally on Vercel or Netli
 | `SUPER_ADMIN_PHONE` | No | Default seeded admin phone number | `+917991234567` |
 | `SUPER_ADMIN_PASSWORD` | No | Default seeded admin password | `SuperAdmin@123` |
 | `SUPER_ADMIN_NAME` | No | Admin display name | `Shivakumar Admin` |
-| `FIREBASE_CONFIG` | No | JSON string of Firebase Admin service account | `{"project_id": ...}` |
+| `SUPER_ADMIN_RESET_2FA` | No | Phone and recovery codes lost: set to `true` for one start to turn the two-step login off, then remove it | `true` |
+| `TWO_STEP_KEY` | No | Encrypts the two-step login secret; `JWT_REFRESH_SECRET` is used when it is not set. Changing the key in use stops the phone codes (recovery codes still work) | a long random text |
 
 ### Frontend (`frontend/.env`)
 
 | Variable | Required | Description | Example |
 | :--- | :---: | :--- | :--- |
 | `VITE_API_URL` | Yes | Live backend API and Socket.IO URL | `https://api.yourdomain.com` |
-| `VITE_FIREBASE_VAPID_KEY` | No | Web Push VAPID key for background alerts | `BOr...` |
 
 ---
 

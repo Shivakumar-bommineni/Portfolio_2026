@@ -12,6 +12,7 @@ export function getNotificationLink(notif) {
   const meta = readMeta(notif.metadata_json);
 
   if (meta.messageId) return `/messages?open=${encodeURIComponent(meta.messageId)}`;
+  if (meta.action === 'two_step') return '/security';
   if (notif.type === 'Security' || notif.source_type === 'auth.security' || meta.resourceType === 'active_devices') {
     // Sign-ins and devices are in the activity log; a password change is there under "Changes"
     return meta.action === 'change_password' ? '/activity?type=changes' : '/activity?type=signins';

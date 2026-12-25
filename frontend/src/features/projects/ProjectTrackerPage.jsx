@@ -13,6 +13,7 @@ import StatTile from '@/components/ui/StatTile';
 import { askConfirm } from '@/utils/confirm';
 import { projectAPI } from '@/services/api';
 import useLoader from '@/hooks/useLoader';
+import useOpenItem from '@/hooks/useOpenItem';
 import LoadError from '@/components/feedback/LoadError';
 import { toast } from '@/utils/toast';
 import { isGone, saveErrorText } from '@/utils/apiError';
@@ -167,7 +168,7 @@ function InvoiceModal({ project, onClose }) {
                 <div style={{ textAlign: 'right' }}>
                   <div style={{ fontWeight: 900, fontSize: '1.1rem' }}>Shivakumar Bommineni</div>
                   <div style={{ opacity: .8, fontSize: '.78rem', marginTop: '.2rem' }}>Full Stack Developer</div>
-                  <div style={{ opacity: .8, fontSize: '.78rem' }}>xrdashboard.chrp@gmail.com</div>
+                  <div style={{ opacity: .8, fontSize: '.78rem' }}>shivabommineni3@gmail.com</div>
                 </div>
               </div>
             </div>
@@ -231,7 +232,7 @@ function InvoiceModal({ project, onClose }) {
               </div>
 
               <div style={{ marginTop: '1.5rem', paddingTop: '1rem', borderTop: '1px solid #f1f5f9', fontSize: '.72rem', color: '#94a3b8', textAlign: 'center' }}>
-                Thank you for your business! · For questions contact xrdashboard.chrp@gmail.com
+                Thank you for your business! · For questions contact shivabommineni3@gmail.com
               </div>
             </div>
           </div>
@@ -248,6 +249,8 @@ export default function ProjectTrackerPage() {
   const [saving, setSaving]         = useState(false);
 
   const { loading, error, reload } = useLoader(() => projectAPI.getAll(), (r) => setProjects(r.data.projects || []));
+  const edit = (p) => setForm({ ...p, tech_stack: (p.tech_stack || []).join(', '), rate: p.rate || '', total_amount: p.total_amount || '' });
+  useOpenItem(projects, edit);
 
   const save = async () => {
     if (!form.name.trim()) return;
@@ -360,7 +363,7 @@ export default function ProjectTrackerPage() {
 
                     <div className="ws-card-foot">
                       <button className="btn btn-ghost btn-sm" onClick={() => setInvoice(proj)}><FileText size={14} /> Invoice</button>
-                      <button className="btn btn-ghost btn-sm" onClick={() => setForm({ ...proj, tech_stack: (proj.tech_stack || []).join(', '), rate: proj.rate || '', total_amount: proj.total_amount || '' })}>Edit</button>
+                      <button className="btn btn-ghost btn-sm" onClick={() => edit(proj)}>Edit</button>
                       <button className="btn btn-ghost btn-sm" onClick={() => remove(proj.id)} style={{ color: 'var(--error)' }} aria-label="Delete project"><Trash2 size={15} /></button>
                     </div>
                   </div>

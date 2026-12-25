@@ -2,14 +2,17 @@ import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import DashSidebar from '@/layouts/sidebar/DashSidebar';
 import DashTopbar from '@/layouts/topbar/DashTopbar';
 import { Download, RotateCcw } from 'lucide-react';
-import { resumeAPI } from '@/services/api';
+import { useSearchParams } from 'react-router-dom';
+import { resumeAPI, resumeVersionAPI } from '@/services/api';
 import useLoader from '@/hooks/useLoader';
 import useUnsavedChanges from '@/hooks/useUnsavedChanges';
 import LoadError from '@/components/feedback/LoadError';
+import { setUnsaved } from '@/utils/unsaved';
 import { saveErrorText } from '@/utils/apiError';
 import { DEFAULT_RESUME } from './config/defaultResume';
 import { normalizeResume, isLegacyResume } from './config/normalizeResume';
 import { SaveIcon, PrintIcon } from './components/ResumeIcons';
+import VersionBar from './components/VersionBar';
 import ResumeEditorPanel from './components/ResumeEditorPanel';
 import ResumePreview, { RESUME_CSS } from './components/ResumePreview';
 
@@ -36,7 +39,20 @@ function useIsNarrow(px = 1180) {
   return narrow;
 }
 
+/** Every version gets its own editor (key), so what is on screen can never be saved into another version. */
 export default function ResumeBuilderPage() {
+  const [params, setParams] = useSearchParams();
+  const id = params.get('version');
+  const [versions, setVersions] = useState(null); // null: the server does not know versions yet, or they could not be loaded
+  useEffect(() => { resumeVersionAPI.getAll().then((res) => setVersions(res.data.versions || []), () => {}); }, []);
+
+  const open = (next) => setParams(next ? { version: next } : {});
+  const changed = (version, removed) => setVersions((old) => [...(old || []).filter((v) => v.id !== (version?.id || removed)), ...(version ? [version] : [])].sort((a, b) => a.name.localeCompare(b.name)));
+  return <ResumeEditor key={id || 'main'} versionId={id} versions={versions} onOpen={open} onVersions={changed} />;
+}
+
+function ResumeEditor({ versionId, versions, onOpen, onVersions }) {
+  const [versionName, setVersionName] = useState('');
   const [resume, setResume] = useState(() => normalizeResume(null));
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -52,9 +68,11 @@ export default function ResumeBuilderPage() {
   const narrow = useIsNarrow();
 
   /* load saved resume; old-layout data is NOT silently used or overwritten */
-  const { loading, error: loadError, reload } = useLoader(() => resumeAPI.get(), (res) => {
-        if (!('data' in res.data)) throw new Error('Unexpected answer');
-        const raw = res.data.data;
+  const { loading, error: loadError, reload } = useLoader(() => (versionId ? resumeVersionAPI.get(versionId) : resumeAPI.get()), (res) => {
+        const saved = versionId ? res.data.version : res.data;
+        if (!saved || !('data' in saved)) throw new Error('Unexpected answer');
+        if (versionId) setVersionName(saved.name);
+        const raw = saved.data;
         if (raw && isLegacyResume(raw)) {
           setLegacy(raw);
           const d = normalizeResume(null);
@@ -76,7 +94,8 @@ export default function ResumeBuilderPage() {
     setError('');
     setSaved(false);
     try {
-      await resumeAPI.save(resume);
+      if (versionId) await resumeVersionAPI.update(versionId, { name: versionName, data: resume });
+      else await resumeAPI.save(resume);
       setSavedJson(JSON.stringify(resume));
       setLegacy(null);
       setSaved(true);
@@ -86,7 +105,7 @@ export default function ResumeBuilderPage() {
     } finally {
       setSaving(false);
     }
-  }, [resume, ready]);
+  }, [resume, ready, versionId, versionName]);
 
   /* Ctrl/Cmd+S */
   useEffect(() => {
@@ -174,7 +193,10 @@ export default function ResumeBuilderPage() {
       <DashSidebar active="resume" />
       <div className="dash-main">
         <DashTopbar title="Resume Builder" />
-        <div className="load-error-page"><LoadError error={loadError} onRetry={reload} what="your saved resume" /></div>
+        <div className="load-error-page">
+          <LoadError error={loadError} onRetry={reload} what="your saved resume" />
+          {versionId && <button type="button" className="btn btn-secondary btn-sm" style={{ margin: '1rem auto', display: 'block' }} onClick={() => onOpen(null)}>Open the main resume</button>}
+        </div>
       </div>
     </div>
   );
@@ -244,6 +266,12 @@ export default function ResumeBuilderPage() {
           )}
           <button className="btn btn-primary btn-sm" onClick={handleSave} disabled={saving}>{saving ? 'Saving…' : <><SaveIcon /> Save</>}</button>
         </DashTopbar>
+
+        {versions && (
+          <VersionBar versions={versions} current={versionId ? { id: versionId, name: versionName } : null} resume={resume} saved={savedJson ? JSON.parse(savedJson) : resume}
+            onOpen={onOpen} onCopied={() => { setSavedJson(JSON.stringify(resume)); setUnsaved(false); }}
+            onChanged={(version, removed) => { onVersions(version, removed); if (version?.id === versionId) setVersionName(version.name); }} />
+        )}
 
         {legacy && (
           <div role="status" style={{ display: 'flex', flexWrap: 'wrap', gap: '.6rem', alignItems: 'center', padding: '.6rem 1rem', background: 'var(--primary-lt)', borderBottom: '1px solid var(--border)', fontSize: '.8rem' }}>

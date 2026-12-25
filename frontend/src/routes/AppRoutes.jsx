@@ -21,6 +21,13 @@ const BookmarksPage = lazyPage(() => import('@/features/bookmarks/BookmarksPage'
 const ProjectTrackerPage = lazyPage(() => import('@/features/projects/ProjectTrackerPage'));
 const NotificationsPage = lazyPage(() => import('@/features/notifications/NotificationsPage'));
 const ActivityLogPage = lazyPage(() => import('@/features/activity-log/ActivityLogPage'));
+const CalendarPage = lazyPage(() => import('@/features/calendar/CalendarPage'));
+const SnippetsPage = lazyPage(() => import('@/features/snippets/SnippetsPage'));
+const InsightsPage = lazyPage(() => import('@/features/insights/InsightsPage'));
+const JobTrackerPage = lazyPage(() => import('@/features/jobs/JobTrackerPage'));
+const MockInterviewPage = lazyPage(() => import('@/features/mock-interview/MockInterviewPage'));
+const NewsPage = lazyPage(() => import('@/features/news/NewsPage'));
+const SecurityPage = lazyPage(() => import('@/features/security/SecurityPage'));
 const MessagesPage = lazyPage(() => import('@/features/messages/MessagesPage'));
 
 /** Every address of the site and the page it opens. */
@@ -68,6 +75,21 @@ export default function AppRoutes() {
       <Route path="/projects" element={
         <ProtectedRoute><ProjectTrackerPage /></ProtectedRoute>
       } />
+      <Route path="/jobs" element={
+        <ProtectedRoute><JobTrackerPage /></ProtectedRoute>
+      } />
+      <Route path="/mock-interview" element={
+        <ProtectedRoute><MockInterviewPage /></ProtectedRoute>
+      } />
+      <Route path="/news" element={
+        <ProtectedRoute><NewsPage /></ProtectedRoute>
+      } />
+      <Route path="/calendar" element={
+        <ProtectedRoute><CalendarPage /></ProtectedRoute>
+      } />
+      <Route path="/snippets" element={
+        <ProtectedRoute><SnippetsPage /></ProtectedRoute>
+      } />
 
       {/* Role-gated */}
       <Route path="/messages" element={
@@ -75,6 +97,12 @@ export default function AppRoutes() {
       } />
       <Route path="/activity" element={
         <RoleRoute roles={['super_admin']}><ActivityLogPage /></RoleRoute>
+      } />
+      <Route path="/insights" element={
+        <RoleRoute roles={['super_admin']}><InsightsPage /></RoleRoute>
+      } />
+      <Route path="/security" element={
+        <RoleRoute roles={['super_admin']}><SecurityPage /></RoleRoute>
       } />
       <Route path="/admin" element={
         <RoleRoute roles={['admin', 'super_admin']}><AdminDashboardPage /></RoleRoute>

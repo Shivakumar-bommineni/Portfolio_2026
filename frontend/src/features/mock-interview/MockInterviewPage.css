@@ -1,0 +1,44 @@
+.mock-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mock-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 1rem; align-items: start; }
+.mock-setup { display: grid; gap: 1rem; padding: 1.25rem; }
+.mock-setup h2 { font-size: 1.05rem; font-weight: 700; }
+.mock-setup label { display: grid; gap: .35rem; } .mock-setup label > span { color: var(--text-sec); font-size: .82rem; font-weight: 700; }
+.mock-setup p { color: var(--text-muted); font-size: .84rem; }
+.mock-list { margin-top: 1rem; }
+.mock-list li { display: flex; align-items: center; gap: .8rem; padding: .6rem 0; } .mock-list li + li { border-top: 1px solid var(--border); }
+.mock-list li > span:nth-child(2) { flex: 1; min-width: 0; } .mock-list :is(b, small) { display: block; }
+.mock-list b { font-size: .87rem; } .mock-list small { margin-top: .1rem; color: var(--text-muted); font-size: .78rem; }
+
+.mock-run { max-width: 860px; margin: 0 auto; }
+.mock-run header { display: flex; align-items: center; gap: .8rem; padding: .8rem 1.25rem; font-size: .88rem; }
+.mock-run header b { flex: 1; }
+.mock-clock { display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .75rem; border-radius: 99px; background: var(--surface-alt); font-weight: 700; font-variant-numeric: tabular-nums; }
+.mock-clock.is-low { background: color-mix(in srgb, var(--error) 14%, transparent); color: var(--error); }
+.mock-bar { height: 4px; background: var(--surface-alt); } .mock-bar i { display: block; height: 100%; background: var(--grad); transition: width .4s var(--glide); }
+.mock-q { padding: 2rem 1.5rem; animation: mockIn .35s var(--glide); }
+.mock-q > small { color: var(--primary); font-size: .8rem; font-weight: 700; }
+.mock-q h2 { margin: .4rem 0 1rem; font-size: 1.3rem; font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
+.mock-q > p { margin-bottom: 1.4rem; color: var(--text-sec); font-size: .9rem; }
+.mock-answer { padding: 1rem 1.1rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-alt); }
+.mock-marks { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: 1.25rem; }
+.mock-marks span { margin-right: .3rem; color: var(--text-sec); font-size: .85rem; }
+.mock-marks button { min-height: 44px; padding: 0 1.2rem; border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--tone) 12%, transparent); color: color-mix(in srgb, var(--tone) var(--ink-mix), var(--ink-to)); font: 700 .86rem var(--font-sans); cursor: pointer; transition: background .2s; }
+.mock-marks button:hover { background: color-mix(in srgb, var(--tone) 24%, transparent); }
+
+.mock-result { display: flex; align-items: center; gap: 1.4rem; margin-bottom: 1rem; padding: 1.4rem; }
+.mock-score { display: grid; place-items: center; flex: none; width: 104px; height: 104px; border-radius: 50%; background: radial-gradient(var(--surface) 62%, transparent 63%), conic-gradient(var(--tone) calc(var(--part) * 1%), var(--surface-alt) 0); }
+.mock-score b { font-size: 1.35rem; font-weight: 800; }
+.mock-result h2 { font-size: 1.15rem; font-weight: 700; } .mock-result p { margin: .2rem 0; color: var(--text-sec); font-size: .87rem; }
+.mock-review { margin-bottom: 1.5rem; }
+.mock-review details + details { border-top: 1px solid var(--border); }
+.mock-review summary { display: flex; align-items: center; gap: .8rem; padding: .85rem 1.1rem; font-size: .88rem; font-weight: 600; line-height: 1.45; cursor: pointer; }
+.mock-review summary span:first-child { flex: 1; }
+.mock-review .prep-text { padding: 0 1.1rem 1.1rem; }
+@keyframes mockIn { from { opacity: 0; transform: translateX(14px); } }
+@media (max-width: 1000px) { .mock-columns { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .mock-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } .mock-stats .ws-tile { display: none; }
+  .mock-q { padding: 1.4rem 1.1rem; } .mock-q h2 { font-size: 1.12rem; } .mock-q > .btn { width: 100%; }
+  .mock-marks span { flex: 1 0 100%; } .mock-marks button { flex: 1; padding: 0 .4rem; }
+}
+@media (prefers-reduced-motion: reduce) { .mock-q { animation: none; } }

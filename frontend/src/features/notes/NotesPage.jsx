@@ -12,6 +12,7 @@ import exportCsv from '@/utils/exportCsv';
 import { askConfirm } from '@/utils/confirm';
 import { notesAPI } from '@/services/api';
 import useLoader from '@/hooks/useLoader';
+import useOpenItem from '@/hooks/useOpenItem';
 import LoadError from '@/components/feedback/LoadError';
 import { toast } from '@/utils/toast';
 import { isGone, saveErrorText } from '@/utils/apiError';
@@ -179,6 +180,7 @@ export default function NotesPage() {
     sorts: [SORT_NEWEST, SORT_OLDEST, sortByText('title', 'Title A–Z')],
     sizes: [10, 25, 50],
   });
+  useOpenItem(notes, setViewing);
   const tags = [...new Set(notes.flatMap((n) => n.tags || []))].sort();
   const download = () => exportCsv('notes', list.all, [['Title', (n) => n.title], ['Note', (n) => n.content], ['Tags', (n) => n.tags], ['Created', (n) => n.created_at]]);
 

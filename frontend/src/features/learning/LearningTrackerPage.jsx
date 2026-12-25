@@ -13,6 +13,7 @@ import StatTile from '@/components/ui/StatTile';
 import { askConfirm } from '@/utils/confirm';
 import { learningAPI } from '@/services/api';
 import useLoader from '@/hooks/useLoader';
+import useOpenItem from '@/hooks/useOpenItem';
 import LoadError from '@/components/feedback/LoadError';
 import { toast } from '@/utils/toast';
 import { isGone, saveErrorText } from '@/utils/apiError';
@@ -108,6 +109,7 @@ export default function LearningTrackerPage() {
   const [saving, setSaving]       = useState(false);
 
   const { loading, error, reload } = useLoader(() => learningAPI.getAll(), (r) => setResources(r.data.resources || []));
+  useOpenItem(resources, (l) => setForm({ ...l, tags: (l.tags || []).join(', ') }));
 
   const save = async () => {
     if (!form.name.trim()) return;

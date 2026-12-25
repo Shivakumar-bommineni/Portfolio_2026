@@ -12,6 +12,7 @@ import StatTile from '@/components/ui/StatTile';
 import { askConfirm } from '@/utils/confirm';
 import { interviewAPI } from '@/services/api';
 import useLoader from '@/hooks/useLoader';
+import useOpenItem from '@/hooks/useOpenItem';
 import LoadError from '@/components/feedback/LoadError';
 import { toast } from '@/utils/toast';
 import { isGone, saveErrorText } from '@/utils/apiError';
@@ -181,6 +182,7 @@ export default function InterviewPrepPage() {
     (res) => setQuestions(res.data.questions || [])
   );
 
+  useOpenItem(questions, setEditing);
   const list = useListView(questions, {
     text: (q) => `${q.question} ${q.answer || ''}`,
     filters: {

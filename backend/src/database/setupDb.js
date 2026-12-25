@@ -26,6 +26,16 @@ const setup = async (closePool = false) => {
     `);
 
     await client.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS role VARCHAR(20) DEFAULT 'user' NOT NULL;`);
+    await client.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_backup_at TIMESTAMP WITH TIME ZONE;`);
+    // Two-step login (services/twoStepService.js): the secrets are encrypted, the recovery codes are hashes
+    await client.query(`
+      ALTER TABLE users
+        ADD COLUMN IF NOT EXISTS two_step_enabled BOOLEAN DEFAULT FALSE NOT NULL,
+        ADD COLUMN IF NOT EXISTS two_step_secret TEXT,
+        ADD COLUMN IF NOT EXISTS two_step_pending TEXT,
+        ADD COLUMN IF NOT EXISTS two_step_last_step BIGINT,
+        ADD COLUMN IF NOT EXISTS two_step_recovery TEXT[] DEFAULT '{}' NOT NULL;
+    `);
 
     await client.query(`
       CREATE TABLE IF NOT EXISTS otps (
@@ -319,6 +329,92 @@ const setup = async (closePool = false) => {
         day DATE NOT NULL,
         items TEXT[] NOT NULL DEFAULT '{}',
         PRIMARY KEY (user_id, day)
+      );
+    `);
+
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS prep_mocks (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        taken_on DATE NOT NULL,
+        focus VARCHAR(60) NOT NULL DEFAULT '',
+        total INTEGER NOT NULL,
+        score INTEGER NOT NULL,
+        minutes INTEGER NOT NULL,
+        created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_prep_mocks_user ON prep_mocks(user_id);
+    `);
+
+    // ── Job search ───────────────────────────────────────────────
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS resume_versions (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        name VARCHAR(100) NOT NULL,
+        data JSONB NOT NULL,
+        created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+        updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_resume_versions_user ON resume_versions(user_id);
+      CREATE TABLE IF NOT EXISTS job_applications (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        company VARCHAR(150) NOT NULL,
+        role VARCHAR(150) NOT NULL,
+        location VARCHAR(150) NOT NULL DEFAULT '',
+        salary VARCHAR(100) NOT NULL DEFAULT '',
+        link TEXT NOT NULL DEFAULT '',
+        stage VARCHAR(20) NOT NULL DEFAULT 'applied',
+        applied_on DATE,
+        follow_up_on DATE,
+        interview_at TIMESTAMP WITH TIME ZONE,
+        resume_version_id UUID REFERENCES resume_versions(id) ON DELETE SET NULL,
+        resume_name VARCHAR(100) NOT NULL DEFAULT '',
+        notes TEXT NOT NULL DEFAULT '',
+        created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+        updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_jobs_user ON job_applications(user_id);
+      CREATE TABLE IF NOT EXISTS snippets (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        title VARCHAR(200) NOT NULL,
+        language VARCHAR(20) NOT NULL DEFAULT 'text',
+        code TEXT NOT NULL,
+        notes TEXT NOT NULL DEFAULT '',
+        tags TEXT[] NOT NULL DEFAULT '{}',
+        created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+        updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_snippets_user ON snippets(user_id);
+    `);
+
+    // Daily reminder
+    await client.query(`
+      ALTER TABLE user_notification_settings ADD COLUMN IF NOT EXISTS daily_reminder BOOLEAN DEFAULT TRUE;
+      ALTER TABLE user_notification_settings ADD COLUMN IF NOT EXISTS reminder_email BOOLEAN DEFAULT FALSE;
+      ALTER TABLE user_notification_settings ADD COLUMN IF NOT EXISTS reminder_hour SMALLINT DEFAULT 8;
+      ALTER TABLE user_notification_settings ADD COLUMN IF NOT EXISTS time_zone VARCHAR(60);
+      ALTER TABLE user_notification_settings ADD COLUMN IF NOT EXISTS reminder_sent_on DATE;
+    `);
+
+    // Visits of the public portfolio: daily totals, and marks that tell a new visitor from a returning one on the same day
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS site_visits (
+        day DATE NOT NULL,
+        kind VARCHAR(10) NOT NULL,
+        source VARCHAR(80) NOT NULL,
+        device VARCHAR(10) NOT NULL,
+        total INTEGER NOT NULL DEFAULT 0,
+        people INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (day, kind, source, device)
+      );
+      CREATE TABLE IF NOT EXISTS site_visit_marks (
+        day DATE NOT NULL,
+        kind VARCHAR(10) NOT NULL,
+        mark CHAR(64) NOT NULL,
+        PRIMARY KEY (day, kind, mark)
       );
     `);
 

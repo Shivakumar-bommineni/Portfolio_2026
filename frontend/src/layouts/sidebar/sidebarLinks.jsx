@@ -48,11 +48,59 @@ export const NAV_ITEMS = [
     ),
   },
   {
+    key: 'mock', to: '/mock-interview', label: 'Mock Interview',
+    icon: (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <path d="M12 2a3 3 0 00-3 3v6a3 3 0 006 0V5a3 3 0 00-3-3z"/><path d="M19 10v1a7 7 0 01-14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/>
+      </svg>
+    ),
+  },
+  {
     key: 'interview', to: '/interview', label: 'Interview Prep',
     icon: (
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
         <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/>
         <line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+    ),
+  },
+  {
+    key: 'calendar', to: '/calendar', label: 'Calendar',
+    icon: (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+      </svg>
+    ),
+  },
+  {
+    key: 'snippets', to: '/snippets', label: 'Code Snippets',
+    icon: (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+      </svg>
+    ),
+  },
+  {
+    key: 'insights', to: '/insights', label: 'Visitors & Status', ownerOnly: true,
+    icon: (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <path d="M3 3v18h18"/><path d="M7 15l4-5 4 3 5-7"/>
+      </svg>
+    ),
+  },
+  {
+    key: 'jobs', to: '/jobs', label: 'Job Tracker',
+    icon: (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>
+      </svg>
+    ),
+  },
+  {
+    key: 'news', to: '/news', label: "What's New",
+    icon: (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <path d="M4 4h13v16H6a2 2 0 01-2-2z"/><path d="M17 8h3v10a2 2 0 01-2 2"/><line x1="8" y1="8" x2="13" y2="8"/><line x1="8" y1="12" x2="13" y2="12"/><line x1="8" y1="16" x2="11" y2="16"/>
       </svg>
     ),
   },
@@ -108,6 +156,14 @@ export const NAV_ITEMS = [
     ),
   },
   {
+    key: 'security', to: '/security', label: 'Security & Backup', ownerOnly: true,
+    icon: (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>
+      </svg>
+    ),
+  },
+  {
     key: 'notifications', to: '/notifications', label: 'Notifications',
     icon: (
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -126,11 +182,11 @@ export const visibleNavItems = (user) => NAV_ITEMS.filter((item) => !item.ownerO
  * To move a page, move its key. A page listed in no module is shown on its own, above the modules.
  */
 const NAV_MODULES = [
-  { key: 'preparation', label: 'Interview Preparation', icon: <GraduationCap size={16} />, items: ['prep', 'interview', 'learning'] },
-  { key: 'library', label: 'Notes & Bookmarks', icon: <Library size={16} />, items: ['notes', 'bookmarks'] },
-  { key: 'work', label: 'Work', icon: <Briefcase size={16} />, items: ['todos', 'projects'] },
-  { key: 'career', label: 'Resume & Portfolio', icon: <UserRound size={16} />, items: ['resume', 'portfolio-editor'] },
-  { key: 'inbox', label: 'Inbox & Activity', icon: <Inbox size={16} />, items: ['messages', 'notifications', 'activity'] },
+  { key: 'preparation', label: 'Interview Preparation', icon: <GraduationCap size={16} />, items: ['prep', 'mock', 'interview', 'learning'] },
+  { key: 'library', label: 'Notes & News', icon: <Library size={16} />, items: ['notes', 'snippets', 'bookmarks', 'news'] },
+  { key: 'work', label: 'Work', icon: <Briefcase size={16} />, items: ['calendar', 'todos', 'projects'] },
+  { key: 'career', label: 'Jobs & Resume', icon: <UserRound size={16} />, items: ['jobs', 'resume', 'portfolio-editor'] },
+  { key: 'inbox', label: 'Inbox & Activity', icon: <Inbox size={16} />, items: ['messages', 'notifications', 'insights', 'activity'] },
 ];
 
 /** Splits menu items into the ones shown on their own (`single`) and the `modules` with what is inside. Empty modules are left out. */

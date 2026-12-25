@@ -8,6 +8,8 @@ const TASKS = ['topic', 'questions', 'coding', 'speaking'];
 const TOPIC_KEY = /^[a-z0-9-]{2,40}:\d{1,2}$/;
 const OWN_KEY = /^own:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
 
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
 // Dates are sent as text: a DATE read by the driver becomes a time and can move by a day
 const text = (column) => `to_char(${column}, 'YYYY-MM-DD') AS ${column}`;
 const REVIEW = `question_key, rating, interval_days, base_days, times, ${text('due_on')}, ${text('last_on')}`;
@@ -102,6 +104,34 @@ exports.setTask = async (req, res) => {
     [userId, day, TASKS.length, today]
   );
   res.json({ day: rows[0] || { plan_day: day, tasks: [], started_on: null, completed_on: null }, activity: await activityOf(userId, today) });
+};
+
+const MOCK = `id, ${text('taken_on')}, focus, total, score, minutes, created_at`;
+
+exports.getMocks = async (req, res) => {
+  const { rows } = await pool.query(`SELECT ${MOCK} FROM prep_mocks WHERE user_id=$1 ORDER BY prep_mocks.taken_on DESC, created_at DESC LIMIT 200`, [req.user.userId]);
+  res.json({ mocks: rows });
+};
+
+/** Result of a mock interview: { focus, total, score (percent), minutes, today } */
+exports.addMock = async (req, res) => {
+  const { focus, total, score, minutes } = req.body;
+  const { userId } = req.user;
+  const today = checkToday(req.body.today);
+  const whole = (n, min, max) => Number.isInteger(n) && n >= min && n <= max;
+  if (!today) return bad(res, "The date on this device doesn't look right. Please check it and try again.");
+  if (!whole(total, 1, 100) || !whole(score, 0, 100) || !whole(minutes, 0, 600)) return bad(res, 'The result is not valid.');
+  const { rows } = await pool.query(
+    `INSERT INTO prep_mocks (user_id, taken_on, focus, total, score, minutes) VALUES ($1,$2,$3,$4,$5,$6) RETURNING ${MOCK}`,
+    [userId, today, String(focus || 'All topics').slice(0, 60), total, score, minutes]
+  );
+  await addActivity(userId, today, `m:${rows[0].id}`); // counts for the streak
+  res.status(201).json({ mock: rows[0] });
+};
+
+exports.removeMock = async (req, res) => {
+  if (UUID.test(req.params.id)) await pool.query('DELETE FROM prep_mocks WHERE id=$1 AND user_id=$2', [req.params.id, req.user.userId]);
+  res.json({ success: true });
 };
 
 module.exports = wrapAll(exports);

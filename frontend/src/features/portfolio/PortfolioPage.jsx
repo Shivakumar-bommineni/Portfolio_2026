@@ -6,6 +6,7 @@ import { useAuth } from "@/context/AuthContext";
 import { portfolioAPI } from "@/services/api";
 import ErrorBoundary from "@/components/feedback/ErrorBoundary";
 import { lazyPage } from "@/utils/lazyPage";
+import { countVisit } from "@/utils/countVisit";
 import { toast } from "@/utils/toast";
 import { DEFAULT_CONFIG } from "./config/defaultPortfolio";
 import { buildConfig, cacheConfig, readCachedConfig } from "./config/portfolioConfig";
@@ -29,7 +30,7 @@ function BackToClassic({ onSwitch }) {
 
 export default function PortfolioPage() {
   const { theme = "dark", toggle } = useTheme() || {};
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -54,6 +55,7 @@ export default function PortfolioPage() {
   };
 
   useDockAutoHide();
+  useEffect(() => { if (!loading && !user) countVisit("view"); }, [loading, user]);
 
   useEffect(() => {
     if (location.pathname === "/advanced") {

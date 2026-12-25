@@ -111,7 +111,7 @@
 .lx-theme { right: 16px; display: grid; place-items: center; width: 40px; padding: 0; }
 .lx-back:hover { background: rgba(255, 255, 255, .22); transform: translateX(-3px); }
 .lx-theme:hover { background: rgba(255, 255, 255, .22); transform: rotate(18deg); }
-.lx-page :is(.lx-back, .lx-theme, .lx-eye, .login-btn-submit):focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+.lx-page :is(.lx-back, .lx-theme, .lx-eye, .lx-link, .login-btn-submit):focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
 
 @media (min-width: 641px) {
   .lb { padding: 92px 32px 84px; text-align: center; }
@@ -158,3 +158,11 @@
   .lx-page *, .lx-page *::before, .lx-page *::after { animation: none !important; transition: none !important; }
   .lx-particles, .lx-scan, .lx-rings b { display: none; }
 }
+
+/* two-step login */
+.lx-input.is-code { font-size: 1.35rem; font-weight: 700; letter-spacing: .28em; font-variant-numeric: tabular-nums; }
+.lx-input.is-recovery { letter-spacing: .06em; text-transform: uppercase; }
+.lx-input:is(.is-code, .is-recovery)::placeholder { font-weight: 500; opacity: .55; text-transform: none; }
+.lx-note { display: block; margin-top: .5rem; font-size: .8rem; line-height: 1.5; color: var(--text-muted); }
+.lx-link { justify-self: center; min-height: 40px; margin-top: .55rem; padding: 0 .6rem; border: 0; border-radius: 8px; background: none; color: var(--primary); font: inherit; font-size: .84rem; font-weight: 600; cursor: pointer; }
+.lx-link:hover { text-decoration: underline; }

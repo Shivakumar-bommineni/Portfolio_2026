@@ -40,12 +40,12 @@ DB_HOST=localhost
 DB_PORT=5432
 DB_NAME=Securepaydb
 DB_USER=postgres
-DB_PASSWORD=chrpindia@123
+DB_PASSWORD=your_postgres_password_here
 
 # Gmail SMTP — for contact form emails
-SMTP_USER=shivakumar.chrp@gmail.com
+SMTP_USER=shivabommineni3@gmail.com
 SMTP_PASS=your_gmail_app_password_here    ← paste 16-char App Password here
-SMTP_TO=shivakumar.chrp@gmail.com
+SMTP_TO=shivabommineni3@gmail.com
 
 # Ollama model
 OLLAMA_MODEL=llama3.2:latest
@@ -90,7 +90,7 @@ cd SecurePayApp/backend
 npm run seed:admin
 ```
 
-Login credentials → phone: `+917991234567` / password: `SuperAdmin@123`
+Login credentials → phone: `+917991234567` / password: the value of `SUPER_ADMIN_PASSWORD` in your `backend/.env`
 
 ### 1f. Pull the Ollama model (for AI portfolio chat)
 

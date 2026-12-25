@@ -1,0 +1,14 @@
+.snip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.snip { display: flex; flex-direction: column; gap: .7rem; min-width: 0; padding: 1rem 1.1rem 1.1rem; }
+.snip header { display: flex; align-items: center; gap: .1rem; } .snip h2 { flex: 1; font-size: .98rem; font-weight: 700; }
+.snip > p { color: var(--text-sec); font-size: .84rem; line-height: 1.55; }
+.code { --c-word: #b45309; --c-string: #047857; --c-name: #1d4ed8; --c-tag: #be123c; --c-number: #7c3aed; --c-comment: #64748b; flex: 1; overflow: hidden; border: 1px solid var(--border); border-radius: 11px; background: var(--surface-alt); }
+[data-theme="dark"] .code { --c-word: #fbbf24; --c-string: #6ee7b7; --c-name: #93c5fd; --c-tag: #fda4af; --c-number: #c4b5fd; --c-comment: #94a3b8; background: #0a1020; }
+.code-bar { display: flex; align-items: center; justify-content: space-between; padding: .25rem .4rem .25rem .9rem; border-bottom: 1px solid var(--border); color: var(--text-muted); font-size: .76rem; font-weight: 600; }
+.code-bar button { display: inline-flex; align-items: center; gap: .35rem; min-height: 32px; padding: 0 .6rem; border: 0; border-radius: 8px; background: none; color: var(--primary); font: 600 .78rem var(--font-sans); cursor: pointer; }
+.code-bar button:hover { background: var(--primary-lt); }
+.code pre { max-height: 300px; margin: 0; overflow: auto; padding: .85rem .95rem; color: var(--text); font: 400 .81rem/1.65 ui-monospace, 'Cascadia Code', Consolas, Menlo, monospace; tab-size: 2; }
+.code pre:focus-visible, .code-bar button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.code code { padding: 0; background: none; color: inherit; font: inherit; }
+.code-word { color: var(--c-word); } .code-string { color: var(--c-string); } .code-name { color: var(--c-name); } .code-tag { color: var(--c-tag); } .code-number { color: var(--c-number); } .code-comment { color: var(--c-comment); font-style: italic; }
+.fm-field .code-input { min-height: 200px; font: 400 .82rem/1.6 ui-monospace, 'Cascadia Code', Consolas, Menlo, monospace; tab-size: 2; white-space: pre; overflow: auto; }

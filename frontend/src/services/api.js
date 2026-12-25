@@ -13,8 +13,20 @@ export const authAPI = {
   resetPassword: (data) => api.post('/auth/forgot-password/reset', data),
   changePassword: (data) => api.put('/auth/change-password', data),
   refreshToken: (config = {}) => api.post('/auth/refresh', {}, config),
+  twoStep: () => api.get('/auth/two-step'),
+  twoStepSetup: (password) => api.post('/auth/two-step/setup', { password }),
+  twoStepEnable: (code) => api.post('/auth/two-step/enable', { code }),
+  twoStepDisable: (password, code) => api.post('/auth/two-step/disable', { password, code }),
+  twoStepNewCodes: (password, code) => api.post('/auth/two-step/recovery-codes', { password, code }),
   logout: () => api.post('/auth/logout'),
   getMe: (config = {}) => api.get('/auth/me', config),
+};
+
+// Both can be slow: the whole workspace travels in one file
+export const backupAPI = {
+  status: () => api.get('/backup/status'),
+  download: () => api.get('/backup', { timeout: 90000 }),
+  restore: (backup) => api.post('/backup/restore', { backup }, { timeout: 120000 }),
 };
 
 export const superAdminAPI = {
@@ -33,6 +45,26 @@ export const adminAPI = {
   getUsers: (params) => api.get('/admin/users', { params }),
   toggleUser: (id) => api.put(`/admin/users/${id}/toggle`),
 };
+
+/** The five calls of a simple list. */
+const listAPI = (path) => ({
+  getAll: () => api.get(path),
+  get: (id) => api.get(`${path}/${id}`),
+  create: (data) => api.post(path, data),
+  update: (id, data) => api.put(`${path}/${id}`, data),
+  delete: (id) => api.delete(`${path}/${id}`),
+});
+export const jobAPI = listAPI('/jobs');
+export const resumeVersionAPI = listAPI('/resume-versions');
+export const snippetAPI = listAPI('/snippets');
+
+export const siteAPI = {
+  visits: (days) => api.get('/site/visits', { params: { days } }),
+  status: () => api.get('/site/status'),
+};
+
+// The first visitor of the day waits for four blogs
+export const newsAPI = { get: () => api.get('/news', { timeout: 30000 }) };
 
 export const notesAPI = {
   getAll: (params) => api.get('/notes', { params }),
@@ -77,6 +109,9 @@ export const todoAPI = {
 export const prepAPI = {
   get: () => api.get('/prep'),
   rate: (key, rating, today) => api.put(`/prep/reviews/${encodeURIComponent(key)}`, { rating, today }),
+  getMocks: () => api.get('/prep/mocks'),
+  addMock: (data) => api.post('/prep/mocks', data),
+  deleteMock: (id) => api.delete(`/prep/mocks/${id}`),
   setTask: (day, task, done, today) => api.put(`/prep/days/${day}`, { task, done, today }),
 };
 
@@ -105,8 +140,6 @@ export const notificationAPI = {
   markRead: (id) => api.put(`/notifications/${id}/read`),
   markAllRead: () => api.put('/notifications/read-all'),
   dismiss: (id) => api.delete(`/notifications/${id}`),
-  registerPushToken: (data) => api.post('/notifications/push-token', data),
-  unregisterPushToken: (data) => api.delete('/notifications/push-token', { data }),
   getSettings: () => api.get('/notifications/settings'),
   updateSettings: (data) => api.put('/notifications/settings', data),
   sendTest: (data) => api.post('/notifications/test', data),

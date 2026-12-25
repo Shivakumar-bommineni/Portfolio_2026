@@ -1,5 +1,6 @@
 import api from '@/services/httpClient';
-import { bookmarkAPI, interviewAPI, learningAPI, notesAPI, portfolioAPI, prepAPI, projectAPI, todoAPI } from '@/services/api';
+import { hasInterviewAhead, needsFollowUp } from '@/features/jobs/utils/jobs';
+import { backupAPI, bookmarkAPI, interviewAPI, jobAPI, learningAPI, notesAPI, portfolioAPI, prepAPI, projectAPI, todoAPI } from '@/services/api';
 
 /** What the dashboard reads: name → [request, how to get the list out of the answer]. */
 const SOURCES = {
@@ -18,14 +19,19 @@ export const EMPTY_DATA = Object.fromEntries(Object.keys(SOURCES).map((k) => [k,
 /** Loads every list. One that fails becomes null (shown as "–"); only when all fail is it an error. */
 export async function loadDashboard(isOwner) {
   const names = Object.keys(SOURCES);
-  const [messages, ...results] = await Promise.allSettled([
+  const [backup, jobs, messages, ...results] = await Promise.allSettled([
+    isOwner ? backupAPI.status() : Promise.resolve(null),
+    jobAPI.getAll(),
     isOwner ? api.get('/messages', { params: { page: 1 } }) : Promise.resolve(null),
     ...names.map((n) => SOURCES[n][0]()),
   ]);
   const failed = results.filter((r) => r.status === 'rejected');
   if (failed.length === names.length) throw failed[0].reason;
   const data = Object.fromEntries(results.map((r, i) => [names[i], r.status === 'fulfilled' ? SOURCES[names[i]][1](r.value.data) || [] : null]));
-  return { ...data, messages: messages.status === 'rejected' ? null : messages.value?.data?.messages || [], problem: failed[0]?.reason || null };
+  // Extras: when the server does not know them yet, nothing is said about them
+  const lastBackup = backup.status === 'fulfilled' ? backup.value?.data?.lastBackupAt : undefined;
+  const jobList = jobs.status === 'fulfilled' ? jobs.value.data?.jobs || [] : [];
+  return { ...data, jobs: jobList, lastBackup, messages: messages.status === 'rejected' ? null : messages.value?.data?.messages || [], problem: failed[0]?.reason || null };
 }
 
 /* ---------- "Added over time" ---------- */
@@ -46,6 +52,20 @@ export const addedOverTime = (data, range) => buckets(range).map((b) => {
   const counts = KINDS.map(([key, name]) => [name, (data[key] || []).filter((x) => { const t = new Date(x.created_at); return t >= b.from && t < b.to; }).length]).filter(([, n]) => n > 0);
   return { key: b.title, label: b.label, title: b.title, value: counts.reduce((sum, [, n]) => sum + n, 0), details: counts.map(([name, n]) => `${n} ${name}`).join(', ') };
 });
+
+/* ---------- job applications ---------- */
+export const jobReminders = (jobs = []) => ({ followUps: jobs.filter(needsFollowUp), interviews: jobs.filter(hasInterviewAhead).sort((a, b) => new Date(a.interview_at) - new Date(b.interview_at)) });
+
+/* ---------- backup reminder ---------- */
+const BACKUP_EVERY_DAYS = 14;
+
+/** Text for "Needs attention", or null when the last backup is recent (or unknown: undefined). */
+export const backupReminder = (lastBackup) => {
+  if (lastBackup === undefined) return null;
+  if (!lastBackup) return 'You have no backup yet';
+  const days = Math.floor((Date.now() - new Date(lastBackup)) / 864e5);
+  return days >= BACKUP_EVERY_DAYS ? `Your last backup is ${days} days old` : null;
+};
 
 /* ---------- small sums ---------- */
 export const PAYMENTS = ['paid', 'partial', 'unpaid'];

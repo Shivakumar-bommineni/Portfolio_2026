@@ -19,8 +19,12 @@ const todoRoutes     = require('./routes/todoRoutes');
 const bookmarkRoutes = require('./routes/bookmarkRoutes');
 const projectRoutes  = require('./routes/projectRoutes');
 const prepRoutes     = require('./routes/prepRoutes');
+const siteRoutes          = require('./routes/siteRoutes');
+const newsRoutes     = require('./routes/newsRoutes');
+const ownedListRoutes = require('./routes/ownedListRoutes');
 const contactRoutes  = require('./routes/contactRoutes');
 const messageRoutes  = require('./routes/messageRoutes');
+const backupRoutes   = require('./routes/backupRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 const { initSocket } = require('./services/socketService');
 const { errorHandler } = require('./middleware/errorHandler');
@@ -82,16 +86,19 @@ app.use(cors({
 }));
 
 app.use(apiLimiter);
+app.use(cookieParser(process.env.COOKIE_SECRET));
+
+// Before the JSON readers: a backup file is large and is only read after the owner check in its own routes
+app.use('/api/backup', backupRoutes);
 
 // Larger JSON bodies only for the routes that store the owner's own texts, and chat
 app.use(
-  ['portfolio', 'resume', 'notes', 'interview', 'learning', 'todos', 'bookmarks', 'projects'].map((r) => `/api/${r}`),
+  ['portfolio', 'resume', 'notes', 'interview', 'learning', 'todos', 'bookmarks', 'projects', 'jobs', 'resume-versions', 'snippets'].map((r) => `/api/${r}`),
   express.json({ limit: '300kb' })
 );
 app.use('/api/chat', express.json({ limit: '50kb' }));
 app.use(express.json({ limit: '10kb' }));
 app.use(express.urlencoded({ extended: false, limit: '10kb' }));
-app.use(cookieParser(process.env.COOKIE_SECRET));
 
 app.use(activityLog);
 
@@ -108,6 +115,11 @@ app.use('/api/todos',     todoRoutes);
 app.use('/api/bookmarks', bookmarkRoutes);
 app.use('/api/projects',  projectRoutes);
 app.use('/api/prep',      prepRoutes);
+app.use('/api/jobs',      ownedListRoutes(require('./controllers/jobController')));
+app.use('/api/resume-versions', ownedListRoutes(require('./controllers/resumeVersionController')));
+app.use('/api/snippets',  ownedListRoutes(require('./controllers/snippetController')));
+app.use('/api/news',      newsRoutes);
+app.use('/api/site',      siteRoutes);
 app.use('/api/contact',   contactRoutes);
 app.use('/api/messages',  messageRoutes);
 app.use('/api/notifications', notificationRoutes);

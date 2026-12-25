@@ -1,4 +1,6 @@
 const { pool } = require('../config/database');
+const { isMailConfigured } = require('../services/mailService');
+const { isZone } = require('../utils/localTime');
 const { createAndSendNotification } = require('../services/notificationService');
 const { searchOf, sinceOf } = require('../utils/listQuery');
 
@@ -138,71 +140,46 @@ async function dismiss(req, res) {
   }
 }
 
-// POST /api/notifications/push-token
-async function registerPushToken(req, res) {
-  try {
-    const userId = req.user.id || req.user.userId;
-    const { pushToken, deviceType = 'WEB' } = req.body;
-
-    if (!pushToken) return res.status(400).json({ success: false, error: 'pushToken is required' });
-
-    await pool.query(
-      `INSERT INTO user_push_tokens (user_id, push_token, device_type, updated_at)
-       VALUES ($1, $2, $3, NOW())
-       ON CONFLICT (push_token) DO UPDATE SET updated_at = NOW()`,
-      [userId, pushToken, deviceType]
-    );
-
-    res.status(200).json({ success: true });
-  } catch (error) {
-    console.error('registerPushToken error:', error);
-    res.status(500).json({ success: false, message: 'Failed to register push token' });
-  }
-}
-
-// DELETE /api/notifications/push-token
-async function unregisterPushToken(req, res) {
-  try {
-    const { pushToken } = req.body;
-    if (!pushToken) return res.status(400).json({ success: false, error: 'pushToken is required' });
-
-    await pool.query('DELETE FROM user_push_tokens WHERE push_token = $1', [pushToken]);
-    res.status(200).json({ success: true });
-  } catch (error) {
-    console.error('unregisterPushToken error:', error);
-    res.status(500).json({ success: false, message: 'Failed to unregister push token' });
-  }
-}
+const SETTINGS = 'message_alerts, security_alerts, daily_reminder, reminder_email, reminder_hour';
+const shownSettings = (row = {}) => ({
+  message_alerts: row.message_alerts !== false,
+  security_alerts: row.security_alerts !== false,
+  daily_reminder: row.daily_reminder !== false,
+  reminder_email: row.reminder_email === true,
+  reminder_hour: row.reminder_hour ?? 8,
+  email_ready: isMailConfigured(),
+});
 
 // GET /api/notifications/settings
 async function getSettings(req, res) {
   try {
-    const { rows } = await pool.query(
-      'SELECT message_alerts, security_alerts FROM user_notification_settings WHERE user_id = $1',
-      [req.user.userId]
-    );
-    res.json({ success: true, data: { message_alerts: rows[0]?.message_alerts !== false, security_alerts: rows[0]?.security_alerts !== false } });
+    const { rows } = await pool.query(`SELECT ${SETTINGS} FROM user_notification_settings WHERE user_id = $1`, [req.user.userId]);
+    res.json({ success: true, data: shownSettings(rows[0]) });
   } catch (error) {
     console.error('getSettings error:', error);
     res.status(500).json({ success: false, message: 'Failed to fetch settings' });
   }
 }
 
-// PUT /api/notifications/settings
+// PUT /api/notifications/settings: what is not sent stays as it is
 async function updateSettings(req, res) {
   try {
-    const { message_alerts: messages = true, security_alerts: security = true } = req.body;
-    if (typeof messages !== 'boolean' || typeof security !== 'boolean') {
+    const { message_alerts, security_alerts, daily_reminder, reminder_email, reminder_hour, time_zone } = req.body || {};
+    if ([message_alerts, security_alerts, daily_reminder, reminder_email].some((v) => v !== undefined && typeof v !== 'boolean')) {
       return res.status(400).json({ success: false, message: 'Settings must be on or off' });
     }
+    if (reminder_hour !== undefined && !(Number.isInteger(reminder_hour) && reminder_hour >= 0 && reminder_hour <= 23)) {
+      return res.status(400).json({ success: false, message: 'Choose an hour from 0 to 23' });
+    }
+    await pool.query('INSERT INTO user_notification_settings (user_id) VALUES ($1) ON CONFLICT DO NOTHING', [req.user.userId]);
     const { rows } = await pool.query(
-      `INSERT INTO user_notification_settings (user_id, message_alerts, security_alerts, updated_at)
-       VALUES ($1, $2, $3, NOW())
-       ON CONFLICT (user_id) DO UPDATE SET message_alerts = $2, security_alerts = $3, updated_at = NOW()
-       RETURNING message_alerts, security_alerts`,
-      [req.user.userId, messages, security]
+      `UPDATE user_notification_settings SET message_alerts = COALESCE($2, message_alerts), security_alerts = COALESCE($3, security_alerts),
+         daily_reminder = COALESCE($4, daily_reminder), reminder_email = COALESCE($5, reminder_email), reminder_hour = COALESCE($6, reminder_hour),
+         time_zone = COALESCE($7, time_zone), updated_at = NOW()
+       WHERE user_id = $1 RETURNING ${SETTINGS}`,
+      [req.user.userId, message_alerts, security_alerts, daily_reminder, reminder_email, reminder_hour, isZone(time_zone) ? time_zone : null]
     );
-    res.json({ success: true, data: rows[0] });
+    res.json({ success: true, data: shownSettings(rows[0]) });
   } catch (error) {
     console.error('updateSettings error:', error);
     res.status(500).json({ success: false, message: 'Failed to update settings' });
@@ -245,8 +222,6 @@ module.exports = {
   markRead,
   markAllRead,
   dismiss,
-  registerPushToken,
-  unregisterPushToken,
   getSettings,
   updateSettings,
   sendTestNotification,

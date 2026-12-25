@@ -1,6 +1,5 @@
 const { pool } = require('../config/database');
 const { getIO } = require('./socketService');
-const { sendPushNotification } = require('./firebaseService');
 
 // The switch of each kind of notification (Notifications → Preferences). Other kinds are always sent.
 const SWITCH_OF = { Message: 'message_alerts', Security: 'security_alerts' };
@@ -60,40 +59,6 @@ async function createAndSendNotification({
     io.to(`user:${userId}`).emit('UnreadCountUpdated');
   } catch (err) {
     console.warn('[NotificationService] Socket.io emit skipped:', err.message);
-  }
-
-  // 3. Desktop Background Push via FCM
-  try {
-    const { rows: tokenRows } = await pool.query(
-      'SELECT push_token FROM user_push_tokens WHERE user_id = $1',
-      [userId]
-    );
-    const tokens = tokenRows.map((r) => r.push_token);
-
-    if (tokens.length > 0) {
-      const pushRes = await sendPushNotification(tokens, {
-        title,
-        message,
-        data: {
-          notificationId: String(notification.id),
-          link: metadata?.link || (type === 'Security' ? '/activity' : '/notifications'),
-          type: String(notification.type || ''),
-          forRole: String(notification.for_role || ''),
-          sourceType: String(notification.source_type || ''),
-          metadataJson: JSON.stringify(metadata || {}),
-        },
-      });
-
-      // Cleanup stale tokens if detected
-      if (pushRes?.staleTokens?.length) {
-        await pool.query(
-          'DELETE FROM user_push_tokens WHERE push_token = ANY($1)',
-          [pushRes.staleTokens]
-        );
-      }
-    }
-  } catch (err) {
-    console.error('[NotificationService] FCM push error:', err.message);
   }
 
   return notification;

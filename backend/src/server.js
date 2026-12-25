@@ -7,6 +7,7 @@ const { server } = require('./app');
 const { setup } = require('./database/setupDb');
 const { seed } = require('./database/seedSuperAdmin');
 const { pool } = require('./config/database');
+const { startReminders } = require('./services/reminderService');
 
 const PORT = parseInt(process.env.PORT || '5000', 10);
 const NODE_ENV = process.env.NODE_ENV || 'development';
@@ -71,9 +72,12 @@ async function bootstrap() {
     console.log(`✅ Server + Socket.IO Live on port: ${PORT}`);
     console.log(`🌐 Health check endpoint: http://localhost:${PORT}/health`);
     console.log(`🔐 MDM Session Enforcement: Active (one device at a time)`);
-    console.log(`🔔 Notifications Engine: Active (Socket.IO + FCM)`);
+    console.log(`🔔 Notifications Engine: Active (Socket.IO)`);
     console.log('───────────────────────────────────────────────────');
   });
+
+  // 5. Daily reminder
+  startReminders();
 
   // Graceful shutdown
   const shutdown = (signal) => {

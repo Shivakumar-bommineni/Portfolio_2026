@@ -12,6 +12,7 @@ import exportCsv from '@/utils/exportCsv';
 import { askConfirm } from '@/utils/confirm';
 import { bookmarkAPI } from '@/services/api';
 import useLoader from '@/hooks/useLoader';
+import useOpenItem from '@/hooks/useOpenItem';
 import LoadError from '@/components/feedback/LoadError';
 import { toast } from '@/utils/toast';
 import { isGone, saveErrorText } from '@/utils/apiError';
@@ -84,6 +85,7 @@ export default function BookmarksPage() {
   const [saving, setSaving]       = useState(false);
 
   const { loading, error, reload } = useLoader(() => bookmarkAPI.getAll(), (r) => setBookmarks(r.data.bookmarks || []));
+  useOpenItem(bookmarks, (b) => setForm({ ...b, tags: (b.tags || []).join(', ') }));
 
   const list = useListView(bookmarks, {
     text: (b) => `${b.title || ''} ${b.url || ''} ${b.description || ''} ${(b.tags || []).join(' ')}`,

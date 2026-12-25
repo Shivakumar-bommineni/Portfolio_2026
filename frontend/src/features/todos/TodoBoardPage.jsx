@@ -14,6 +14,7 @@ import StatTile from '@/components/ui/StatTile';
 import { askConfirm } from '@/utils/confirm';
 import { todoAPI } from '@/services/api';
 import useLoader from '@/hooks/useLoader';
+import useOpenItem from '@/hooks/useOpenItem';
 import LoadError from '@/components/feedback/LoadError';
 import { toast } from '@/utils/toast';
 import { isGone, saveErrorText } from '@/utils/apiError';
@@ -137,6 +138,7 @@ export default function TodoBoardPage() {
   const [full, setFull]       = useState({}); // board columns opened with "Show all"
 
   const { loading, error, reload } = useLoader(() => todoAPI.getAll(), (r) => setTasks(r.data.todos || []));
+  useOpenItem(tasks, (t) => setForm({ ...t, tags: (t.tags || []).join(', ') }));
 
   const save = async () => {
     if (!form.title.trim()) return;

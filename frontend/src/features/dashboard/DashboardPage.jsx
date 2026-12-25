@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AlarmClock, BookOpen, Bookmark, Briefcase, ChevronRight, FolderGit2, HelpCircle, IndianRupee, ListChecks, Mail, StickyNote } from 'lucide-react';
+import { AlarmClock, BookOpen, Bookmark, Briefcase, CalendarClock, ChevronRight, DatabaseBackup, FolderGit2, HelpCircle, IndianRupee, ListChecks, Mail, Send, StickyNote } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import useLoader from '@/hooks/useLoader';
 import { ink } from '@/utils/accentTextColor';
@@ -9,6 +9,7 @@ import ListSkeleton from '@/components/ui/ListSkeleton';
 import StatTile from '@/components/ui/StatTile';
 import BarList from '@/components/charts/BarList';
 import SplitBar from '@/components/charts/SplitBar';
+import { timeText } from '@/features/jobs/utils/jobs';
 import useUnreadMessages from '@/features/messages/useUnreadMessages';
 import { isOverdue } from '@/utils/taskDates';
 import { timeAgo } from '@/utils/timeAgo';
@@ -19,7 +20,7 @@ import ActionCard from './components/ActionCard';
 import AddedChart from './components/AddedChart';
 import PrepStrip from './components/PrepStrip';
 import DashCard, { CardEmpty } from './components/DashCard';
-import { EMPTY_DATA, PAYMENTS, loadDashboard, masteryByCategory, paymentOf, sumAmount } from './utils/dashboardData';
+import { EMPTY_DATA, PAYMENTS, backupReminder, jobReminders, loadDashboard, masteryByCategory, paymentOf, sumAmount } from './utils/dashboardData';
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -50,11 +51,16 @@ export default function DashboardPage() {
   const billed = projects.filter((p) => p.status !== 'cancelled' || paymentOf(p) === 'paid');
   const none = (key, text) => <CardEmpty>{missing(key) ? "This couldn't be loaded." : text}</CardEmpty>;
 
+  const backupText = backupReminder(data.lastBackup);
+  const { followUps, interviews } = jobReminders(data.jobs);
   const attention = [
+    interviews.length > 0 && { icon: CalendarClock, tone: '#8b5cf6', text: `Interview at ${interviews[0].company}`, note: `${timeText(interviews[0].interview_at)}${interviews.length > 1 ? ` · ${interviews.length - 1} more after it` : ''}`, to: '/jobs?next=interview' },
+    followUps.length > 0 && { icon: Send, tone: '#3b82f6', text: `${followUps.length} job${followUps.length === 1 ? '' : 's'} to follow up`, note: followUps.slice(0, 3).map((j) => j.company).join(', '), to: '/jobs?next=due' },
     unread > 0 && { icon: Mail, tone: '#3b82f6', text: `${unread} unread message${unread === 1 ? '' : 's'}`, note: 'From your contact form', to: '/messages?filter=unread' },
     overdue > 0 && { icon: AlarmClock, tone: '#ef4444', text: `${overdue} overdue task${overdue === 1 ? '' : 's'}`, note: 'Past the due date', to: '/todos?due=overdue' },
     owed.length > 0 && { icon: IndianRupee, tone: '#f59e0b', text: `${owed.length} project${owed.length === 1 ? '' : 's'} not fully paid`, note: `Worth ₹${sumAmount(owed).toLocaleString('en-IN')} in total`, to: '/projects?payment=due' },
     unanswered > 0 && { icon: HelpCircle, tone: '#8b5cf6', text: `${unanswered} question${unanswered === 1 ? '' : 's'} without an answer`, note: 'Interview prep', to: '/interview?show=unanswered' },
+    backupText && { icon: DatabaseBackup, tone: '#06b6d4', text: backupText, note: 'Download your notes, tasks and resume in one file', to: '/security' },
   ].filter(Boolean);
 
   const techStack = [

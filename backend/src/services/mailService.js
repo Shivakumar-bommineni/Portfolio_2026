@@ -45,4 +45,20 @@ const sendContactEmail = ({ name, email, message }) =>
 </div>`,
   });
 
-module.exports = { isMailConfigured, sendContactEmail };
+/** The daily reminder (reminderService.js). */
+const sendReminderEmail = ({ to, title, lines }) => {
+  const site = (process.env.CLIENT_URL || process.env.FRONTEND_URL || '').replace(/\/+$/, '');
+  return getTransporter().sendMail({
+    from: { name: 'Developer Workspace', address: process.env.MAIL_FROM || process.env.SMTP_USER },
+    to,
+    subject: title,
+    text: `${lines.map((l) => `- ${l}`).join('\n')}${site ? `\n\n${site}/calendar` : ''}`,
+    html: `<div style="font-family:sans-serif;max-width:560px">
+  <h2 style="margin:0 0 12px">${escapeHtml(title)}</h2>
+  <ul style="margin:0 0 16px;padding-left:20px;line-height:1.8">${lines.map((l) => `<li>${escapeHtml(l)}</li>`).join('')}</ul>
+  ${site ? `<a href="${escapeHtml(site)}/calendar">Open your calendar</a>` : ''}
+</div>`,
+  });
+};
+
+module.exports = { isMailConfigured, sendContactEmail, sendReminderEmail };
