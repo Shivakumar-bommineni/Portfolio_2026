@@ -38,7 +38,7 @@ export default function DailyPrepPage() {
   const { loading, error, reload } = useLoader(
     () => Promise.all([prepAPI.get(), interviewAPI.getAll().catch(() => null), notesAPI.getAll().catch(() => null)]),
     ([progress, questions, saved]) => {
-      setPrep(progress.data);
+      setPrep({ ...EMPTY_PREP, ...progress.data });
       setOwn((questions?.data.questions || []).filter((q) => !q.is_mastered).map((q, i) => ({
         key: `own:${q.id}`, question: q.question, answer: q.answer || '', skill: q.category || 'General', topic: 'My question', order: QUESTIONS.length + i,
       })));
@@ -78,8 +78,8 @@ export default function DailyPrepPage() {
       setSaving((old) => { const next = new Set(old); next.delete(name); return next; });
     }
   };
-  const rate = (key, rating) => save(key, () => prepAPI.rate(key, rating, dateKey()), (old, d) => ({ ...old, reviews: putRow(old.reviews, d.review, 'question_key') }));
-  const setTask = (n, task, done) => save(task, () => prepAPI.setTask(n, task, done, dateKey()), (old, d) => ({ ...old, days: putRow(old.days, d.day, 'plan_day') }));
+  const rate = (key, rating) => save(key, () => prepAPI.rate(key, rating, today), (old, d) => ({ ...old, reviews: putRow(old.reviews, d.review, 'question_key') }));
+  const setTask = (n, task, done) => save(task, () => prepAPI.setTask(n, task, done, today), (old, d) => ({ ...old, days: putRow(old.days, d.day, 'plan_day') }));
   const changeNote = (slug, note) => setNotes((old) => { const next = { ...old }; if (note) next[slug] = note; else delete next[slug]; return next; });
   const unknown = Boolean(error) || loading;
 

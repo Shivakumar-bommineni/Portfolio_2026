@@ -37,6 +37,9 @@ export default function SingleTab({ children }) {
   const [opened, setOpened] = useState(false); // was the active tab before: its page stays, so nothing typed is lost
   const paused = useRef(false);
 
+  // With unsaved text here, leaving would ask first, and that question would be hidden behind this screen
+  const leave = () => { if (hasUnsaved()) window.open('/', '_blank', 'noopener'); else navigate('/'); };
+
   useEffect(() => {
     if (!locked) { setOpened(false); paused.current = false; return; }
     if (state === 'blocked') paused.current = true;
@@ -52,7 +55,7 @@ export default function SingleTab({ children }) {
       {!locked || state === 'active' || opened
         ? <Fragment key={visit}>{children}</Fragment>
         : <div className="full-loader"><div className="spinner" /></div>}
-      {locked && state === 'blocked' && <BlockedTab onUse={takeOver} onLeave={() => navigate('/')} />}
+      {locked && state === 'blocked' && <BlockedTab onUse={takeOver} onLeave={leave} />}
     </>
   );
 }
