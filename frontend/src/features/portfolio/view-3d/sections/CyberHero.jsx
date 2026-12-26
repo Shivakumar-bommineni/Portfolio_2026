@@ -185,8 +185,7 @@ export default function CyberHero({ hero, contact, scrollTo }) {
               marginBottom: "28px",
             }}
           >
-            {hero?.bio ||
-              "Building high-performance web applications with Node.js, React.js, and Next.js. Passionate about clean architecture, secure systems, and great developer experiences."}
+            {hero?.bio}
           </p>
 
           {/* Action Buttons */}

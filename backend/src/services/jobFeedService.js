@@ -13,7 +13,7 @@ const save = async ({ jobs, failed }) => {
   try {
     await client.query('BEGIN');
     // A company that did not answer keeps what it had before
-    await client.query('DELETE FROM job_feed WHERE NOT (company = ANY($1::text[]))', [failed]);
+    await client.query("DELETE FROM job_feed WHERE NOT (company = ANY($1::text[]) OR (source = 'himalayas' AND 'Himalayas' = ANY($1::text[])))", [failed]);
     await client.query(
       `INSERT INTO job_feed (id, source, company, title, location, url, posted, description)
        SELECT id, source, company, title, location, url, posted, description FROM jsonb_populate_recordset(NULL::job_feed, $1::jsonb)

@@ -15,11 +15,15 @@ import DashTopbar from '@/layouts/topbar/DashTopbar';
 import { jobAPI, jobSearchAPI } from '@/services/api';
 import { saveErrorText } from '@/utils/apiError';
 import { dayText, todayKey } from '@/utils/taskDates';
+
+/** A week from today, as yyyy-mm-dd: when to write again if nothing is heard. */
+const nextWeek = () => new Date(Date.now() + 7 * 864e5).toLocaleDateString('en-CA');
 import { toast } from '@/utils/toast';
 import ApplyPanel from './components/ApplyPanel';
 import DetailsForm from './components/DetailsForm';
 import MailForm from './components/MailForm';
-import { ROLES, askedText, roleName, siteSearches, verdictOf } from './utils/sites';
+import { MODES, REGIONS, ROLES, askedText, roleName, siteSearches, sourceName, verdictOf } from './utils/sites';
+import { saveResumeFor } from './utils/jobResume';
 import './FindJobsPage.css';
 
 const BEST = { key: 'best', label: 'Best match', compare: (a, b) => b.fits - a.fits || b.stretch - a.stretch || b.score - a.score || new Date(b.posted || 0) - new Date(a.posted || 0) };
@@ -55,7 +59,7 @@ export default function FindJobsPage() {
   // Without a choice, only what is worth applying to
   const list = useListView(params.get('show') ? jobs : jobs.filter((j) => (j.fits || j.stretch) && !j.hidden), {
     text: (j) => `${j.title} ${j.company} ${j.location} ${j.matched.join(' ')}`,
-    filters: { show: (j, v) => (SHOW[v] || SHOW.all)(j), role: (j, v) => j.role === v, company: (j, v) => j.company === v, place: (j, v) => j.location.toLowerCase().includes(v) },
+    filters: { show: (j, v) => (SHOW[v] || SHOW.all)(j), role: (j, v) => j.role === v, region: (j, v) => j.region === v, source: (j, v) => j.source === v, mode: (j, v) => j.mode === v, company: (j, v) => j.company === v, place: (j, v) => j.location.toLowerCase().includes(v) },
     sorts: [BEST, NEWEST, sortByText('company', 'Company A–Z')],
     sizes: [10, 25, 50],
   });
@@ -70,9 +74,11 @@ export default function FindJobsPage() {
   };
   const addToTracker = async (job) => {
     try {
+      // The copy of the resume prepared for this job goes with it, so it stays known what was sent
+      const version = await saveResumeFor(job).catch(() => null);
       const res = await jobAPI.create({
         company: job.company, role: job.title.slice(0, 150), stage: 'applied', location: job.location.slice(0, 150), link: job.url,
-        applied_on: todayKey(), resume_name: 'Main resume', salary: '', follow_up_on: '', interview_at: null, resume_version_id: null, notes: '',
+        applied_on: todayKey(), resume_name: version ? version.name : 'Main resume', salary: '', follow_up_on: nextWeek(), interview_at: null, resume_version_id: version?.id || null, notes: `Found on ${sourceName(job)}`,
       });
       setTracked((all) => [res.data.job, ...all]);
       toast('Added to your Job Tracker.', 'success');
@@ -82,7 +88,7 @@ export default function FindJobsPage() {
     try {
       const res = await jobAPI.create({
         company: mailed.company, role: mailed.title, stage: 'applied', location: '', link: '', applied_on: todayKey(),
-        resume_name: 'Main resume', salary: '', follow_up_on: '', interview_at: null, resume_version_id: null, notes: `Applied by email to ${mailed.to}`,
+        resume_name: 'Main resume', salary: '', follow_up_on: nextWeek(), interview_at: null, resume_version_id: null, notes: `Applied by email to ${mailed.to}`,
       });
       setTracked((all) => [res.data.job, ...all]);
       setMailed(null);
@@ -107,11 +113,13 @@ export default function FindJobsPage() {
   ];
   // Never read yet and not reading now: the company pages could not be reached
   const unread = !refreshing && !data?.fetchedAt;
+  // Counted within the chosen Show group, so each tab says what it will list
+  const group = jobs.filter(SHOW[list.get('show')] || ((j) => (j.fits || j.stretch) && !j.hidden));
   const current = open && jobs.find((j) => j.id === open.id);
 
   const columns = [
-    { key: 'title', head: 'Job', cell: (j) => <><button type="button" className="tbl-name" onClick={() => setOpen({ id: j.id })}>{j.title}</button><small>{[j.company, j.location].filter(Boolean).join(' · ')}</small></> },
-    { key: 'tags', head: 'Match', width: 150, cell: (j) => <><span className="ws-chip" style={{ '--tone': verdictOf(j).tone }}>{verdictOf(j).label}</span><small className="fj-sub">{roleName(j.role)}</small></> },
+    { key: 'title', head: 'Job', cell: (j) => <><button type="button" className="tbl-name" onClick={() => setOpen({ id: j.id })}>{j.title}</button><small>{[j.company, j.location, j.source === 'himalayas' && 'via Himalayas'].filter(Boolean).join(' · ')}</small></> },
+    { key: 'tags', head: 'Match', width: 150, cell: (j) => <><span className="ws-chip" style={{ '--tone': verdictOf(j).tone }}>{verdictOf(j).label}</span><small className="fj-sub">{roleName(j.role)} · {j.percent}%</small><small className="fj-sub" style={{ color: MODES[j.mode].tone, fontWeight: 700 }}>{MODES[j.mode].short}</small></> },
     { key: 'text', head: 'Your skills in it', width: '22%', cell: (j) => (j.matched.length ? <span className="fj-skills">{j.matched.slice(0, 4).join(', ')}{j.matched.length > 4 && ` +${j.matched.length - 4}`}</span> : <Dash />) },
     { key: 'extra', head: 'Asks', width: 104, cell: askedText },
     { key: 'date', head: 'Posted', width: 112, cell: (j) => (j.posted ? dayText(j.posted.slice(0, 10), { day: 'numeric', month: 'short' }) : <Dash />) },
@@ -121,13 +129,13 @@ export default function FindJobsPage() {
     <div className="dash-layout">
       <DashSidebar active="find-jobs" />
       <div className="dash-main">
-        <DashTopbar title="Find Jobs" subtitle="Openings in India from company career pages, matched to your resume" />
+        <DashTopbar title="Find Jobs" subtitle="Openings from company career pages and remote job search, matched to your resume and projects" />
         <div className="dash-content">
           {loading ? <ListSkeleton rows={6} label="Loading jobs" /> : error ? <LoadError error={error} onRetry={reload} what="the openings" /> : (
             <>
               <div className="ws-box fj-bar">
                 <p><b>Matching:</b> {data.profile.skills.slice(0, 8).join(', ')}{data.profile.skills.length > 8 && ` +${data.profile.skills.length - 8}`} · {data.profile.years} years</p>
-                <span role="status">{refreshing ? 'Checking company pages…' : data.fetchedAt ? `Checked ${new Date(data.fetchedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}` : ''}</span>
+                <span role="status">{refreshing ? 'Searching…' : data.fetchedAt ? `Checked ${new Date(data.fetchedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}` : ''}</span>
                 <button type="button" className="ws-text-btn" onClick={checkAgain} disabled={refreshing}><RefreshCw size={15} className={refreshing ? 'ws-spin' : ''} /> Check again</button>
                 <button type="button" className="ws-text-btn" onClick={() => setDetails(true)}><Send size={15} /> My application details</button>
               </div>
@@ -138,11 +146,19 @@ export default function FindJobsPage() {
               </div>
               <ListToolbar list={list} placeholder="Search title, company or skill" noun="job" filters={[
                 ['show', 'Show', 'Fit you and worth a try', tiles.map((t) => [t.key, t.label])], ['role', 'Role', 'All roles', ROLES],
-                ['company', 'Company', 'All companies', companies], ['place', 'Place', 'Anywhere', places],
+                ['region', 'Where', 'All locations', Object.entries(REGIONS).map(([k, r]) => [k, r.label])], ['place', 'City', 'Any city', places],
+                ['company', 'Company', 'All companies', companies], ['source', 'Found on', 'All sources', [...new Set(jobs.map((j) => j.source))].map((s) => [s, s === 'himalayas' ? 'Himalayas' : sourceName({ source: s })])],
               ]} />
+              <div className="ws-seg fj-modes" role="group" aria-label="Type of work">
+                {[['', 'All'], ...Object.entries(MODES).map(([k, m]) => [k, m.label])].map(([key, label]) => (
+                  <button key={key} type="button" className={list.get('mode') === key ? 'active' : ''} aria-pressed={list.get('mode') === key} onClick={() => list.set('mode', key)}>
+                    {label} <b>{key ? group.filter((j) => j.mode === key).length : group.length}</b>
+                  </button>
+                ))}
+              </div>
               {list.all.length === 0 ? (
                 <NoResults icon={Send} list={list} title={jobs.length === 0 && refreshing ? 'Looking for openings' : unread ? "Couldn't read the company pages" : 'Nothing here right now'}
-                  text={jobs.length === 0 && refreshing ? 'The first check takes about half a minute.' : unread ? 'Try "Check again" in ten minutes, or search the job sites below.' : 'Try "All openings", or search the job sites below.'} />
+                  text={jobs.length === 0 && refreshing ? 'The first check takes up to a minute.' : unread ? 'Try "Check again" in ten minutes, or search the job sites below.' : 'Try "All openings", or search the job sites below.'} />
               ) : (
                 <>
                   <DataTable label="Job openings" list={list} columns={columns} onOpen={(j) => setOpen({ id: j.id })} actions={(j) => (
@@ -172,7 +188,7 @@ export default function FindJobsPage() {
               <div className="ws-box fj-sites">
                 <div className="ws-box-head"><strong>Search the job sites too</strong></div>
                 <div>
-                  <p>These sites share no list with other apps, so each button opens their own search.</p>
+                  <p>These sites share no list with other apps, so each button opens their own search. Remote jobs marked "via Himalayas" come from <a href="https://himalayas.app" target="_blank" rel="noreferrer">himalayas.app</a>.</p>
                   <select className="form-input" value={role} onChange={(e) => setRole(e.target.value)} aria-label="Role to search">{SEARCH_ROLES.map((r) => <option key={r}>{r}</option>)}</select>
                   <select className="form-input" value={city} onChange={(e) => setCity(e.target.value)} aria-label="City to search">{CITIES.map((c) => <option key={c}>{c}</option>)}</select>
                   <ul>{siteSearches(role, city, data.profile.years).map(([name, url]) => <li key={name}><a className="btn btn-secondary btn-sm" href={url} target="_blank" rel="noreferrer">{name} <ExternalLink size={13} /></a></li>)}</ul>

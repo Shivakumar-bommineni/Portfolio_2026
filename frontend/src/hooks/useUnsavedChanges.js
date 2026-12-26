@@ -12,11 +12,11 @@ export default function useUnsavedChanges(dirty) {
   useEffect(() => {
     if (!dirty) return undefined;
     setUnsaved(true);
-    const here = window.location.pathname;
     const push = navigator.push;
     navigator.push = async (to, ...rest) => {
-      const path = typeof to === 'string' ? to.split(/[?#]/)[0] : to.pathname;
-      if (path === here || await canLeave()) push.call(navigator, to, ...rest);
+      const target = typeof to === 'string' ? to.split('#')[0] : `${to.pathname}${to.search || ''}`;
+      // The query string counts: /resume and /resume?version=2 show different documents
+      if (target === window.location.pathname + window.location.search || await canLeave()) push.call(navigator, to, ...rest);
     };
     const onUnload = (e) => { e.preventDefault(); e.returnValue = ''; };
     window.addEventListener('beforeunload', onUnload);

@@ -3,7 +3,6 @@ import { CopyPlus, PenLine, Trash2 } from 'lucide-react';
 import FormModal, { Field, formError } from '@/components/ui/FormModal';
 import { resumeVersionAPI } from '@/services/api';
 import deleteItem from '@/utils/deleteItem';
-import { canLeave } from '@/utils/unsaved';
 
 /**
  * Chooses which resume is edited: the main one (public) or a private version of it.
@@ -14,7 +13,7 @@ export default function VersionBar({ versions, current, resume, saved, onOpen, o
   const [form, setForm] = useState(null); // 'new' | 'rename'
   const [name, setName] = useState('');
 
-  const choose = async (e) => { const id = e.target.value || null; if (await canLeave()) onOpen(id); };
+  const choose = (e) => onOpen(e.target.value || null); // unsaved edits are asked about on the way (useUnsavedChanges)
   const show = (kind) => { setName(kind === 'rename' ? current.name : ''); setForm(kind); };
   const save = async () => {
     const wanted = name.trim();

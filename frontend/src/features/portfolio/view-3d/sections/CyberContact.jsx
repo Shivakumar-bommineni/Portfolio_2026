@@ -167,47 +167,49 @@ export default function CyberContact({ contact, hero, leftMotion = {}, rightMoti
           </div>
 
           {/* Direct Email Card */}
-          <motion.div
-            whileHover={{ scale: 1.02, borderColor: "#3b82f6" }}
-            className="cyber-glass cyber-corner-box"
-            style={{
-              padding: "clamp(14px, 3vw, 20px) clamp(16px, 3.5vw, 24px)",
-              borderRadius: "12px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: "10px",
-              overflow: "hidden",
-              border: "1px solid rgba(255, 255, 255, 0.08)",
-              transition: "box-shadow 0.25s",
-            }}
-          >
-            <div style={{ minWidth: 0, overflow: "hidden" }}>
-              <div
-                style={{
-                  fontSize: "0.7rem",
-                  fontFamily: "'JetBrains Mono', monospace",
-                  color: "#3b82f6",
-                  marginBottom: "4px",
-                }}
-              >
-                DIRECT EMAIL
+          {contact?.email && (
+            <motion.div
+              whileHover={{ scale: 1.02, borderColor: "#3b82f6" }}
+              className="cyber-glass cyber-corner-box"
+              style={{
+                padding: "clamp(14px, 3vw, 20px) clamp(16px, 3.5vw, 24px)",
+                borderRadius: "12px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "10px",
+                overflow: "hidden",
+                border: "1px solid rgba(255, 255, 255, 0.08)",
+                transition: "box-shadow 0.25s",
+              }}
+            >
+              <div style={{ minWidth: 0, overflow: "hidden" }}>
+                <div
+                  style={{
+                    fontSize: "0.7rem",
+                    fontFamily: "'JetBrains Mono', monospace",
+                    color: "#3b82f6",
+                    marginBottom: "4px",
+                  }}
+                >
+                  DIRECT EMAIL
+                </div>
+                <a
+                  href={`mailto:${contact.email}`}
+                  style={{
+                    color: "#ffffff",
+                    fontSize: "clamp(0.82rem, 2.2vw, 0.95rem)",
+                    fontWeight: 700,
+                    textDecoration: "none",
+                    wordBreak: "break-all",
+                  }}
+                >
+                  {contact.email}
+                </a>
               </div>
-              <a
-                href={`mailto:${contact?.email || "shivabommineni3@gmail.com"}`}
-                style={{
-                  color: "#ffffff",
-                  fontSize: "clamp(0.82rem, 2.2vw, 0.95rem)",
-                  fontWeight: 700,
-                  textDecoration: "none",
-                  wordBreak: "break-all",
-                }}
-              >
-                {contact?.email || "shivabommineni3@gmail.com"}
-              </a>
-            </div>
-            <span style={{ fontSize: "1.2rem", flexShrink: 0 }}>✉️</span>
-          </motion.div>
+              <span style={{ fontSize: "1.2rem", flexShrink: 0 }}>✉️</span>
+            </motion.div>
+          )}
 
           {/* Social Profiles with Animated Icons */}
           <div
@@ -217,63 +219,67 @@ export default function CyberContact({ contact, hero, leftMotion = {}, rightMoti
               gap: "12px",
             }}
           >
-            <motion.a
-              href={contact?.github || "https://github.com/shivakumar-bommineni"}
-              target="_blank"
-              rel="noreferrer"
-              whileHover={{ y: -3, scale: 1.02, borderColor: "#3b82f6" }}
-              className="cyber-glass"
-              style={{
-                padding: "14px",
-                borderRadius: "10px",
-                textDecoration: "none",
-                color: "#ffffff",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                border: "1px solid rgba(255, 255, 255, 0.08)",
-                transition: "box-shadow 0.2s",
-              }}
-            >
-              <div>
-                <div style={{ fontSize: "0.65rem", color: "#94a3b8", fontFamily: "'JetBrains Mono', monospace" }}>
-                  REPO
+            {contact?.github && (
+              <motion.a
+                href={contact.github}
+                target="_blank"
+                rel="noreferrer"
+                whileHover={{ y: -3, scale: 1.02, borderColor: "#3b82f6" }}
+                className="cyber-glass"
+                style={{
+                  padding: "14px",
+                  borderRadius: "10px",
+                  textDecoration: "none",
+                  color: "#ffffff",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  border: "1px solid rgba(255, 255, 255, 0.08)",
+                  transition: "box-shadow 0.2s",
+                }}
+              >
+                <div>
+                  <div style={{ fontSize: "0.65rem", color: "#94a3b8", fontFamily: "'JetBrains Mono', monospace" }}>
+                    REPO
+                  </div>
+                  <div style={{ fontWeight: 700, fontSize: "0.85rem" }}>GitHub ↗</div>
                 </div>
-                <div style={{ fontWeight: 700, fontSize: "0.85rem" }}>GitHub ↗</div>
-              </div>
-              <motion.span whileHover={{ rotate: 15 }} style={{ fontSize: "1.2rem" }}>
-                ⚡
-              </motion.span>
-            </motion.a>
+                <motion.span whileHover={{ rotate: 15 }} style={{ fontSize: "1.2rem" }}>
+                  ⚡
+                </motion.span>
+              </motion.a>
+            )}
 
-            <motion.a
-              href={contact?.linkedin || "https://www.linkedin.com/in/shivakumar-bommineni-331406292/"}
-              target="_blank"
-              rel="noreferrer"
-              whileHover={{ y: -3, scale: 1.02, borderColor: "#3b82f6" }}
-              className="cyber-glass"
-              style={{
-                padding: "14px",
-                borderRadius: "10px",
-                textDecoration: "none",
-                color: "#ffffff",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                border: "1px solid rgba(255, 255, 255, 0.08)",
-                transition: "box-shadow 0.2s",
-              }}
-            >
-              <div>
-                <div style={{ fontSize: "0.65rem", color: "#94a3b8", fontFamily: "'JetBrains Mono', monospace" }}>
-                  NETWORK
+            {contact?.linkedin && (
+              <motion.a
+                href={contact.linkedin}
+                target="_blank"
+                rel="noreferrer"
+                whileHover={{ y: -3, scale: 1.02, borderColor: "#3b82f6" }}
+                className="cyber-glass"
+                style={{
+                  padding: "14px",
+                  borderRadius: "10px",
+                  textDecoration: "none",
+                  color: "#ffffff",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  border: "1px solid rgba(255, 255, 255, 0.08)",
+                  transition: "box-shadow 0.2s",
+                }}
+              >
+                <div>
+                  <div style={{ fontSize: "0.65rem", color: "#94a3b8", fontFamily: "'JetBrains Mono', monospace" }}>
+                    NETWORK
+                  </div>
+                  <div style={{ fontWeight: 700, fontSize: "0.85rem" }}>LinkedIn ↗</div>
                 </div>
-                <div style={{ fontWeight: 700, fontSize: "0.85rem" }}>LinkedIn ↗</div>
-              </div>
-              <motion.span whileHover={{ scale: 1.2 }} style={{ fontSize: "1.2rem" }}>
-                🔗
-              </motion.span>
-            </motion.a>
+                <motion.span whileHover={{ scale: 1.2 }} style={{ fontSize: "1.2rem" }}>
+                  🔗
+                </motion.span>
+              </motion.a>
+            )}
           </div>
         </motion.div>
 

@@ -28,10 +28,10 @@ export async function loadDashboard(isOwner) {
   const failed = results.filter((r) => r.status === 'rejected');
   if (failed.length === names.length) throw failed[0].reason;
   const data = Object.fromEntries(results.map((r, i) => [names[i], r.status === 'fulfilled' ? SOURCES[names[i]][1](r.value.data) || [] : null]));
-  // Extras: when the server does not know them yet, nothing is said about them
+  // Backup is an extra: when it fails, nothing is said about it. Failed jobs or messages count as a problem.
   const lastBackup = backup.status === 'fulfilled' ? backup.value?.data?.lastBackupAt : undefined;
-  const jobList = jobs.status === 'fulfilled' ? jobs.value.data?.jobs || [] : [];
-  return { ...data, jobs: jobList, lastBackup, messages: messages.status === 'rejected' ? null : messages.value?.data?.messages || [], problem: failed[0]?.reason || null };
+  const jobList = jobs.status === 'fulfilled' ? jobs.value.data?.jobs || [] : null;
+  return { ...data, jobs: jobList, lastBackup, messages: messages.status === 'rejected' ? null : messages.value?.data?.messages || [], problem: [...failed, jobs, messages].find((r) => r.status === 'rejected')?.reason || null };
 }
 
 /* ---------- "Added over time" ---------- */

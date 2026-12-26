@@ -1,7 +1,9 @@
 // The public job lists that are read. Only these hosts are ever called, and nothing about the owner is sent to them.
 // Greenhouse, Lever, Ashby and SmartRecruiters publish a company's openings for anyone to read.
+// Himalayas is a free search of remote jobs; the page names it as the source and links back, as it asks.
 // LinkedIn, Naukri and Indeed have no such list, so the page only links to their own search.
-const { roleOf, inIndia } = require('./jobMatch');
+const crypto = require('crypto');
+const { SENIOR, roleOf, inIndia } = require('./jobMatch');
 
 const COMPANIES = {
   greenhouse: {
@@ -10,13 +12,15 @@ const COMPANIES = {
     yugabyte: 'Yugabyte', highradius: 'HighRadius', commvault: 'Commvault', newrelic: 'New Relic', netskope: 'Netskope', zuora: 'Zuora', celonis: 'Celonis',
   },
   lever: { meesho: 'Meesho', netomi: 'Netomi', paytm: 'Paytm', mindtickle: 'Mindtickle', hevodata: 'Hevo Data', fampay: 'FamPay' },
-  ashby: { sarvam: 'Sarvam AI', atlan: 'Atlan' },
+  ashby: { sarvam: 'Sarvam AI', atlan: 'Atlan', plane: 'Plane', smallest: 'Smallest.ai', ema: 'Ema' },
   smartrecruiters: { BoschGroup: 'Bosch', Swiggy: 'Swiggy', freshworks: 'Freshworks', LinkedIn3: 'LinkedIn', Experian: 'Experian', NielsenIQ: 'NielsenIQ' },
 };
 
 const TIMEOUT_MS = 15000;
 const MAX_BYTES = 8 * 1024 * 1024;
-const MAX_PER_COMPANY = 40;
+const MAX_PER_COMPANY = 80;
+const SEARCHES = ['react developer', 'node.js developer', 'full stack developer', 'frontend developer', 'javascript developer'];
+const SEARCH_PAGES = 3;
 const MAX_TEXT = 8000;
 
 const getJson = async (url) => {
@@ -40,7 +44,23 @@ const plain = (html) => decode(String(html || '')
   .replace(/[ \t\u00a0]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 
 const httpsOnly = (url) => { try { return new URL(url).protocol === 'https:' ? url : ''; } catch { return ''; } };
-const wanted = (title, location) => Boolean(roleOf(title)) && inIndia(location);
+/**
+ * The openings worth keeping: developer work in India at any level, elsewhere only when the title is not senior.
+ * The cap comes after sorting, so senior titles never push out the ones that can fit.
+ */
+const pick = (jobs, title, location) => {
+  const rank = (j) => (SENIOR.test(title(j)) ? 2 : 0) + (inIndia(location(j)) ? 0 : 1);
+  return jobs.filter((j) => roleOf(title(j)) && (inIndia(location(j)) || !SENIOR.test(title(j))))
+    .sort((a, b) => rank(a) - rank(b)).slice(0, MAX_PER_COMPANY);
+};
+/** Every place a posting names, once each, led by "Remote" or "Hybrid" when the company lists it so. */
+const places = (list, type) => {
+  const text = [...new Set(list.filter(Boolean))].join('; ');
+  const word = /hybrid/i.test(type) ? 'Hybrid' : /remote/i.test(type) ? 'Remote' : '';
+  return word && !new RegExp(word, 'i').test(text) ? [word, text].filter(Boolean).join(', ') : text;
+};
+const leverPlace = (j) => places([j.categories?.location, ...(j.categories?.allLocations || [])], j.workplaceType);
+const ashbyPlace = (j) => places([j.location, ...(j.secondaryLocations || []).map((l) => l?.location)], /hybrid/i.test(j.workplaceType) ? 'hybrid' : j.isRemote ? 'remote' : j.workplaceType);
 const isoDate = (v) => { const d = new Date(v); return v && !Number.isNaN(d.getTime()) ? d.toISOString() : null; };
 
 /** A few at a time, so a small server is not flooded. One that fails is left out. */
@@ -56,21 +76,19 @@ const inTurns = async (list, size, work) => {
 const READERS = {
   greenhouse: async (slug) => {
     const base = `https://boards-api.greenhouse.io/v1/boards/${slug}/jobs`;
-    const list = (await getJson(base)).jobs.filter((j) => wanted(j.title, j.location?.name)).slice(0, MAX_PER_COMPANY);
+    const list = pick((await getJson(base)).jobs, (j) => j.title, (j) => j.location?.name || '');
     return inTurns(list, 4, async (j) => {
       const full = await getJson(`${base}/${encodeURIComponent(j.id)}`);
       return { ext: String(j.id), title: j.title, location: j.location.name, url: j.absolute_url, posted: isoDate(full.first_published || j.updated_at), description: plain(decode(full.content || '')) };
     });
   },
-  lever: async (slug) => (await getJson(`https://api.lever.co/v0/postings/${slug}?mode=json`))
-    .filter((j) => wanted(j.text, j.categories?.location)).slice(0, MAX_PER_COMPANY)
+  lever: async (slug) => pick(await getJson(`https://api.lever.co/v0/postings/${slug}?mode=json`), (j) => j.text, leverPlace)
     .map((j) => ({
-      ext: j.id, title: j.text, location: j.categories.location, url: j.hostedUrl, posted: isoDate(j.createdAt),
+      ext: j.id, title: j.text, location: leverPlace(j), url: j.hostedUrl, posted: isoDate(j.createdAt),
       description: [j.descriptionPlain, ...(j.lists || []).map((l) => `${l.text}\n${plain(l.content)}`), j.additionalPlain].filter(Boolean).join('\n\n'),
     })),
-  ashby: async (slug) => (await getJson(`https://api.ashbyhq.com/posting-api/job-board/${slug}`)).jobs
-    .filter((j) => wanted(j.title, j.location)).slice(0, MAX_PER_COMPANY)
-    .map((j) => ({ ext: j.id, title: j.title, location: j.location, url: j.jobUrl, posted: isoDate(j.publishedAt), description: j.descriptionPlain || plain(j.descriptionHtml) })),
+  ashby: async (slug) => pick((await getJson(`https://api.ashbyhq.com/posting-api/job-board/${slug}`)).jobs, (j) => j.title, ashbyPlace)
+    .map((j) => ({ ext: j.id, title: j.title, location: ashbyPlace(j), url: j.jobUrl, posted: isoDate(j.publishedAt), description: j.descriptionPlain || plain(j.descriptionHtml) })),
   smartrecruiters: async (slug) => {
     const base = `https://api.smartrecruiters.com/v1/companies/${slug}/postings`;
     const list = [];
@@ -79,15 +97,33 @@ const READERS = {
       list.push(...page.content);
       if (offset + 100 >= page.totalFound) break;
     }
-    const mine = list.filter((j) => roleOf(j.name)).slice(0, MAX_PER_COMPANY);
+    const mine = pick(list, (j) => j.name, () => 'India');
     return inTurns(mine, 4, async (j) => {
       const full = await getJson(`${base}/${encodeURIComponent(j.id)}`);
       const parts = Object.values(full.jobAd?.sections || {}).map((s) => (s?.text ? `${s.title || ''}\n${plain(s.text)}` : ''));
       return {
-        ext: j.id, title: j.name, location: [j.location?.city, 'India'].filter(Boolean).join(', '), url: `https://jobs.smartrecruiters.com/${slug}/${j.id}`,
+        ext: j.id, title: j.name, location: places([[j.location?.city, 'India'].filter(Boolean).join(', ')], j.location?.hybrid ? 'hybrid' : j.location?.remote ? 'remote' : ''), url: `https://jobs.smartrecruiters.com/${slug}/${j.id}`,
         posted: isoDate(j.releasedDate), description: parts.filter(Boolean).join('\n\n'),
       };
     });
+  },
+  // Remote jobs open to people in India, from many companies
+  himalayas: async () => {
+    const found = new Map();
+    for (const query of SEARCHES) {
+      for (let page = 1; page <= SEARCH_PAGES; page++) {
+        const { jobs = [] } = await getJson(`https://himalayas.app/jobs/api/search?q=${encodeURIComponent(query)}&country=IN&sort=recent&page=${page}`);
+        jobs.forEach((j) => found.set(j.guid, j));
+        if (jobs.length < 20) break;
+      }
+    }
+    const live = [...found.values()].filter((j) => !j.expiryDate || j.expiryDate * 1000 > Date.now());
+    return live.filter((j) => roleOf(j.title) && !SENIOR.test(j.title) && !(j.seniority?.length && j.seniority.every((s) => /senior|manager|director|executive/i.test(s))))
+      .map((j) => ({
+        ext: crypto.createHash('sha1').update(String(j.guid)).digest('hex').slice(0, 20), company: j.companyName, title: j.title,
+        location: !j.locationRestrictions?.length ? 'Remote, worldwide' : j.locationRestrictions.includes('India') ? 'Remote, India' : `Remote, ${j.locationRestrictions.slice(0, 4).join(', ')}`,
+        url: j.applicationLink, posted: j.pubDate ? new Date(j.pubDate * 1000).toISOString() : null, description: plain(j.description),
+      }));
   },
 };
 
@@ -104,6 +140,7 @@ const clean = (job, source, company) => {
 /** Every opening that could matter. `failed` names the companies that did not answer. */
 const readAllSources = async () => {
   const tasks = Object.entries(COMPANIES).flatMap(([source, list]) => Object.entries(list).map(([slug, name]) => ({ source, slug, name, read: () => READERS[source](slug) })));
+  tasks.push({ source: 'himalayas', slug: '', name: 'Himalayas', read: () => READERS.himalayas() });
   const jobs = [];
   const failed = [];
   for (let i = 0; i < tasks.length; i += 6) {

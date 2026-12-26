@@ -6,11 +6,15 @@ import { openProject, projectColor, shortName } from "../project-wheel/openProje
 import { isCurrent } from "../../config/experienceTime";
 import "./SiteFooter.css";
 
+/* shown in the large word while the pointer is on it; add or reorder roles here */
+const ROLES = ["Full Stack Developer", "Front End Developer", "Back End Developer"];
+const ROLE_MS = 2000;
+
 const webLink = (url) => /^https?:\/\//i.test(url || "");
 
 /**
  * Footer of both portfolio views: who I am, page links, current projects and ways to reach me,
- * with the first name in large outlined letters that light up under the pointer.
+ * with the first name in large outlined letters that turn into my roles on hover.
  *
  * links: [[label, section id]]   otherView: { label, onClick }
  */
@@ -19,6 +23,9 @@ export default function SiteFooter({ hero = {}, contact = {}, experience = [], p
   const end = useRef(null);
   const [shown, setShown] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [role, setRole] = useState(-1); // -1 shows the name
+  const [hovering, setHovering] = useState(false);
+  const pointer = useRef("mouse");
 
   const name = hero.name || "Shivakumar Bommineni";
   const word = name.trim().split(/\s+/)[0].toUpperCase();
@@ -49,6 +56,17 @@ export default function SiteFooter({ hero = {}, contact = {}, experience = [], p
     return () => clearTimeout(t);
   }, [copied]);
 
+  useEffect(() => {
+    if (!hovering || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    const t = setInterval(() => setRole((r) => (r + 1) % ROLES.length), ROLE_MS);
+    return () => clearInterval(t);
+  }, [hovering]);
+
+  const enter = (e) => { if (e.pointerType === "mouse") { setRole(0); setHovering(true); } };
+  const leave = (e) => { if (e.pointerType === "mouse") { setRole(-1); setHovering(false); } };
+  /* touch screens have no hover, so each tap moves to the next word */
+  const tap = () => { if (pointer.current !== "mouse") setRole((r) => (r + 1 >= ROLES.length ? -1 : r + 1)); };
+
   const copyEmail = async () => {
     try { await navigator.clipboard.writeText(contact.email); setCopied(true); } catch { window.location.href = `mailto:${contact.email}`; }
   };
@@ -68,7 +86,7 @@ export default function SiteFooter({ hero = {}, contact = {}, experience = [], p
               <span className="sb-mark"><span className="sb-mark-text">{hero.avatarText || "SB"}</span></span>
               <div>
                 <strong>{name}</strong>
-                <span>{hero.title || "Full Stack Developer"}</span>
+                {hero.title && <span>{hero.title}</span>}
               </div>
             </div>
             {job && <p>Building business software at {job.company}, from the screens to the database.</p>}
@@ -108,9 +126,14 @@ export default function SiteFooter({ hero = {}, contact = {}, experience = [], p
           </div>
         </div>
 
-        <div className="sf-word" style={{ "--n": word.length }} onPointerMove={light} aria-hidden="true">
-          {["sf-line", "sf-fill"].map((c) => (
-            <div key={c} className={c}>{[...word].map((ch, i) => <span key={i} style={{ "--i": i }}>{ch}</span>)}</div>
+        <div className="sf-word" aria-hidden="true" onPointerMove={light} onPointerEnter={enter} onPointerLeave={leave}
+          onPointerDown={(e) => { pointer.current = e.pointerType; }} onClick={tap}>
+          {[word, ...ROLES.map((r) => r.toUpperCase())].map((text, w) => (
+            <div key={text} className={`sf-set${w ? " is-role" : ""}${w === role + 1 ? " is-on" : ""}`} style={{ "--n": text.length }}>
+              {["sf-line", "sf-fill"].map((c) => (
+                <div key={c} className={c}>{[...text].map((ch, i) => <span key={i} style={{ "--i": i }}>{ch === " " ? "\u00a0" : ch}</span>)}</div>
+              ))}
+            </div>
           ))}
         </div>
 

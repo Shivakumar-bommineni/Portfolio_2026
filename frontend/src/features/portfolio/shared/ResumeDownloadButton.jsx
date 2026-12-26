@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { countVisit } from '@/utils/countVisit';
+import { toast } from '@/utils/toast';
 
 const DownloadIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -23,6 +24,7 @@ export default function ResumeDownloadButton({ className = '', style, children =
       countVisit('resume');
       setState('idle');
     } catch {
+      toast("Couldn't get the latest resume. The server may be waking up, so please try again in a minute.");
       setState('error');
       setTimeout(() => setState('idle'), 3500);
     }

@@ -1,6 +1,8 @@
 .fj-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; margin-bottom: 1rem; padding: .7rem 1.1rem; }
 .fj-bar p { flex: 1 1 260px; margin: 0; color: var(--text-sec); font-size: .87rem; } .fj-bar b { color: var(--text); }
 .fj-bar > span { color: var(--text-muted); font-size: .8rem; }
+.fj-modes { margin-bottom: 1rem; flex-wrap: wrap; } .fj-modes button { white-space: nowrap; } .fj-modes b { margin-left: .25rem; opacity: .75; }
+.fj-sites p a { color: var(--primary); }
 .fj-note { margin: 0 0 1rem; color: var(--text-muted); font-size: .82rem; }
 .fj-sub { display: block; margin-top: .2rem; }
 .fj-skills { font-size: .83rem; }
@@ -12,6 +14,8 @@
 .fj-sites select.form-input { width: auto; min-width: 180px; height: 42px; } .fj-sites option { background: var(--surface); color: var(--text); }
 .fj-sites ul { display: flex; flex-wrap: wrap; gap: .5rem; width: 100%; margin: 0; padding: 0; }
 .fj-sites li a { display: inline-flex; align-items: center; gap: .4rem; }
+
+.fj-warn { margin: .7rem 0 0; padding: .55rem .75rem; border: 1px solid color-mix(in srgb, #f59e0b 45%, transparent); border-radius: 9px; color: var(--text); font-size: .83rem; }
 
 /* apply by email */
 .fj-mail { display: flex; flex-wrap: wrap; gap: .5rem; width: 100%; }

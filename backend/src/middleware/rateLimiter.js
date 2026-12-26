@@ -7,11 +7,11 @@ const makeMsg = (msg) => ({ success: false, message: msg });
 
 /**
  * One limit per visitor plus a much higher one for everybody together: the visitor's address can be faked,
- * the total cannot.
+ * the total cannot. The visitor limit comes first, so requests it refuses are not counted in the total.
  */
 const visitorAndTotal = ({ windowMs, perVisitor, total, message }) => [
-  rateLimit({ windowMs, max: total, keyGenerator: () => 'all', standardHeaders: false, legacyHeaders: false, message }),
   rateLimit({ windowMs, max: perVisitor, keyGenerator: visitorIp, standardHeaders: true, legacyHeaders: false, message }),
+  rateLimit({ windowMs, max: total, keyGenerator: () => 'all', standardHeaders: false, legacyHeaders: false, message }),
 ];
 
 const apiLimiter = visitorAndTotal({

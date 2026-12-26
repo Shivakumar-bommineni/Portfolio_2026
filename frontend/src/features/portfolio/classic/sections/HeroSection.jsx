@@ -16,7 +16,7 @@ export default function HeroSection({ hero, skills = [], contact, scrollTo, expe
   const size = useTransform(scrollYProgress, [0, 1], [1, still ? 1 : 0.86]);
   const drop = useTransform(scrollYProgress, [0, 1], [0, still ? 0 : 90]);
 
-  const [first, ...rest] = (hero.name || "").trim().split(/\s+/);
+  const [first, ...rest] = (hero.name || "Shivakumar Bommineni").trim().split(/\s+/);
   const job = experience.find(isCurrent);
   const city = job?.location?.split(/[,·]/)[0].trim();
   const all = projects.map((p, index) => ({ ...p, index })).filter((p) => p.title);

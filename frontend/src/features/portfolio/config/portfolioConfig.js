@@ -11,11 +11,8 @@ export const merge = (def, override) => {
       !Array.isArray(override[key])
     ) {
       result[key] = merge(def[key] || {}, override[key]);
-    } else if (
-      override[key] !== undefined &&
-      override[key] !== null &&
-      override[key] !== ""
-    ) {
+    } else if (override[key] !== undefined && override[key] !== null) {
+      // "" counts: a field the owner cleared stays empty
       result[key] = override[key];
     }
   }

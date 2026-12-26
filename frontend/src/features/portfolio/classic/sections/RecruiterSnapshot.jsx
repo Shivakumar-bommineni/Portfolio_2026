@@ -19,15 +19,15 @@ export default function RecruiterSnapshot({ hero, skills = [], experience = [], 
         <div className="pf-snap-card pf-reveal">
           <div>
             <span className="pf-snap-eyebrow">⚡ Hiring snapshot</span>
-            <h2 id="pf-snap-title">{hero.title} who ships complete products — UI to database to deploy.</h2>
+            <h2 id="pf-snap-title">{hero.title || "A developer"} who ships complete products — UI to database to deploy.</h2>
             <p className="pf-snap-sub">
               {hero.bio}
             </p>
             <div className="pf-facts">
-              <div className="pf-fact"><small>Currently</small><strong>{current ? `${current.role} · ${current.company}` : hero.title}</strong></div>
+              {(current || hero.title) && <div className="pf-fact"><small>Currently</small><strong>{current ? `${current.role} · ${current.company}` : hero.title}</strong></div>}
               <div className="pf-fact"><small>Location</small><strong>{location} · Remote / Hybrid</strong></div>
               <div className="pf-fact"><small>Open to</small><strong>Full-time · Engineering Roles</strong></div>
-              <div className="pf-fact"><small>Status</small><strong>{hero.eyebrow || "Available to Work"}</strong></div>
+              {hero.eyebrow && <div className="pf-fact"><small>Status</small><strong>{hero.eyebrow}</strong></div>}
             </div>
             <div className="pf-snap-ctas">
               {mailto && (

@@ -199,7 +199,7 @@ export default function IdBadge({ hero = {}, skills = [], contact = {}, variant 
   }, [wide]);
 
   const name = hero.name || 'Shivakumar Bommineni';
-  const title = hero.title || 'Full Stack Developer';
+  const title = hero.title ?? 'Full Stack Developer';
   const list = (skills.length ? skills.map((s) => s.name) : ['React.js', 'Next.js', 'Node.js', 'PostgreSQL', 'TypeScript', 'Socket.io', 'Docker', 'AWS']);
   const key = `${name}|${title}|${variant}|${list.slice(0, 8).join(',')}`;
 

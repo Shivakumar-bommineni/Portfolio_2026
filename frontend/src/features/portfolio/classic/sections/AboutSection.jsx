@@ -13,7 +13,7 @@ export default function AboutSection({ about = {}, hero, skills, contact, experi
   const city = job?.location?.split(/[,·]/)[0].trim();
   const facts = [
     [MapPin, "Location", `${city ? `${city}, ` : ""}India · Remote ready`],
-    [BriefcaseBusiness, "Status", hero?.eyebrow || "Open to work"],
+    [BriefcaseBusiness, "Status", hero?.eyebrow],
     [Code2, "Focus", "Full stack web development"],
     [GraduationCap, "Learning now", "System design, TypeScript"],
   ];
@@ -36,7 +36,7 @@ export default function AboutSection({ about = {}, hero, skills, contact, experi
 
         <div className="ab-more">
           <dl className="ab-facts pf-reveal">
-            {facts.map(([Icon, label, value]) => (
+            {facts.filter(([, , value]) => value).map(([Icon, label, value]) => (
               <div key={label}><Icon size={20} aria-hidden="true" /><dt>{label}</dt><dd>{value}</dd></div>
             ))}
           </dl>

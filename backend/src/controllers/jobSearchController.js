@@ -39,17 +39,22 @@ const unique = (jobs) => {
 
 /** Who is applying: from the saved resume, else the built-in facts. */
 const readOwner = async (userId) => {
-  const [{ rows: [resume] }, { rows: [saved] }, { rows: [account] }] = await Promise.all([
+  const [{ rows: [resume] }, { rows: [saved] }, { rows: [account] }, { rows: [site] }] = await Promise.all([
     pool.query('SELECT data FROM resume_data WHERE user_id = $1', [userId]),
     pool.query('SELECT data FROM job_answers WHERE user_id = $1', [userId]),
     pool.query('SELECT full_name, email FROM users WHERE id = $1', [userId]),
+    pool.query('SELECT config FROM portfolio_config WHERE user_id = $1', [userId]),
   ]);
   const data = resume?.data?.summary ? resume.data : SHIVAKUMAR_DATA;
   const header = data.header || data.personal || {};
   const answers = saved?.data || {};
   const years = Number(answers.years) || Number(text(data.summary).match(/(\d+(?:\.\d+)?)\s*\+?\s*years/i)?.[1]) || 1.8; // as on the owner's resume
+  // The skill list counts most; experience, projects and the portfolio show what else the owner has worked with
+  const listed = skillsIn(strings(data.skills).join(', '));
+  const shown = skillsIn(strings([data, site?.config, SHIVAKUMAR_DATA]).join(', '));
   return {
-    skills: skillsIn(strings(data.skills || data).join(', ')),
+    listed,
+    skills: [...new Set([...listed, ...shown])],
     years,
     answers,
     details: {
@@ -83,7 +88,7 @@ module.exports = wrapAll({
     const gone = new Set(hidden.map((h) => h.job_id));
     const jobs = unique(feed.jobs).map(({ description, ...job }) => ({ ...job, ...matchJob({ ...job, description }, owner), apply_url: formUrl(job), hidden: gone.has(job.id) }))
       .sort((a, b) => b.score - a.score || (b.posted || 0) - (a.posted || 0));
-    res.json({ success: true, ...feed, jobs, profile: { skills: owner.skills, years: owner.years, details: owner.details }, answers: owner.answers });
+    res.json({ success: true, ...feed, jobs, profile: { skills: owner.skills, listed: owner.listed, years: owner.years, details: owner.details }, answers: owner.answers });
   },
 
   /** GET /api/job-search/:id */

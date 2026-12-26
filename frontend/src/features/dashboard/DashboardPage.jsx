@@ -52,7 +52,7 @@ export default function DashboardPage() {
   const none = (key, text) => <CardEmpty>{missing(key) ? "This couldn't be loaded." : text}</CardEmpty>;
 
   const backupText = backupReminder(data.lastBackup);
-  const { followUps, interviews } = jobReminders(data.jobs);
+  const { followUps, interviews } = jobReminders(data.jobs || []);
   const attention = [
     interviews.length > 0 && { icon: CalendarClock, tone: '#8b5cf6', text: `Interview at ${interviews[0].company}`, note: `${timeText(interviews[0].interview_at)}${interviews.length > 1 ? ` · ${interviews.length - 1} more after it` : ''}`, to: '/jobs?next=interview' },
     followUps.length > 0 && { icon: Send, tone: '#3b82f6', text: `${followUps.length} job${followUps.length === 1 ? '' : 's'} to follow up`, note: followUps.slice(0, 3).map((j) => j.company).join(', '), to: '/jobs?next=due' },
@@ -155,7 +155,7 @@ export default function DashboardPage() {
               <AddedChart data={data} />
 
               <DashCard title="Needs attention">
-                {attention.length === 0 ? <CardEmpty>All clear. Nothing is waiting for you.</CardEmpty> : (
+                {attention.length === 0 ? <CardEmpty>{data.problem ? "Some things couldn't be loaded, so this may not be complete." : 'All clear. Nothing is waiting for you.'}</CardEmpty> : (
                   <ul className="dsh-list">
                     {attention.map((x) => (
                       <li key={x.to}><Link to={x.to}>

@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, Copy, Download, ExternalLink, EyeOff, Eye, X } from 'lucide-react';
+import { Check, Copy, Download, ExternalLink, EyeOff, Eye, FilePen, X } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import useDialog from '@/hooks/useDialog';
-import { resumeAPI, jobSearchAPI } from '@/services/api';
+import { jobSearchAPI } from '@/services/api';
 import { saveErrorText } from '@/utils/apiError';
 import { toast } from '@/utils/toast';
-import { DEFAULT_RESUME } from '@/features/resume-builder/config/defaultResume';
 import { downloadResumePdf } from '@/features/resume-builder/utils/resumePdf';
-import { askedText, verdictOf } from '../utils/sites';
+import { MODES, REGIONS, askedText, sourceName, verdictOf } from '../utils/sites';
+import { resumeFor, saveResumeFor } from '../utils/jobResume';
 import MailForm from './MailForm';
-
-const SYSTEMS = { greenhouse: 'Greenhouse', lever: 'Lever', ashby: 'Ashby', smartrecruiters: 'SmartRecruiters' };
+import WhyYou from './WhyYou';
 
 function CopyRow({ label, value, href, onOpen }) {
   const [copied, setCopied] = useState(false);
@@ -51,8 +51,12 @@ export default function ApplyPanel({ job, profile, answers, tracked, asked, onOp
     ['Expected salary', answers.expected_ctc], ['Willing to relocate', answers.relocate], ['Summary', d.summary],
   ].filter(([, value]) => value);
 
+  const navigate = useNavigate();
   const resume = async () => {
-    try { await downloadResumePdf((await resumeAPI.get()).data.data || DEFAULT_RESUME); } catch (err) { toast(saveErrorText(err, 'make the resume')); }
+    try { await downloadResumePdf(await resumeFor(job)); } catch (err) { toast(saveErrorText(err, 'make the resume')); }
+  };
+  const edit = async () => {
+    try { navigate(`/resume?version=${(await saveResumeFor(job)).id}`); } catch (err) { toast(saveErrorText(err, 'save the resume')); }
   };
   const yes = async () => { setBusy(true); await onApplied(job); setBusy(false); };
   const verdict = verdictOf(job);
@@ -67,8 +71,19 @@ export default function ApplyPanel({ job, profile, answers, tracked, asked, onOp
           </div>
           <div className="fj-tags">
             <span className="ws-chip" style={{ '--tone': verdict.tone }}>{verdict.label}</span>
+            <span className="ws-chip" style={{ '--tone': MODES[job.mode].tone }}>{MODES[job.mode].short}</span>
             <span className="ws-chip" style={{ '--tone': '#3b82f6' }}>Experience asked: {askedText(job)}</span>
             {job.matched.map((s) => <span key={s} className="ws-chip" style={{ '--tone': '#8b5cf6' }}>{s}</span>)}
+          </div>
+          {REGIONS[job.region].warn && <p className="fj-warn">{REGIONS[job.region].warn}</p>}
+
+          <WhyYou job={job} />
+
+          <h3>Resume for this job</h3>
+          <p className="fj-source">Your resume with the skills, projects and lines this job asks for moved to the top. Nothing is added or removed.</p>
+          <div className="fj-tools">
+            <button type="button" className="ws-text-btn" onClick={resume}><Download size={15} /> Download PDF</button>
+            <button type="button" className="ws-text-btn" onClick={edit}><FilePen size={15} /> Edit in Resume Builder</button>
           </div>
 
           <h3>Where to apply</h3>
@@ -76,7 +91,7 @@ export default function ApplyPanel({ job, profile, answers, tracked, asked, onOp
             {job.apply_url !== job.url && <CopyRow label="Application form" value={job.apply_url} href={job.apply_url} onOpen={onOpened} />}
             <CopyRow label="Source (job page)" value={job.url} href={job.url} />
           </ul>
-          <p className="fj-source">Read from {job.company}&apos;s public job list on {SYSTEMS[job.source] || job.source}.</p>
+          <p className="fj-source">Found on {sourceName(job)}.{job.source === 'himalayas' && ' Himalayas may ask you to sign in before it shows the company\'s form. Check the company before you send your documents.'}</p>
 
           <h3>Or apply by email</h3>
           {!more ? <p className="fj-source">Loading…</p> : (
@@ -89,7 +104,6 @@ export default function ApplyPanel({ job, profile, answers, tracked, asked, onOp
           <h3>Copy into their form</h3>
           <ul className="fj-copy">{rows.map(([label, value]) => <CopyRow key={label} label={label} value={value} />)}</ul>
           <div className="fj-tools">
-            <button type="button" className="ws-text-btn" onClick={resume}><Download size={15} /> Resume (PDF)</button>
             <button type="button" className="ws-text-btn" onClick={onDetails}>Edit notice period and salary</button>
           </div>
 
@@ -113,7 +127,7 @@ export default function ApplyPanel({ job, profile, answers, tracked, asked, onOp
             <div className="modal-footer">
               <button type="button" className="btn btn-secondary btn-sm fm-left" onClick={() => onHide(job)}>{job.hidden ? <><Eye size={15} /> Show again</> : <><EyeOff size={15} /> Hide</>}</button>
               {tracked && <span className="fj-done"><Check size={15} /> In your Job Tracker</span>}
-              <a className="btn btn-primary btn-sm" href={job.apply_url} target="_blank" rel="noreferrer" onClick={onOpened}>Apply on {job.company} <ExternalLink size={14} /></a>
+              <a className="btn btn-primary btn-sm" href={job.apply_url} target="_blank" rel="noreferrer" onClick={onOpened}>{job.source === 'himalayas' ? 'Apply via Himalayas' : `Apply on ${job.company}`} <ExternalLink size={14} /></a>
             </div>
           </div>
         </div>

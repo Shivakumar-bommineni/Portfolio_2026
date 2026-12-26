@@ -7,13 +7,9 @@ import { downloadResumePdf } from './resumePdf';
  * current layout yet, the built-in default (the updated resume) is used — never old placeholder data.
  */
 export async function fetchPublicResume() {
-  let raw = null;
-  try {
-    const res = await resumeAPI.getPublic();
-    raw = res.data?.data || null;
-  } catch {
-    raw = null; // offline / API asleep → still give the visitor the default resume
-  }
+  // A failed request throws: the built-in resume could be out of date, so it is not handed out in its place
+  const res = await resumeAPI.getPublic();
+  const raw = res.data?.data || null;
   return !raw || isLegacyResume(raw) ? normalizeResume(null) : normalizeResume(raw);
 }
 

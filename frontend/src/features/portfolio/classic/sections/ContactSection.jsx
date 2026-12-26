@@ -72,7 +72,7 @@ export default function ContactSection({ contact, hero }) {
             >
               {[
                 {
-                  href: `mailto:${contact.email}`,
+                  href: contact.email && `mailto:${contact.email}`,
                   icon: <MailIcon />,
                   label: "Email",
                   val: contact.email,
@@ -92,7 +92,7 @@ export default function ContactSection({ contact, hero }) {
                   val: hero.name,
                   color: "#0077b5",
                 },
-              ].map((item) => (
+              ].filter((item) => item.href).map((item) => (
                 <a
                   key={item.label}
                   href={item.href}
