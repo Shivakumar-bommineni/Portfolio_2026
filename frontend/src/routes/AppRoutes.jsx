@@ -25,6 +25,7 @@ const CalendarPage = lazyPage(() => import('@/features/calendar/CalendarPage'));
 const SnippetsPage = lazyPage(() => import('@/features/snippets/SnippetsPage'));
 const InsightsPage = lazyPage(() => import('@/features/insights/InsightsPage'));
 const JobTrackerPage = lazyPage(() => import('@/features/jobs/JobTrackerPage'));
+const FindJobsPage = lazyPage(() => import('@/features/find-jobs/FindJobsPage'));
 const MockInterviewPage = lazyPage(() => import('@/features/mock-interview/MockInterviewPage'));
 const NewsPage = lazyPage(() => import('@/features/news/NewsPage'));
 const SecurityPage = lazyPage(() => import('@/features/security/SecurityPage'));
@@ -74,6 +75,9 @@ export default function AppRoutes() {
       } />
       <Route path="/projects" element={
         <ProtectedRoute><ProjectTrackerPage /></ProtectedRoute>
+      } />
+      <Route path="/find-jobs" element={
+        <RoleRoute roles={['super_admin']}><FindJobsPage /></RoleRoute>
       } />
       <Route path="/jobs" element={
         <ProtectedRoute><JobTrackerPage /></ProtectedRoute>

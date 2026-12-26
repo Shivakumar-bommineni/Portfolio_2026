@@ -120,6 +120,7 @@ app.use('/api/resume-versions', ownedListRoutes(require('./controllers/resumeVer
 app.use('/api/snippets',  ownedListRoutes(require('./controllers/snippetController')));
 app.use('/api/news',      newsRoutes);
 app.use('/api/site',      siteRoutes);
+app.use('/api/job-search', require('./routes/jobSearchRoutes'));
 app.use('/api/contact',   contactRoutes);
 app.use('/api/messages',  messageRoutes);
 app.use('/api/notifications', notificationRoutes);

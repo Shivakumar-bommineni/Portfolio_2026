@@ -418,6 +418,35 @@ const setup = async (closePool = false) => {
       );
     `);
 
+    // Find Jobs: openings read from public career pages, and what the owner hid or wrote for applications
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS job_feed (
+        id VARCHAR(200) PRIMARY KEY,
+        source VARCHAR(20) NOT NULL,
+        company VARCHAR(150) NOT NULL,
+        title VARCHAR(250) NOT NULL,
+        location VARCHAR(250) NOT NULL DEFAULT '',
+        url TEXT NOT NULL,
+        posted TIMESTAMP WITH TIME ZONE,
+        description TEXT NOT NULL DEFAULT ''
+      );
+      CREATE TABLE IF NOT EXISTS job_feed_state (
+        id SMALLINT PRIMARY KEY,
+        fetched_at TIMESTAMP WITH TIME ZONE NOT NULL,
+        failed TEXT[] NOT NULL DEFAULT '{}'
+      );
+      CREATE TABLE IF NOT EXISTS job_hidden (
+        user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        job_id VARCHAR(200) NOT NULL,
+        hidden_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+        PRIMARY KEY (user_id, job_id)
+      );
+      CREATE TABLE IF NOT EXISTS job_answers (
+        user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+        data JSONB NOT NULL DEFAULT '{}'
+      );
+    `);
+
     await client.query('COMMIT');
     console.log('✅ Database tables created/updated successfully');
   } catch (err) {

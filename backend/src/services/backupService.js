@@ -19,6 +19,8 @@ const BACKUP_TABLES = [
   { name: 'resume_versions', label: 'Resume versions', key: ['id'] },
   { name: 'job_applications', label: 'Job applications', key: ['id'] },
   { name: 'snippets', label: 'Code snippets', key: ['id'] },
+  { name: 'job_hidden', label: 'Hidden job openings', key: ['user_id', 'job_id'] },
+  { name: 'job_answers', label: 'Application answers', key: ['user_id'] },
   { name: 'prep_days', label: 'Prep days', key: ['user_id', 'plan_day'] },
   { name: 'prep_reviews', label: 'Question ratings', key: ['user_id', 'question_key'] },
   { name: 'prep_activity', label: 'Prep history', key: ['user_id', 'day'] },
@@ -29,7 +31,7 @@ const BACKUP_TABLES = [
 ];
 
 /** Sign-in data and logs: never written to a file. */
-const NOT_IN_BACKUP = ['users', 'otps', 'refresh_tokens', 'user_sessions', 'user_push_tokens', 'audit_logs', 'notifications', 'site_visit_marks'];
+const NOT_IN_BACKUP = ['users', 'otps', 'refresh_tokens', 'user_sessions', 'user_push_tokens', 'audit_logs', 'notifications', 'site_visit_marks', 'job_feed', 'job_feed_state'];
 
 const FILE_TYPE = 'shivakumar-workspace-backup';
 const FILE_VERSION = 1;

@@ -55,6 +55,13 @@ const listAPI = (path) => ({
   delete: (id) => api.delete(`${path}/${id}`),
 });
 export const jobAPI = listAPI('/jobs');
+export const jobSearchAPI = {
+  getAll: () => api.get('/job-search'),
+  get: (id) => api.get(`/job-search/${encodeURIComponent(id)}`),
+  refresh: () => api.post('/job-search/refresh'),
+  setHidden: (id, hidden) => api.put(`/job-search/${encodeURIComponent(id)}/hidden`, { hidden }),
+  saveAnswers: (data) => api.put('/job-search/answers', data),
+};
 export const resumeVersionAPI = listAPI('/resume-versions');
 export const snippetAPI = listAPI('/snippets');
 

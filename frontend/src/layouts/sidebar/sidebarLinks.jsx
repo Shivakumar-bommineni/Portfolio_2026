@@ -89,6 +89,14 @@ export const NAV_ITEMS = [
     ),
   },
   {
+    key: 'find-jobs', to: '/find-jobs', label: 'Find Jobs',
+    icon: (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/><path d="M3 13h18"/>
+      </svg>
+    ),
+  },
+  {
     key: 'jobs', to: '/jobs', label: 'Job Tracker',
     icon: (
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -185,7 +193,7 @@ const NAV_MODULES = [
   { key: 'preparation', label: 'Interview Preparation', icon: <GraduationCap size={16} />, items: ['prep', 'mock', 'interview', 'learning'] },
   { key: 'library', label: 'Notes & News', icon: <Library size={16} />, items: ['notes', 'snippets', 'bookmarks', 'news'] },
   { key: 'work', label: 'Work', icon: <Briefcase size={16} />, items: ['calendar', 'todos', 'projects'] },
-  { key: 'career', label: 'Jobs & Resume', icon: <UserRound size={16} />, items: ['jobs', 'resume', 'portfolio-editor'] },
+  { key: 'career', label: 'Jobs & Resume', icon: <UserRound size={16} />, items: ['find-jobs', 'jobs', 'resume', 'portfolio-editor'] },
   { key: 'inbox', label: 'Inbox & Activity', icon: <Inbox size={16} />, items: ['messages', 'notifications', 'insights', 'activity'] },
 ];
 
