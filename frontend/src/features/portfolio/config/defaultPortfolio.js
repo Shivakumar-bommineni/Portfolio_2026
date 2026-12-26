@@ -4,7 +4,7 @@ export const DEFAULT_CONFIG = {
   hero: {
     name: "Shivakumar Bommineni",
     title: "Full Stack Developer",
-    bio: "I build business software from the screen to the database: a learning platform for Schneider Electric, an HR management system (HRMIS) and a recruitment system (ATS). React.js, Node.js, ASP.NET Core and PostgreSQL.",
+    bio: "I build business software from the screen to the database: the Skill Bridge LMS learning platform, an HR management system (HRMIS) and a recruitment system (ATS). React.js, Node.js, ASP.NET Core and PostgreSQL.",
     handle: "ShivaKumar_B",
     eyebrow: "Available to Work",
     avatarText: "SB",
@@ -12,7 +12,7 @@ export const DEFAULT_CONFIG = {
   },
   about: {
     paragraphs: [
-      "I'm Shivakumar Bommineni, a full stack developer in Hyderabad. At CHRP-INDIA I work on three kinds of business software: a learning platform for Schneider Electric, an HR management system (HRMIS) and a recruitment system (ATS).",
+      "I'm Shivakumar Bommineni, a full stack developer in Hyderabad. At CHRP-INDIA I work on three kinds of business software: the Skill Bridge LMS learning platform, an HR management system (HRMIS) and a recruitment system (ATS).",
       "My work covers the whole feature: the React.js or Vue screens, the REST APIs in Node.js or ASP.NET Core, the PostgreSQL tables behind them, and role-based access so each person sees only what they should.",
       "Before this I worked at Perennial Code on hospital booking and other web platforms. I like clear screens, readable code and features that remove manual work.",
     ],
@@ -66,7 +66,7 @@ export const DEFAULT_CONFIG = {
       bullets: [
         "HRMIS: build attendance, leave, probation and exit features with React.js, ASP.NET Core and PostgreSQL, including eSSL biometric attendance and Excel reports.",
         "ATS: extend the recruitment system with walk-in registration, interview scheduling, review stages and hiring target reports, using Nuxt.js (Vue 3), TypeScript and PostgreSQL.",
-        "Schneider Electric LMS: developed admin, trainer and learner screens in React.js for courses, assessments, certificates, events and dashboards.",
+        "Skill Bridge LMS: developed admin, trainer and learner screens in React.js for courses, assessments, certificates, events and dashboards.",
         "Work with QA and HR teams from requirement to release, with Git/GitHub and Agile/Scrum.",
       ],
     },
@@ -109,9 +109,9 @@ export const DEFAULT_CONFIG = {
   projects: [
     {
       num: "01",
-      title: "Schneider LMS – Learning Management System",
+      title: "Skill Bridge LMS – Learning Management System",
       company: "CHRP-INDIA",
-      desc: "A training platform for Schneider Electric. Admins and trainers create courses and assessments, learners complete them, and dashboards show the progress.",
+      desc: "A training platform where admins and trainers create courses and assessments, learners complete them, and dashboards show the progress.",
       points: [
         "Separate admin, trainer and learner portals with role-based access",
         "Assessments with question banks, attempt limits and links for external candidates",
@@ -154,10 +154,11 @@ export const DEFAULT_CONFIG = {
     },
     {
       num: "04",
-      title: "Indus Towers – Safety Training Portal",
+      title: "ESH Portal – Safety, Health and Environment Training",
       company: "CHRP-INDIA",
-      desc: "A training portal for Indus Towers covering environment, safety and health (ESH). Admins and managers assign courses, learners complete them, and reports show who is trained.",
+      desc: "A training portal for safety, health and environment (ESH). Learners play XR and VR training modules with attendance tracking, admins and managers assign courses, and reports show who is trained.",
       points: [
+        "XR and VR training modules that learners play, with attendance tracking",
         "Separate screens for admins, managers and trainers, with role-based access",
         "SCORM courses, quizzes, certificates and badges",
         "Courses assigned to groups and teams, plus events and feedback",

@@ -49,7 +49,7 @@ booking systems, and e-commerce PWAs.`,
       company: 'CHRP-INDIA',
       location: 'Hyderabad',
       duration: 'Apr 2026 – Present',
-      description: `Works on the HR management system (HRMIS), the recruitment system (ATS) and learning software for Schneider Electric, with React.js, Vue, ASP.NET Core, Node.js and PostgreSQL. Covers attendance, leave, exit, walk-in registration, interviews, assessments and role-based access.`,
+      description: `Works on the HR management system (HRMIS), the recruitment system (ATS) and the Skill Bridge LMS, with React.js, Vue, ASP.NET Core, Node.js and PostgreSQL. Covers attendance, leave, exit, walk-in registration, interviews, assessments and role-based access.`,
       tech: ['React.js', 'Nuxt.js (Vue 3)', 'TypeScript', 'ASP.NET Core', 'Node.js', 'PostgreSQL', 'REST APIs', 'RBAC'],
     },
     {
@@ -64,8 +64,8 @@ booking systems, and e-commerce PWAs.`,
 
   projects: [
     {
-      name: "Schneider LMS – Learning Management System",
-      description: "A training platform for Schneider Electric. Admins and trainers create courses and assessments, learners complete them, and dashboards show the progress.",
+      name: "Skill Bridge LMS – Learning Management System",
+      description: "A training platform where admins and trainers create courses and assessments, learners complete them, and dashboards show the progress.",
       tech: ['React.js', 'Tailwind CSS', 'ASP.NET Core', 'REST APIs', 'SignalR', 'PostgreSQL', 'AWS S3', 'SCORM'],
       highlights: ["Separate admin, trainer and learner portals with role-based access", "Assessments with question banks, attempt limits and links for external candidates", "SCORM, video and WebGL course content that opens in the browser", "Certificates, event calendar, notifications and dashboards with exports"],
     },
@@ -82,10 +82,10 @@ booking systems, and e-commerce PWAs.`,
       highlights: ["Walk-in registration with QR code, daily token queue and resume auto-fill", "Interview calendar, panel feedback and HR review stages", "Target reports for open positions, closing dates and hires", "PDF and Word resume previews in the browser, with OCR for scanned files"],
     },
     {
-      name: "Indus Towers – Safety Training Portal",
-      description: "A training portal for Indus Towers covering environment, safety and health (ESH). Admins and managers assign courses, learners complete them, and reports show who is trained.",
+      name: "ESH Portal – Safety, Health and Environment Training",
+      description: "A training portal for safety, health and environment (ESH). Learners play XR and VR training modules with attendance tracking, admins and managers assign courses, and reports show who is trained.",
       tech: ['React.js', 'Tailwind CSS', 'Recharts', 'SignalR', 'ASP.NET Core', 'REST APIs', 'JWT', 'PostgreSQL', 'AWS S3'],
-      highlights: ["Separate screens for admins, managers and trainers, with role-based access", "SCORM courses, quizzes, certificates and badges", "Courses assigned to groups and teams, plus events and feedback", "Organogram, activity log, live notifications and exportable reports"],
+      highlights: ["XR and VR training modules that learners play, with attendance tracking", "Separate screens for admins, managers and trainers, with role-based access", "SCORM courses, quizzes, certificates and badges", "Courses assigned to groups and teams, plus events and feedback", "Organogram, activity log, live notifications and exportable reports"],
     },
     {
       name: 'BookMyOT – Hospital Booking Platform',

@@ -38,13 +38,14 @@ const Hiring = () => (
   </>
 );
 
-/** Telecom tower with signal, next to a safety checklist. */
-const Tower = () => (
+/** XR/VR headset with signal, next to a safety checklist. */
+const Headset = () => (
   <>
     <g transform="translate(8 12)">{card(0, 0, 150, 126)}
-      <path d="M75 34 51 116M75 34l24 82M69 55h12M63 76h24M57 97h36M69 55l18 21M81 55 63 76M63 76l30 21M87 76 57 97" className="ks-line" />
-      <circle cx="75" cy="30" r="5" className="ks-fill" />
-      {[14, 24, 34].map((r, i) => <path key={r} d={`M${75 - r * 0.8} ${30 - r * 0.6}a${r} ${r} 0 0 0 0 ${r * 1.2}M${75 + r * 0.8} ${30 - r * 0.6}a${r} ${r} 0 0 1 0 ${r * 1.2}`} className="ks-line ks-wave" style={{ "--k": i }} />)}
+      <path d="M31 62c0-30 88-30 88 0" className="ks-line" />
+      <rect x="25" y="58" width="100" height="46" rx="18" className="ks-fill" />
+      <circle cx="53" cy="80" r="11" fill="#fff" opacity=".9" /><circle cx="97" cy="80" r="11" fill="#fff" opacity=".9" />
+      {[10, 19].map((r, i) => <path key={r} d={`M${75 - r} ${38 - r * 0.4}a${r * 1.4} ${r * 1.4} 0 0 1 ${r * 2} 0`} className="ks-line ks-wave" style={{ "--k": i }} />)}
     </g>
     <g transform="translate(168 12)">{card(0, 0, 184, 126)}
       {[0, 1, 2].map((i) => <g key={i} transform={`translate(14 ${15 + i * 36})`} className="ks-rise" style={{ "--k": i * 1.6 }}><rect width="24" height="24" rx="8" className="ks-fill" /><path d="m7 12.500 3.500 3.500 7-7.500" fill="none" stroke="#fff" strokeWidth="2.600" strokeLinecap="round" strokeLinejoin="round" />{bar(36, 3, [112, 84, 98][i])}{bar(36, 16, [70, 96, 52][i], 6, 0.14)}</g>)}
@@ -63,7 +64,7 @@ const Stack = () => (
 );
 
 const KINDS = [
-  [/indus|tower|safety/i, Tower],
+  [/\besh\b|safety/i, Headset],
   [/learning|lms|training/i, Learning],
   [/hrmis|hris|human resource|visitor/i, People],
   [/\bats\b|applicant|recruit/i, Hiring],

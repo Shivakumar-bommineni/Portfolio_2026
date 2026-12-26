@@ -14,7 +14,7 @@ export const DEFAULT_RESUME = {
     "github": "",
     "website": ""
   },
-  "summary": "Results-driven Full Stack Developer with 1.8+ years of professional experience in designing, developing, and maintaining scalable web applications using React.js, Next.js, JavaScript, TypeScript, Node.js, Express.js, and SQL/NoSQL databases. Experienced in building enterprise applications, including a Learning Management System (LMS) for Schneider Electric, HRMIS, Applicant Tracking System (ATS), and healthcare booking platforms. Proficient in developing responsive user interfaces, RESTful APIs, database integration, authentication, role-based access control (RBAC), dynamic dashboards, and workflow automation. Strong understanding of full-stack development, API integration, performance optimization, debugging, and version control using Git/GitHub, with hands-on experience contributing across the software development lifecycle in Agile environments.",
+  "summary": "Results-driven Full Stack Developer with 1.8+ years of professional experience in designing, developing, and maintaining scalable web applications using React.js, Next.js, JavaScript, TypeScript, Node.js, Express.js, and SQL/NoSQL databases. Experienced in building enterprise applications, including the Skill Bridge Learning Management System (LMS), HRMIS, Applicant Tracking System (ATS), and healthcare booking platforms. Proficient in developing responsive user interfaces, RESTful APIs, database integration, authentication, role-based access control (RBAC), dynamic dashboards, and workflow automation. Strong understanding of full-stack development, API integration, performance optimization, debugging, and version control using Git/GitHub, with hands-on experience contributing across the software development lifecycle in Agile environments.",
   "skills": [
     {
       "label": "Languages",
@@ -59,7 +59,7 @@ export const DEFAULT_RESUME = {
       "bullets": [],
       "projects": [
         {
-          "title": "Project: Schneider Electric – Learning Management System (LMS) | Enterprise Application) | Hyderabad",
+          "title": "Project: Skill Bridge LMS | Enterprise Application | Hyderabad",
           "intro": "",
           "bullets": [
             "Developed an enterprise Learning Management System (LMS) and XR assessment platform to manage training programs, course assignments, learner progress, assessments, and certification workflows.",

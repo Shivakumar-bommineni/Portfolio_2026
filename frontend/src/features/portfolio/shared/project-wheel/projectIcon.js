@@ -1,7 +1,7 @@
-import { Boxes, GraduationCap, QrCode, RadioTower, ShoppingBag, Stethoscope, UserSearch, UsersRound } from "lucide-react";
+import { Boxes, GraduationCap, QrCode, HardHat, ShoppingBag, Stethoscope, UserSearch, UsersRound } from "lucide-react";
 
 const ICONS = [
-  [/indus|tower|safety/i, RadioTower],
+  [/\besh\b|safety/i, HardHat],
   [/learning|lms/i, GraduationCap],
   [/hrmis|hris|human resource/i, UsersRound],
   [/ats|applicant|recruit/i, UserSearch],
