@@ -11,6 +11,7 @@ import { MODES, REGIONS, askedText, sourceName, verdictOf } from '../utils/sites
 import { resumeFor, saveResumeFor } from '../utils/jobResume';
 import MailForm from './MailForm';
 import WhyYou from './WhyYou';
+import useOutsideClose from '@/hooks/useOutsideClose';
 
 function CopyRow({ label, value, href, onOpen }) {
   const [copied, setCopied] = useState(false);
@@ -37,6 +38,7 @@ export default function ApplyPanel({ job, profile, answers, tracked, asked, onOp
   const box = useRef(null);
   const [more, setMore] = useState(null); // { job, questions } or { error }
   const [busy, setBusy] = useState(false);
+  const outside = useOutsideClose(onClose);
   useDialog(true, box, onClose);
   useEffect(() => {
     let live = true;
@@ -63,7 +65,7 @@ export default function ApplyPanel({ job, profile, answers, tracked, asked, onOp
 
   return createPortal(
     <div className="ws-portal">
-      <div className="modal-overlay">
+      <div className="modal-overlay" {...outside}>
         <div ref={box} className="modal fm is-wide fj-panel" role="dialog" aria-modal="true" aria-label={`${job.title} at ${job.company}`} tabIndex={-1}>
           <div className="fm-head">
             <div><h2>{job.title}</h2><p>{[job.company, job.location].filter(Boolean).join(' · ')}</p></div>

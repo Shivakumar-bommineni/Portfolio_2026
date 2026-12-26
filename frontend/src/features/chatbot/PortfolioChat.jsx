@@ -166,8 +166,8 @@ export default function PortfolioChat({ isCyber = false }) {
             boxShadow: isCyber
               ? '0 0 25px rgba(59, 130, 246, 0.6), inset 0 0 10px rgba(59, 130, 246, 0.2)'
               : '0 8px 32px rgba(37,99,235,.45)',
-            fontFamily: isCyber ? "'JetBrains Mono', monospace" : 'inherit',
-            letterSpacing: isCyber ? '1px' : 'normal',
+            fontFamily: 'inherit',
+            letterSpacing: 'normal',
           }}
         >
           {isCyber ? (
@@ -249,7 +249,7 @@ export default function PortfolioChat({ isCyber = false }) {
                   <div style={{
                     fontWeight: 800, fontSize: '.95rem', marginBottom: '.375rem',
                     color: isCyber ? '#ffffff' : 'inherit',
-                    fontFamily: isCyber ? "'JetBrains Mono', monospace" : 'inherit',
+                    fontFamily: 'inherit',
                   }}>
                     {isCyber ? "Hi! I'm Shivakumar's AI Assistant" : "Hi! I'm Shivakumar's AI"}
                   </div>
@@ -269,8 +269,8 @@ export default function PortfolioChat({ isCyber = false }) {
                   <div style={{
                     fontSize: '.7rem', fontWeight: 700,
                     color: isCyber ? '#60a5fa' : 'var(--text-muted)',
-                    marginBottom: '.5rem', textTransform: 'uppercase', letterSpacing: '.06em',
-                    fontFamily: isCyber ? "'JetBrains Mono', monospace" : 'inherit',
+                    marginBottom: '.5rem', textTransform: isCyber ? 'none' : 'uppercase', letterSpacing: isCyber ? 'normal' : '.06em',
+                    fontFamily: 'inherit',
                   }}>
                     Suggested questions
                   </div>
@@ -287,11 +287,11 @@ export default function PortfolioChat({ isCyber = false }) {
                           borderRadius: 10, fontSize: '.8rem', fontWeight: 600,
                           color: isCyber ? '#cbd5e1' : 'var(--text-sec)',
                           cursor: 'pointer',
-                          fontFamily: isCyber ? "'JetBrains Mono', monospace" : 'inherit',
+                          fontFamily: 'inherit',
                           transition: 'all .2s',
                         }}
                       >
-                        {isCyber ? `> ${q}` : q}
+                        {q}
                       </button>
                     ))}
                   </div>

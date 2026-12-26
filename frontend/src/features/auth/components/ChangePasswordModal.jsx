@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { authAPI } from '@/services/api';
+import useOutsideClose from '@/hooks/useOutsideClose';
 
 export default function ChangePasswordModal({ onClose }) {
   const [currentPassword, setCurrentPassword] = useState('');
@@ -53,9 +54,9 @@ export default function ChangePasswordModal({ onClose }) {
     }
   };
 
-  // Only its buttons close this form: a click outside must not throw away what was typed
+  const outside = useOutsideClose(loading || success ? null : onClose);
   return (
-    <div className="modal-overlay" style={{ zIndex: 1000 }}>
+    <div className="modal-overlay" style={{ zIndex: 1000 }} {...outside}>
       <div className="modal" style={{ maxWidth: 440, borderRadius: 20, padding: '1.75rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '.6rem' }}>

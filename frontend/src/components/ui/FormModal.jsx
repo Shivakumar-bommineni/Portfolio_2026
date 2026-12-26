@@ -3,9 +3,10 @@ import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import useDialog from '@/hooks/useDialog';
 import { saveErrorText } from '@/utils/apiError';
+import useOutsideClose from '@/hooks/useOutsideClose';
 
 /**
- * A window with a form. Only its buttons close it: a click outside must not throw away what was typed.
+ * A window with a form. A click outside closes it too, after asking if something was typed.
  *   onSave  async; an error it throws is shown here and the form stays open. Return false to stay open without one
  *   data-focus on a field puts the cursor there
  *   extra   optional buttons at the left of the footer, e.g. Delete
@@ -14,6 +15,7 @@ export default function FormModal({ title, saveLabel = 'Save', onSave, onClose, 
   const box = useRef(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const outside = useOutsideClose(saving ? null : onClose);
   useDialog(true, box, () => {});
   useEffect(() => { box.current.querySelector('[data-focus]')?.focus(); }, []); // after useDialog, which focuses the window
 
@@ -27,7 +29,7 @@ export default function FormModal({ title, saveLabel = 'Save', onSave, onClose, 
 
   return createPortal(
     <div className="ws-portal">
-      <div className="modal-overlay">
+      <div className="modal-overlay" {...outside}>
         <form ref={box} className={`modal fm${wide ? ' is-wide' : ''}`} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} onSubmit={submit} noValidate>
           <div className="fm-head"><h2>{title}</h2><button type="button" className="ws-icon-btn" onClick={onClose} aria-label="Close"><X size={18} /></button></div>
           {children}

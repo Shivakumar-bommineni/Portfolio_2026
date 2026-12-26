@@ -5,8 +5,8 @@ export default function ChatInput({ input, setInput, onSend, onKeyDown, inputRef
     <div style={{
       padding: '.875rem 1rem',
       borderTop: isCyber ? '1px solid rgba(59, 130, 246, 0.25)' : '1px solid var(--border)',
-      background: isCyber ? 'rgba(10, 8, 16, 0.95)' : 'var(--surface)',
-      fontFamily: isCyber ? "'JetBrains Mono', monospace" : 'inherit',
+      background: isCyber ? 'rgba(9, 19, 38, 0.95)' : 'var(--surface)',
+      fontFamily: 'inherit',
     }}>
       <div style={{ display: 'flex', gap: '.5rem', alignItems: 'flex-end' }}>
         <textarea

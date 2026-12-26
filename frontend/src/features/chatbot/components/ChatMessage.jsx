@@ -8,7 +8,7 @@ export default function ChatMessage({ msg, isCyber = false }) {
       display: 'flex', gap: '.625rem', alignItems: 'flex-start',
       justifyContent: isBot ? 'flex-start' : 'flex-end',
       marginBottom: '.875rem',
-      fontFamily: isCyber ? "'JetBrains Mono', monospace" : 'inherit',
+      fontFamily: 'inherit',
     }}>
       {isBot && BOT_AVATAR}
       <div style={{

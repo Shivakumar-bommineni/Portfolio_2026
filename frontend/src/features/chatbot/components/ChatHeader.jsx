@@ -5,11 +5,11 @@ export default function ChatHeader({ online, messagesCount, onClear, onClose, is
     <div style={{
       padding: '1rem 1.125rem .875rem',
       background: isCyber
-        ? 'linear-gradient(135deg, #16101c, #2a0b16)'
+        ? 'linear-gradient(135deg, #1a2c50, #0f1d38)'
         : 'linear-gradient(135deg,#1e3a5f,#2d1b69)',
       borderBottom: isCyber ? '1px solid rgba(59, 130, 246, 0.3)' : 'none',
       display: 'flex', alignItems: 'center', gap: '.75rem',
-      fontFamily: isCyber ? "'JetBrains Mono', monospace" : 'inherit',
+      fontFamily: 'inherit',
     }}>
       <div style={{
         width: 40, height: 40, borderRadius: 12,
@@ -35,7 +35,7 @@ export default function ChatHeader({ online, messagesCount, onClear, onClose, is
             boxShadow: online ? '0 0 8px #34d399' : 'none',
           }} />
           <span style={{ fontSize: '.7rem', color: isCyber ? '#60a5fa' : 'rgba(255,255,255,.65)', fontWeight: 600 }}>
-            {online === null ? 'Connecting…' : online ? (isCyber ? 'AI ASSISTANT ONLINE' : 'Online · Portfolio AI') : 'Offline'}
+            {online === null ? 'Connecting…' : online ? (isCyber ? 'Online, answers about my work' : 'Online · Portfolio AI') : 'Offline'}
           </span>
         </div>
       </div>

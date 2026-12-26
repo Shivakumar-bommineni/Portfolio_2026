@@ -16,6 +16,7 @@ import useOpenItem from '@/hooks/useOpenItem';
 import LoadError from '@/components/feedback/LoadError';
 import { toast } from '@/utils/toast';
 import { isGone, saveErrorText } from '@/utils/apiError';
+import useOutsideClose from '@/hooks/useOutsideClose';
 
 const EditIcon = () => (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -66,9 +67,9 @@ function NoteModal({ note, onClose, onSave }) {
     }
   };
 
-  // Only its buttons close this form: a click outside must not throw away what was typed
+  const outside = useOutsideClose(saving ? null : onClose);
   return (
-    <div className="modal-overlay">
+    <div className="modal-overlay" {...outside}>
       <div className="modal">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem' }}>
           <div className="modal-title" style={{ margin: 0 }}>{note ? 'Edit Note' : 'New Note'}</div>

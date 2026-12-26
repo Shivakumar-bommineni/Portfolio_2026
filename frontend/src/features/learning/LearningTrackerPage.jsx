@@ -17,6 +17,7 @@ import useOpenItem from '@/hooks/useOpenItem';
 import LoadError from '@/components/feedback/LoadError';
 import { toast } from '@/utils/toast';
 import { isGone, saveErrorText } from '@/utils/apiError';
+import useOutsideClose from '@/hooks/useOutsideClose';
 
 const TYPES = ['course', 'book', 'video', 'playlist', 'article', 'other'];
 const progress = (r) => (r.total_units > 0 ? r.completed_units / r.total_units : 0);
@@ -32,9 +33,9 @@ const EMPTY = { name: '', type: 'course', url: '', total_units: '', completed_un
 
 function Modal({ form, setForm, onSave, onClose, saving }) {
   const pct = form.total_units > 0 ? Math.min(100, Math.round((form.completed_units / form.total_units) * 100)) : 0;
-  // Only its buttons close this form: a click outside must not throw away what was typed
+  const outside = useOutsideClose(saving ? null : onClose);
   return (
-    <div className="modal-overlay">
+    <div className="modal-overlay" {...outside}>
       <div className="modal" style={{ maxWidth: 540 }}>
         <div style={{ fontWeight: 900, fontSize: '1.1rem', marginBottom: '1.5rem' }}>
           {form.id ? 'Edit Resource' : 'Add Learning Resource'}

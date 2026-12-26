@@ -16,13 +16,14 @@ import useOpenItem from '@/hooks/useOpenItem';
 import LoadError from '@/components/feedback/LoadError';
 import { toast } from '@/utils/toast';
 import { isGone, saveErrorText } from '@/utils/apiError';
+import useOutsideClose from '@/hooks/useOutsideClose';
 
 const EMPTY = { url: '', title: '', description: '', tags: '' };
 
 function Modal({ form, setForm, onSave, onClose, saving }) {
-  // Only its buttons close this form: a click outside must not throw away what was typed
+  const outside = useOutsideClose(saving ? null : onClose);
   return (
-    <div className="modal-overlay">
+    <div className="modal-overlay" {...outside}>
       <div className="modal" style={{ maxWidth: 480 }}>
         <div style={{ fontWeight: 900, fontSize: '1.1rem', marginBottom: '1.5rem' }}>
           {form.id ? 'Edit Bookmark' : 'Add Bookmark'}
